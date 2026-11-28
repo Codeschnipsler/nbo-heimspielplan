@@ -1,5 +1,45 @@
 [
  {
+  "liga": "Jugendoberliga 2",
+  "team": "U12 I",
+  "gegner": "RheinStars Köln",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 22,
+  "gegnerPunkte": 130,
+  "sieg": false,
+  "datetime": "2026-11-28T13:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 3",
+  "team": "U14 II",
+  "gegner": "Barmer TV",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 46,
+  "gegnerPunkte": 43,
+  "sieg": true,
+  "datetime": "2026-11-28T11:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "Gymnastikverein Waltrop 2",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 67,
+  "gegnerPunkte": 34,
+  "sieg": true,
+  "datetime": "2026-11-28T10:15:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "Citybasket Recklinghausen",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 17,
+  "gegnerPunkte": 109,
+  "sieg": false,
+  "datetime": "2026-11-28T09:00:00+00:00"
+ },
+ {
   "liga": "2. Bundesliga Nord",
   "team": "1. Damen",
   "gegner": "WINGS Leverkusen",
@@ -258,15 +298,5 @@
   "gegnerPunkte": 42,
   "sieg": true,
   "datetime": "2026-11-07T13:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 3",
-  "team": "U14 II",
-  "gegner": "TV Germania Kaiserau",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 50,
-  "gegnerPunkte": 82,
-  "sieg": false,
-  "datetime": "2026-11-03T17:00:00+00:00"
  }
 ]
