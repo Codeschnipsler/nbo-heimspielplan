@@ -2,9 +2,10 @@ name: Heimspielplan aktualisieren
 
 on:
   schedule:
-    # Montag & Freitag 04:00 UTC (= 05:00 MEZ / 06:00 MESZ)
-    - cron: '0 4 * * 1,5'
-    - cron: '0 8,11,14,17,20 * * 6,0'   # Samstag & Sonntag alle 3 Stunden
+    # Krumme Minuten, weil GitHub Laeufe zur vollen Stunde oft verspaetet oder auslaesst.
+    # Zeiten in UTC (MEZ = UTC+1, MESZ = UTC+2).
+    - cron: '23 4 * * 1,5'                # Montag & Freitag frueh
+    - cron: '17 8,11,14,17,20 * * 6,0'    # Samstag & Sonntag alle 3 Stunden
   workflow_dispatch: {}   # erlaubt manuelles Anstossen ueber die GitHub-Oberflaeche
 
 permissions:
