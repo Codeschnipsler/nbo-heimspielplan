@@ -5,6 +5,7 @@
 <title>Halle Overlay ROI</title>
 <style>
   html, body { margin:0; width:100%; height:100%; overflow:hidden; cursor:none; }
+  *, *::before, *::after { cursor:none !important; }   /* Mauszeiger überall aus */
   body { background:#ff00ff; } /* Key-Farbe, wird per ?bg=... überschrieben */
   #page { position:absolute; border:0; background:transparent; pointer-events:none; cursor:none; } /* Mauszeiger auch über der Liga-Seite aus */
   #cv   { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
@@ -49,7 +50,8 @@ const DEFAULTS = {
 
   // Spielplan: Die Namen im Namensfeld kommen aus dem Heimspielplan-JSON.
   games: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/heimspiele.json',
-  kurz: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/kurznamen.json', // Spitznamenliste (auf GitHub editierbar)
+  extra: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/zusatzspiele.json',   // optional, von Hand gepflegt (Testspiele u. ä.), gleiches Format wie heimspiele.json; fehlt die Datei, passiert nichts
+  kurz: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/Kurznamen.json', // Spitznamenliste (auf GitHub editierbar)
   heimname: 'Oberhausen',   // Heimzeile im Scoreboard, wenn Mannschaft und Liga im Banner stehen ('' = immer "NBO U14 I" usw.)
   heim: 'NBO',    // Heimname, davor die Mannschaft aus dem JSON (z. B. "NBO U14 I")
   ort: 'Hunsrückstraße', // nur Spiele, deren Ort diesen Text enthält (Halle); leer lassen = alle: ?ort=
@@ -420,18 +422,27 @@ function parseGames(arr) {
   return (Array.isArray(arr) ? arr : []).map(g => Object.assign({}, g, { t: new Date(g.datetime).getTime() }))
     .filter(g => !isNaN(g.t)).sort((a, b) => a.t - b.t);
 }
-async function loadGames() {
+async function holeJson(url, cacheKey, pflicht) {
   try {
-    const res = await fetch(cfg.games, { cache: 'no-store' });
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now(), { cache: 'no-store' });
+    if (res.status === 404 && !pflicht) { try { localStorage.removeItem(cacheKey); } catch (e) {} return []; }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const j = await res.json();
-    games = parseGames(j);
-    try { localStorage.setItem(GCACHE, JSON.stringify(j)); } catch (e) {}
+    try { localStorage.setItem(cacheKey, JSON.stringify(j)); } catch (e) {}
+    return j;
   } catch (e) {
-    try { games = parseGames(JSON.parse(localStorage.getItem(GCACHE) || '[]')); } catch (e2) {}
+    try { return JSON.parse(localStorage.getItem(cacheKey) || '[]'); } catch (e2) { return []; }
   }
 }
+async function loadGames() {
+  const [a, b] = await Promise.all([
+    holeJson(cfg.games, GCACHE, true),
+    cfg.extra && cfg.extra !== 'aus' ? holeJson(cfg.extra, GCACHE + '-extra', false) : Promise.resolve([])
+  ]);
+  games = parseGames([].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []));
+}
 /* ---------- Spieltagssponsor ---------- */
-// Das Bild liegt auf GitHub (z. B. spieltagssponsor.png im Hauptordner, die Daten liegen in data/). Es wird nur geladen und gezeigt,
+// Das Bild liegt auf GitHub (Banner in img/, Daten in data/). Es wird nur geladen und gezeigt,
 // wenn heute (Ortszeit Berlin) ein Heimspiel stattfindet. Fehlt die Datei, bleibt der Banner einfach weg.
 // Standardbanner (eingebettet): "NBO OBERHAUSEN / weiblicher Spitzenbasketball", Sponsorfeld leer.
 // Liegt auf GitHub eine spieltagssponsor.png, wird sie genau darüber gelegt (mit Liga und Sponsor).
@@ -495,13 +506,18 @@ function nowMs() { return cfg.now ? new Date(cfg.now).getTime() : Date.now(); }
 // Automatik: läuft gerade ein Spiel (Anwurf bis 2 Stunden danach), gilt das zuletzt begonnene.
 // Sonst das nächste Spiel, das beginnt. Sind alle vorbei, das letzte.
 function pickAuto() {
+  // 1. Läuft gerade ein Spiel (Anwurf bis 2 Stunden danach), gilt das zuletzt begonnene.
+  // 2. Sonst das nächste Spiel HEUTE, sonst das letzte Spiel von heute.
+  // 3. Ist heute kein Heimspiel angesetzt, gibt es kein Spiel: Scoreboard zeigt neutral "NBO" und "GÄSTE" (kein Gegner von einem anderen Tag).
   const t = nowMs(), DAUER = 120 * 60000;
   const list = cfg.ort ? games.filter(g => String(g.ort || '').toLowerCase().includes(cfg.ort.toLowerCase())) : games;
   let best = null;
   for (const g of list) if (g.t <= t && t < g.t + DAUER) best = g;
   if (best) return best;
-  for (const g of list) if (g.t > t) return g;
-  return list.length ? list[list.length - 1] : null;
+  const key = x => new Date(x).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  const heute = list.filter(g => key(g.t) === key(t));
+  for (const g of heute) if (g.t > t) return g;
+  return heute.length ? heute[heute.length - 1] : null;
 }
 function currentGame() {
   if (cfg.gegner) return { team: cfg.team, gegner: cfg.gegner };
@@ -559,6 +575,7 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
   // 1. Kästen
   for (const r of items) {
+    if (aus) break;   // Scoreboard aus: nur der Banner bleibt stehen
     if (!r.plate) continue;
     ctx.fillStyle = r.color || cfg.plate;
     // Wurfuhr aus: Kasten wird zum schmalen Balken (wie der Streifen links), wie im Original der Liga
@@ -568,11 +585,12 @@ function draw() {
   // 1b. Mannschaftsnamen
   const gm = currentGame();
   for (const r of items) {
+    if (aus) break;
     if (r.text) drawText(r, W, H, r.text === 'heim' ? heimLabel(gm) : gastLabel(gm));
   }
   // 2. Ausschnitte aus dem Grabber-Bild
   const vw = video.videoWidth, vh = video.videoHeight;
-  if (vw) {
+  if (vw && !aus) {
     for (const r of items) {
       if (r.plate || r.text || r.bild) continue;
       if (wurfAus && r.name === 'Wurfuhr') continue;   // W: Wurfuhr-Ziffern ausgeblendet
@@ -704,7 +722,7 @@ function say(t) {
 let aus = false;
 function setAus(mode) {
   aus = mode;
-  cv.style.visibility = aus ? 'hidden' : 'visible';
+  cv.style.visibility = 'visible';   // Canvas bleibt sichtbar (Banner); draw() lässt bei aus das Scoreboard weg
   page.style.visibility = aus === 'alles' ? 'hidden' : 'visible';
 }
 let wurfAus = false;       // W: Wurfuhr (24 Sek) ausblenden
