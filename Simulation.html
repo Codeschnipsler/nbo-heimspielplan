@@ -51,7 +51,7 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
@@ -88,6 +88,13 @@
       <label class="opt"><input type="checkbox" id="i-bg"> Hintergrund entfernen</label>
       <label class="opt">Empfindlichkeit <input type="range" id="i-tol" min="5" max="90" value="30"> <span id="i-tolv">30</span></label>
       <button id="i-save">Im Logo-Archiv speichern</button>
+    </div>
+    <div class="btns">
+      <span class="opt">Logo-Größe</span>
+      <button id="i-kleiner" title="Logo kleiner">−</button>
+      <span id="i-groesse" style="min-width:52px;text-align:center;font-variant-numeric:tabular-nums">100 %</span>
+      <button id="i-groesser" title="Logo größer">+</button>
+      <button id="i-groesse-merken">Größe für diesen Verein merken</button>
     </div>
     <div class="btns">
       <button id="i-play">▶ Vorschau abspielen</button>
@@ -468,14 +475,19 @@ $('a-save').onclick = async () => {
 /* ===== Spiel-Intro (aus nbo_spiel_intro_generator*.html übernommen) ===== */
 const INTRO = {
   W: 1920, H: 1080,
-  heim:  { bg: 'img/intro_heim.jpg',      safe: { x: 1140, y: 270, w: 615, h: 260 } },   // Gegner rechts
-  ausw:  { bg: 'img/intro_auswaerts.jpg', safe: { x: 165,  y: 270, w: 670, h: 260 } },   // Gegner links
-  CAPTION_Y: 578, LEAGUE: { x: 960, y: 100 },
+  // cap = Grundlinie und Großbuchstaben-Höhe der Gegner-Schrift, abgemessen an "NEW BASKET '92 OBERHAUSEN E.V." im Hintergrund
+  heim:  { bg: 'img/intro_heim.jpg',      safe: { x: 1140, y: 270, w: 615, h: 260 }, cap: { y: 561, h: 28 } },   // Gegner rechts
+  ausw:  { bg: 'img/intro_auswaerts.jpg', safe: { x: 165,  y: 270, w: 670, h: 260 }, cap: { y: 600, h: 34 } },   // Gegner links
+  LEAGUE: { x: 960, y: 100 },
   LEFT: { x: 119, y: 181, w: 938, h: 463 }, RIGHT: { x: 1056, y: 181, w: 775, h: 463 },
   T_LOGO: 500, T_FLASH: 700, T_SWEEP: 1300, T_SWEEP_DUR: 700, DAUER: 4200, NACHLAUF: 400,
   LOGO_MAX: 800   // Archiv-Logos werden auf max. 800 px verkleinert
 };
-const intro = { bg: {}, logos: {}, g: null, orig: null, logo: null, quelle: '' };
+const intro = { bg: {}, logos: {}, g: null, orig: null, logo: null, quelle: '', skala: 1, groessen: null };
+const GROESSEN_DATEI = 'img/logos/groessen.json';   // { "sg-bergische-loewen": 1.2, ... } – gemerkte Logo-Größen je Verein
+const logoKey = gegner => logoPfad(gegner).replace(/^img\/logos\/|\.png$/g, '');
+async function ladeGroessen() { if (!intro.groessen) intro.groessen = (await holeJson(GROESSEN_DATEI, false)) || {}; return intro.groessen; }
+function zeigeSkala() { $('i-groesse').textContent = Math.round(intro.skala * 100) + ' %'; }
 const iCv = $('i-cv'), iCtx = iCv.getContext('2d');
 const iMsg = (t, ok) => { const m = $('i-msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
 
@@ -522,8 +534,11 @@ async function introWahl() {
   if (!intro.g) { $('i-liga').value = ''; $('i-name').value = ''; introZeichne(INTRO.DAUER); iMsg('', true); return; }
   $('i-liga').value = introLiga(intro.g); $('i-name').value = intro.g.gegner;
   const g = intro.g, pfad = logoPfad(g.gegner);
+  intro.skala = 1; zeigeSkala();
   introZeichne(INTRO.DAUER);
   if (!(pfad in intro.logos)) { iMsg('Suche Logo im Archiv …', true); intro.logos[pfad] = await bildLaden(pfad); }
+  const gr = await ladeGroessen(); if (intro.g !== g) return;
+  intro.skala = gr[logoKey(g.gegner)] || 1; zeigeSkala();
   if (intro.g !== g) return;                 // inzwischen anderes Spiel gewählt
   if (intro.logos[pfad]) {
     intro.orig = intro.logos[pfad]; intro.quelle = 'archiv'; $('i-bg').checked = false; introLogo();
@@ -553,10 +568,45 @@ function entferneHintergrund(bild, tol) {
   }
   x.putImageData(id, 0, 0); return c;
 }
+// Durchsichtigen Rand abschneiden, damit jedes Logo das Feld gleich gut ausnutzt
+function randWeg(bild) {
+  const w = bild.naturalWidth || bild.width, h = bild.naturalHeight || bild.height;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(bild, 0, 0);
+  let d; try { d = x.getImageData(0, 0, w, h).data; } catch (e) { return bild; }
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 10) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0 || (x0 === 0 && y0 === 0 && x1 === w - 1 && y1 === h - 1)) return bild;
+  const z = document.createElement('canvas'); z.width = x1 - x0 + 1; z.height = y1 - y0 + 1;
+  z.getContext('2d').drawImage(c, x0, y0, z.width, z.height, 0, 0, z.width, z.height); return z;
+}
 function introLogo() {
   if (!intro.orig) { intro.logo = null; return; }
-  intro.logo = $('i-bg').checked ? entferneHintergrund(intro.orig, +$('i-tol').value) : intro.orig;
+  intro.logo = randWeg($('i-bg').checked ? entferneHintergrund(intro.orig, +$('i-tol').value) : intro.orig);
 }
+const SKALA_MIN = 0.4, SKALA_MAX = 1.6;
+function aendereSkala(d) { intro.skala = Math.round(Math.min(SKALA_MAX, Math.max(SKALA_MIN, intro.skala + d)) * 100) / 100; zeigeSkala(); introZeichne(INTRO.DAUER); }
+$('i-kleiner').onclick = () => aendereSkala(-0.1);
+$('i-groesser').onclick = () => aendereSkala(0.1);
+$('i-groesse-merken').onclick = async () => {
+  if (!intro.g) return iMsg('Erst ein Spiel wählen.', false);
+  if (!$('g-token').value.trim()) { document.querySelectorAll('details')[1].open = true; return iMsg('Erst den GitHub-Token eintragen (unten „GitHub-Zugang“).', false); }
+  const k = logoKey(intro.g.gegner), url = 'https://api.github.com/repos/' + $('g-repo').value.trim() + '/contents/' + GROESSEN_DATEI, ref = $('g-branch').value.trim();
+  $('i-groesse-merken').disabled = true; iMsg('Speichere Größe …', true);
+  try {
+    let sha = null, liste = {};
+    const r0 = await fetch(url + '?ref=' + encodeURIComponent(ref) + '&_=' + Date.now(), { headers: ghHead(), cache: 'no-store' });
+    if (r0.status === 401 || r0.status === 403) throw new Error('GitHub lehnt den Token ab (HTTP ' + r0.status + ').');
+    if (r0.ok) { const j = await r0.json(); sha = j.sha; try { liste = JSON.parse(b64dec(j.content)) || {}; } catch (e) { throw new Error('groessen.json auf GitHub ist kein gültiges JSON – nichts geändert.'); } }
+    if (Math.abs(intro.skala - 1) < 0.001) delete liste[k]; else liste[k] = intro.skala;
+    const sortiert = Object.fromEntries(Object.keys(liste).sort().map(x => [x, liste[x]]));
+    const body = { message: 'Logo-Größe: ' + intro.g.gegner + ' ' + Math.round(intro.skala * 100) + ' %', content: b64enc(JSON.stringify(sortiert, null, 2) + '\n'), branch: ref };
+    if (sha) body.sha = sha;
+    const r = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHead()), body: JSON.stringify(body) });
+    if (!r.ok) { let d = ''; try { d = (await r.json()).message; } catch (e) {} throw new Error('Speichern fehlgeschlagen (HTTP ' + r.status + ') ' + d); }
+    intro.groessen = sortiert;
+    iMsg('Größe ' + Math.round(intro.skala * 100) + ' % für „' + intro.g.gegner + '“ gemerkt.', true);
+  } catch (e) { iMsg(e.message, false); } finally { $('i-groesse-merken').disabled = false; }
+};
 $('i-bg').addEventListener('change', () => { introLogo(); introZeichne(INTRO.DAUER); });
 $('i-tol').addEventListener('input', () => { $('i-tolv').textContent = $('i-tol').value; if ($('i-bg').checked) { introLogo(); introZeichne(INTRO.DAUER); } });
 $('i-file').addEventListener('change', e => {
@@ -589,7 +639,7 @@ function introZeichne(t) {
   if (liga) { c.save(); c.textAlign = 'center'; c.font = '700 76px Segoe UI, Arial, sans-serif'; c.shadowColor = 'rgba(80,150,255,0.9)'; c.shadowBlur = 16; c.fillStyle = '#f3f6ff'; c.fillText(liga, INTRO.LEAGUE.x, INTRO.LEAGUE.y); c.restore(); }
   const cx = S.x + S.w / 2, cy = S.y + S.h / 2;
   if (intro.logo) {
-    const iw = intro.logo.naturalWidth || intro.logo.width, ih = intro.logo.naturalHeight || intro.logo.height, k = Math.min(S.w / iw, S.h / ih);
+    const iw = intro.logo.naturalWidth || intro.logo.width, ih = intro.logo.naturalHeight || intro.logo.height, k = Math.min(S.w / iw, S.h / ih) * intro.skala;
     c.drawImage(intro.logo, cx - iw * k / 2, cy - ih * k / 2, iw * k, ih * k);
     const fl = fortschritt(t, INTRO.T_LOGO, INTRO.T_FLASH);
     if (fl > 0 && fl < 1) { const a = Math.sin(fl * Math.PI), rad = Math.max(S.w, S.h) * .6; c.save(); c.globalCompositeOperation = 'lighter';
@@ -600,9 +650,15 @@ function introZeichne(t) {
     c.fillStyle = 'rgba(26,41,71,0.7)'; c.font = '600 34px Segoe UI, Arial, sans-serif'; c.textAlign = 'center'; c.fillText('Gegner-Logo hier', cx, cy + 12); c.restore();
   }
   const name = $('i-name').value.trim().toLocaleUpperCase('de-DE');
-  if (name) { c.save(); c.textAlign = 'center'; c.fillStyle = '#1a2947'; let f = 33; c.font = '600 ' + f + 'px "Oswald", "Arial Narrow", sans-serif';
-    const wM = S.w - 20, w = c.measureText(name).width; if (w > wM) { f = f * wM / w; c.font = '600 ' + f + 'px "Oswald", "Arial Narrow", sans-serif'; }
-    c.fillText(name, cx, INTRO.CAPTION_Y); c.restore(); }
+  if (name) {
+    // Gleiche Großbuchstaben-Höhe und Grundlinie wie die NBO-Schrift; zu lange Namen werden nur schmaler, nicht niedriger
+    const cap = INTRO[art].cap, fam = '"Oswald", "Arial Narrow", sans-serif';
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#1a2947';
+    c.font = '700 100px ' + fam; const asc = c.measureText('H').actualBoundingBoxAscent || 72;
+    c.font = '700 ' + (100 * cap.h / asc) + 'px ' + fam;
+    const wM = S.w - 30, w = c.measureText(name).width, sx = Math.min(1, wM / w);
+    c.translate(cx, cap.y); c.scale(sx, 1); c.fillText(name, 0, 0); c.restore();
+  }
   const sw = fortschritt(t, INTRO.T_SWEEP, INTRO.T_SWEEP_DUR);
   if (sw > 0 && sw < 1) { const L = INTRO.LEFT, R = INTRO.RIGHT, x0 = L.x - 300, x1 = R.x + R.w + 300;
     c.save(); c.beginPath(); c.rect(L.x, Math.min(L.y, R.y), (R.x + R.w) - L.x, Math.max(L.h, R.h)); c.clip();
@@ -610,7 +666,7 @@ function introZeichne(t) {
     const g2 = c.createLinearGradient(-90, 0, 90, 0); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(.5, 'rgba(255,255,255,0.35)'); g2.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g2; c.fillRect(-90, -200, 180, H + 400); c.restore(); }
 }
-if (document.fonts) document.fonts.load('600 33px "Oswald"').then(() => introZeichne(INTRO.DAUER)).catch(() => {});
+if (document.fonts) document.fonts.load('700 33px "Oswald"').then(() => introZeichne(INTRO.DAUER)).catch(() => {});
 
 function introAbspielen(fertig) {
   const s = performance.now();
