@@ -42,7 +42,16 @@
   .yt li { display:flex; gap:8px; align-items:center; justify-content:space-between; }
   .yt code { font:13px ui-monospace,Consolas,monospace; overflow-wrap:anywhere; color:var(--fg); }
   .yt button { flex:none; padding:3px 10px; }
+  .add select, .intro select { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 8px; width:100%; color-scheme:dark; }
+  .intro canvas { margin:4px 0 10px; }
+  .intro .btns { justify-content:flex-start; align-items:center; margin-bottom:8px; }
+  .intro .upl { display:inline-block; border:1px dashed var(--acc); border-radius:8px; padding:6px 12px; cursor:pointer; color:var(--fg); font-size:15px; }
+  .intro .opt { display:flex; align-items:center; gap:6px; color:var(--mut); font-size:13px; }
+  .intro a.dl { display:none; margin-top:8px; color:var(--ok); font-weight:600; }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
@@ -65,6 +74,30 @@
     <div class="box"><h2>Heimspiele an diesem Tag</h2><ul id="tag"></ul></div>
   </div>
   <div class="box yt"><h2>YouTube-Titel für diesen Tag</h2><ul id="yt-liste"></ul><div class="why">Format: JJJJ-MM-TT_Liga_NBO Mannschaft_vs_Gegner (voller Name)</div></div>
+
+  <div class="box intro">
+    <h2>Spiel-Intro (Heim- und Auswärtsspiele ab diesem Tag)</h2>
+    <div class="felder">
+      <label>Spiel<select id="i-spiel"></select></label>
+      <label>Liga-Zeile oben<input id="i-liga"></label>
+      <label>Name unter dem Logo<input id="i-name" maxlength="50"></label>
+    </div>
+    <canvas id="i-cv" width="1920" height="1080"></canvas>
+    <div class="btns">
+      <label class="upl">Logo wählen …<input type="file" id="i-file" accept="image/*" hidden></label>
+      <label class="opt"><input type="checkbox" id="i-bg"> Hintergrund entfernen</label>
+      <label class="opt">Empfindlichkeit <input type="range" id="i-tol" min="5" max="90" value="30"> <span id="i-tolv">30</span></label>
+      <button id="i-save">Im Logo-Archiv speichern</button>
+    </div>
+    <div class="btns">
+      <button id="i-play">▶ Vorschau abspielen</button>
+      <button class="prim" id="i-video">Video herunterladen (.webm)</button>
+      <button id="i-jpg">Bild herunterladen (.jpg)</button>
+    </div>
+    <div class="msg" id="i-msg"></div>
+    <a class="dl" id="i-dl">Video herunterladen</a>
+    <div class="why">Logos liegen im Repo unter img/logos/ (ein Logo pro Verein, gilt auch für 2./3. Mannschaften). Einmal gespeichert, wird es bei jedem Spiel gegen diesen Gegner automatisch geladen. Speichern braucht den GitHub-Token (unten).</div>
+  </div>
 
   <div class="box add">
     <h2>Spiel fehlt? Zusatzspiel anlegen</h2>
@@ -95,7 +128,7 @@
 
 <script>
 const CFG = { ort: 'Hunsrückstraße', heimname: 'Oberhausen', heim: 'NBO', dauer: 120,
-  games: 'data/heimspiele.json', extra: 'data/zusatzspiele.json', kurz: 'data/kurznamen.json',
+  games: 'data/heimspiele.json', extra: 'data/zusatzspiele.json', kurz: 'data/kurznamen.json', away: 'data/auswaertsspiele.json',
   sponsor: 'img/D1_Spieltag_Sponsor.png', sponsorohne: 'img/D1_Spieltag_ohne_Sponsor.png', jugend: 'img/Jugend_Spieltag.png' };
 const TZ = 'Europe/Berlin';
 
@@ -202,7 +235,7 @@ function istJugend(g) { return !!(g && g.team && !istD1(g)); }
 
 /* ===== Ende ===== */
 
-let games = [], img = { sponsor: null, ohne: null, jugend: null }, bildInfo = {};
+let games = [], auswaerts = [], img = { sponsor: null, ohne: null, jugend: null }, bildInfo = {};
 const $ = id => document.getElementById(id);
 const key = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: TZ });
 const uhr = t => new Date(t).toLocaleTimeString('de-DE', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
@@ -322,6 +355,7 @@ function render() {
     li.innerHTML = '<span class="u">' + uhr(x.t) + '</span>' + esc(x.team) + ' – ' + esc(x.gegner) + ' <span class="leer">(' + esc(x.liga) + ')</span>'; ul.appendChild(li); }
 
   zeigeTitel(tag);
+  introListe();
 
   // Direktsprung: Spieltage in der Nähe
   const tage = [...new Set(heimspiele().map(x => key(x.t)))];
@@ -339,9 +373,10 @@ function render() {
 async function start() {
   $('zeit').value = msToInput(Date.now());
   try {
-    const [a, b, k] = await Promise.all([holeJson(CFG.games, true), holeJson(CFG.extra, false),
-      holeJson(CFG.kurz, false).then(r => r || holeJson('data/Kurznamen.json', false))]);
+    const [a, b, k, aw] = await Promise.all([holeJson(CFG.games, true), holeJson(CFG.extra, false),
+      holeJson(CFG.kurz, false).then(r => r || holeJson('data/Kurznamen.json', false)), holeJson(CFG.away, false)]);
     games = parseGames([].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []));
+    auswaerts = parseGames(aw);
     setKurz(k || {});
     $('stand').textContent = games.length + ' Spiele geladen' + (b ? ' (inkl. Zusatzspiele)' : '') + (k ? '' : ' · Kurznamen: nur Reserve');
   } catch (e) { $('stand').textContent = 'Spielliste nicht geladen: ' + e.message; $('stand').className = 'warn'; }
@@ -428,6 +463,207 @@ $('a-save').onclick = async () => {
     $('zeit').value = $('a-zeit').value; render();
     msg('Gespeichert. Die Simulation zeigt das Spiel schon jetzt; auf dem Pi kommt es nach dem GitHub-Pages-Update (ca. 1–10 Min) beim nächsten Laden an.', true);
   } catch (e) { msg(e.message, false); } finally { $('a-save').disabled = false; }
+};
+
+/* ===== Spiel-Intro (aus nbo_spiel_intro_generator*.html übernommen) ===== */
+const INTRO = {
+  W: 1920, H: 1080,
+  heim:  { bg: 'img/intro_heim.jpg',      safe: { x: 1140, y: 270, w: 615, h: 260 } },   // Gegner rechts
+  ausw:  { bg: 'img/intro_auswaerts.jpg', safe: { x: 165,  y: 270, w: 670, h: 260 } },   // Gegner links
+  CAPTION_Y: 578, LEAGUE: { x: 960, y: 100 },
+  LEFT: { x: 119, y: 181, w: 938, h: 463 }, RIGHT: { x: 1056, y: 181, w: 775, h: 463 },
+  T_LOGO: 500, T_FLASH: 700, T_SWEEP: 1300, T_SWEEP_DUR: 700, DAUER: 4200, NACHLAUF: 400,
+  LOGO_MAX: 800   // Archiv-Logos werden auf max. 800 px verkleinert
+};
+const intro = { bg: {}, logos: {}, g: null, orig: null, logo: null, quelle: '' };
+const iCv = $('i-cv'), iCtx = iCv.getContext('2d');
+const iMsg = (t, ok) => { const m = $('i-msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
+
+// Spiel-ID, Liste und Auswahl
+const spielId = g => g.t + '|' + g.team + '|' + g.gegner;
+function introSpiele() {
+  const ab = berlinToMs($('zeit').value.slice(0, 10) + 'T00:00'), bis = ab + 14 * 86400000;
+  const h = heimspiele().map(g => Object.assign({}, g, { heim: true }));
+  const a = auswaerts.map(g => Object.assign({}, g, { heim: false }));
+  return h.concat(a).filter(g => g.t >= ab && g.t < bis).sort((x, y) => x.t - y.t);
+}
+function introListe() {
+  const sel = $('i-spiel'), alt = sel.value, liste = introSpiele();
+  sel.innerHTML = '';
+  if (!liste.length) { sel.innerHTML = '<option value="">Keine Spiele in den 14 Tagen ab diesem Tag</option>'; introWahl(); return; }
+  for (const g of liste) {
+    const o = document.createElement('option'); o.value = spielId(g); o._g = g;
+    o.textContent = new Date(g.t).toLocaleDateString('de-DE', { timeZone: TZ, weekday: 'short', day: '2-digit', month: '2-digit' }) + ' ' + uhr(g.t)
+      + ' · ' + (g.heim ? 'Heim' : 'Auswärts') + ' · ' + g.team + ' – ' + g.gegner;
+    sel.appendChild(o);
+  }
+  if ([...sel.options].some(o => o.value === alt)) sel.value = alt;
+  if (sel.value !== (intro.g ? spielId(intro.g) : '')) introWahl();
+}
+// Liga-Zeile wie im alten Generator: "2. DBBL", "Damen Regionalliga", "U14w 2. Regionalliga", "U14o Kreisliga Essen"
+function introLiga(g) {
+  const team = String(g.team || ''), liga = String(g.liga || '').trim();
+  if (istD1(g)) return liga === '2. Bundesliga Nord' ? '2. DBBL' : liga;
+  if (/damen/i.test(team)) return 'Damen ' + liga;
+  const m = team.match(/^U\s*(\d+)\s*(o\b)?/i);
+  return m ? 'U' + m[1] + (m[2] ? 'o' : 'w') + ' ' + liga : liga;
+}
+// Logo-Datei je Verein: "BG 74 Veilchen Ladies Göttingen 2" -> img/logos/bg-74-veilchen-ladies-goettingen.png
+function logoPfad(gegner) {
+  let n = normName(gegner).replace(/\s+[2-9]$/, '');
+  n = n.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+       .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return 'img/logos/' + (n || 'unbekannt') + '.png';
+}
+async function introWahl() {
+  const o = $('i-spiel').selectedOptions[0];
+  intro.g = o && o._g ? o._g : null; intro.orig = null; intro.logo = null; intro.quelle = '';
+  $('i-dl').style.display = 'none';
+  if (!intro.g) { $('i-liga').value = ''; $('i-name').value = ''; introZeichne(INTRO.DAUER); iMsg('', true); return; }
+  $('i-liga').value = introLiga(intro.g); $('i-name').value = intro.g.gegner;
+  const g = intro.g, pfad = logoPfad(g.gegner);
+  introZeichne(INTRO.DAUER);
+  if (!(pfad in intro.logos)) { iMsg('Suche Logo im Archiv …', true); intro.logos[pfad] = await bildLaden(pfad); }
+  if (intro.g !== g) return;                 // inzwischen anderes Spiel gewählt
+  if (intro.logos[pfad]) {
+    intro.orig = intro.logos[pfad]; intro.quelle = 'archiv'; $('i-bg').checked = false; introLogo();
+    iMsg('Logo aus dem Archiv geladen (' + pfad + ').', true);
+  } else {
+    iMsg('Noch kein Logo für „' + g.gegner + '“ im Archiv – bitte „Logo wählen …“ und danach speichern.', false);
+  }
+  introZeichne(INTRO.DAUER);
+}
+$('i-spiel').addEventListener('change', introWahl);
+['i-liga', 'i-name'].forEach(id => $(id).addEventListener('input', () => introZeichne(INTRO.DAUER)));
+
+// Hintergrund des Logos entfernen (Flood-Fill von den Ecken, wie im alten Generator)
+function entferneHintergrund(bild, tol) {
+  const c = document.createElement('canvas'); c.width = bild.naturalWidth || bild.width; c.height = bild.naturalHeight || bild.height;
+  const x = c.getContext('2d'); x.drawImage(bild, 0, 0, c.width, c.height);
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data, w = c.width, h = c.height;
+  const ecken = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]; let r = 0, gg = 0, b = 0;
+  ecken.forEach(([px, py]) => { const i = (py * w + px) * 4; r += d[i]; gg += d[i + 1]; b += d[i + 2]; }); r /= 4; gg /= 4; b /= 4;
+  const t2 = tol * tol, besucht = new Uint8Array(w * h), st = ecken.map(([px, py]) => py * w + px);
+  while (st.length) {
+    const p = st.pop(); if (besucht[p]) continue; besucht[p] = 1;
+    const i = p * 4, dr = d[i] - r, dg = d[i + 1] - gg, db = d[i + 2] - b;
+    if (dr * dr + dg * dg + db * db > t2) continue;
+    d[i + 3] = 0; const px = p % w;
+    if (px > 0) st.push(p - 1); if (px < w - 1) st.push(p + 1); if (p >= w) st.push(p - w); if (p < w * (h - 1)) st.push(p + w);
+  }
+  x.putImageData(id, 0, 0); return c;
+}
+function introLogo() {
+  if (!intro.orig) { intro.logo = null; return; }
+  intro.logo = $('i-bg').checked ? entferneHintergrund(intro.orig, +$('i-tol').value) : intro.orig;
+}
+$('i-bg').addEventListener('change', () => { introLogo(); introZeichne(INTRO.DAUER); });
+$('i-tol').addEventListener('input', () => { $('i-tolv').textContent = $('i-tol').value; if ($('i-bg').checked) { introLogo(); introZeichne(INTRO.DAUER); } });
+$('i-file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => { const b = new Image(); b.onload = () => {
+    intro.orig = b; intro.quelle = 'upload'; $('i-bg').checked = true; introLogo(); introZeichne(INTRO.DAUER);
+    iMsg('Logo „' + f.name + '“ geladen. Passt es, mit „Im Logo-Archiv speichern“ für die nächsten Spiele merken.', true);
+  }; b.src = ev.target.result; };
+  r.readAsDataURL(f); e.target.value = '';
+});
+
+// Zeichnen
+const klemm = v => Math.max(0, Math.min(1, v)), fortschritt = (t, s, d) => klemm((t - s) / d);
+function hgBild(art) {
+  if (!intro.bg[art]) {
+    const b = new Image(); intro.bg[art] = b;
+    b.onload = () => introZeichne(INTRO.DAUER);
+    b.onerror = () => { delete intro.bg[art]; setTimeout(() => introZeichne(INTRO.DAUER), 2000); };   // später neu versuchen
+    b.src = INTRO[art].bg;
+  }
+  return intro.bg[art].complete && intro.bg[art].naturalWidth ? intro.bg[art] : null;
+}
+function introZeichne(t) {
+  const c = iCtx, W = INTRO.W, H = INTRO.H, art = intro.g && !intro.g.heim ? 'ausw' : 'heim', S = INTRO[art].safe;
+  c.clearRect(0, 0, W, H);
+  const bg = hgBild(art); if (!bg) return;
+  c.drawImage(bg, 0, 0, W, H);
+  const liga = $('i-liga').value.trim();
+  if (liga) { c.save(); c.textAlign = 'center'; c.font = '700 76px Segoe UI, Arial, sans-serif'; c.shadowColor = 'rgba(80,150,255,0.9)'; c.shadowBlur = 16; c.fillStyle = '#f3f6ff'; c.fillText(liga, INTRO.LEAGUE.x, INTRO.LEAGUE.y); c.restore(); }
+  const cx = S.x + S.w / 2, cy = S.y + S.h / 2;
+  if (intro.logo) {
+    const iw = intro.logo.naturalWidth || intro.logo.width, ih = intro.logo.naturalHeight || intro.logo.height, k = Math.min(S.w / iw, S.h / ih);
+    c.drawImage(intro.logo, cx - iw * k / 2, cy - ih * k / 2, iw * k, ih * k);
+    const fl = fortschritt(t, INTRO.T_LOGO, INTRO.T_FLASH);
+    if (fl > 0 && fl < 1) { const a = Math.sin(fl * Math.PI), rad = Math.max(S.w, S.h) * .6; c.save(); c.globalCompositeOperation = 'lighter';
+      const gr = c.createRadialGradient(cx, cy, 0, cx, cy, rad); gr.addColorStop(0, 'rgba(255,255,255,' + (.55 * a) + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2); c.fill(); c.restore(); }
+  } else if (t >= INTRO.DAUER) {
+    c.save(); c.strokeStyle = 'rgba(26,41,71,0.5)'; c.setLineDash([14, 10]); c.lineWidth = 4; c.strokeRect(S.x, S.y, S.w, S.h); c.setLineDash([]);
+    c.fillStyle = 'rgba(26,41,71,0.7)'; c.font = '600 34px Segoe UI, Arial, sans-serif'; c.textAlign = 'center'; c.fillText('Gegner-Logo hier', cx, cy + 12); c.restore();
+  }
+  const name = $('i-name').value.trim().toLocaleUpperCase('de-DE');
+  if (name) { c.save(); c.textAlign = 'center'; c.fillStyle = '#1a2947'; let f = 33; c.font = '600 ' + f + 'px "Oswald", "Arial Narrow", sans-serif';
+    const wM = S.w - 20, w = c.measureText(name).width; if (w > wM) { f = f * wM / w; c.font = '600 ' + f + 'px "Oswald", "Arial Narrow", sans-serif'; }
+    c.fillText(name, cx, INTRO.CAPTION_Y); c.restore(); }
+  const sw = fortschritt(t, INTRO.T_SWEEP, INTRO.T_SWEEP_DUR);
+  if (sw > 0 && sw < 1) { const L = INTRO.LEFT, R = INTRO.RIGHT, x0 = L.x - 300, x1 = R.x + R.w + 300;
+    c.save(); c.beginPath(); c.rect(L.x, Math.min(L.y, R.y), (R.x + R.w) - L.x, Math.max(L.h, R.h)); c.clip();
+    c.translate(x0 + (x1 - x0) * sw, 0); c.rotate(-18 * Math.PI / 180);
+    const g2 = c.createLinearGradient(-90, 0, 90, 0); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(.5, 'rgba(255,255,255,0.35)'); g2.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g2; c.fillRect(-90, -200, 180, H + 400); c.restore(); }
+}
+if (document.fonts) document.fonts.load('600 33px "Oswald"').then(() => introZeichne(INTRO.DAUER)).catch(() => {});
+
+function introAbspielen(fertig) {
+  const s = performance.now();
+  const schritt = n => { const t = n - s; introZeichne(Math.min(t, INTRO.DAUER)); if (t < INTRO.DAUER) requestAnimationFrame(schritt); else if (fertig) fertig(); };
+  requestAnimationFrame(schritt);
+}
+function dateiName(ext) {
+  const g = intro.g; if (!g) return 'nbo-intro.' + ext;
+  return (key(g.t) + '_intro_' + g.team + '_vs_' + kurzname(g.gegner)).replace(/[^\wäöüÄÖÜß.-]+/g, '_') + '.' + ext;
+}
+const introBereit = () => { if (!intro.g) { iMsg('Erst ein Spiel wählen.', false); return false; } if (!intro.logo) { iMsg('Erst ein Logo wählen.', false); return false; } return true; };
+const iKnoepfe = an => ['i-play', 'i-video', 'i-jpg'].forEach(id => $(id).disabled = !an);
+$('i-play').onclick = () => { if (!introBereit()) return; iKnoepfe(false); introAbspielen(() => iKnoepfe(true)); };
+$('i-jpg').onclick = () => {
+  if (!introBereit()) return; introZeichne(INTRO.DAUER);
+  const a = document.createElement('a'); a.href = iCv.toDataURL('image/jpeg', .92); a.download = dateiName('jpg'); document.body.appendChild(a); a.click(); a.remove();
+};
+$('i-video').onclick = () => {
+  if (!introBereit()) return;
+  iKnoepfe(false); $('i-dl').style.display = 'none'; iMsg('Nehme Video auf …', true);
+  const strom = iCv.captureStream(30);
+  let mime = 'video/webm;codecs=vp9'; if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8'; if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+  const rec = new MediaRecorder(strom, { mimeType: mime, videoBitsPerSecond: 8000000 }), teile = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) teile.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(teile, { type: mime }), a = $('i-dl');
+    a.href = URL.createObjectURL(blob); a.download = dateiName('webm'); a.textContent = '⬇ ' + a.download + ' (' + (blob.size / 1048576).toFixed(1) + ' MB)';
+    a.style.display = 'block'; a.click(); iMsg('Fertig – Download gestartet (falls nicht: Link unten).', true); iKnoepfe(true);
+  };
+  rec.start(); introAbspielen(() => setTimeout(() => rec.stop(), INTRO.NACHLAUF));
+};
+
+// Logo ins Archiv (GitHub) speichern
+$('i-save').onclick = async () => {
+  if (!intro.g || !intro.logo) return iMsg('Erst ein Spiel und ein Logo wählen.', false);
+  if (!$('g-token').value.trim()) { document.querySelectorAll('details')[1].open = true; return iMsg('Erst den GitHub-Token eintragen (unten „GitHub-Zugang“).', false); }
+  const pfad = logoPfad(intro.g.gegner), src = intro.logo;
+  const w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height, k = Math.min(1, INTRO.LOGO_MAX / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  const inhalt = c.toDataURL('image/png').split(',')[1];
+  const url = 'https://api.github.com/repos/' + $('g-repo').value.trim() + '/contents/' + pfad, ref = $('g-branch').value.trim();
+  $('i-save').disabled = true; iMsg('Speichere ' + pfad + ' …', true);
+  try {
+    let sha = null;
+    const r0 = await fetch(url + '?ref=' + encodeURIComponent(ref) + '&_=' + Date.now(), { headers: ghHead(), cache: 'no-store' });
+    if (r0.status === 401 || r0.status === 403) throw new Error('GitHub lehnt den Token ab (HTTP ' + r0.status + ').');
+    if (r0.ok) sha = (await r0.json()).sha;
+    const body = { message: 'Logo: ' + intro.g.gegner, content: inhalt, branch: ref }; if (sha) body.sha = sha;
+    const r = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHead()), body: JSON.stringify(body) });
+    if (!r.ok) { let d = ''; try { d = (await r.json()).message; } catch (e) {} throw new Error('Speichern fehlgeschlagen (HTTP ' + r.status + ') ' + d); }
+    intro.logos[pfad] = c; intro.orig = c; intro.quelle = 'archiv'; $('i-bg').checked = false; introLogo(); introZeichne(INTRO.DAUER);
+    iMsg((sha ? 'Logo ersetzt: ' : 'Logo gespeichert: ') + pfad + ' – ab dem nächsten Laden automatisch da (GitHub Pages braucht ca. 1–10 Min).', true);
+  } catch (e) { iMsg(e.message, false); } finally { $('i-save').disabled = false; }
 };
 
 start();

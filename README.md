@@ -16,7 +16,7 @@ Webseite, Daten (JSON) und Poster bereitgestellt.
 **Tools**
 
 - [Halle-Overlay](https://codeschnipsler.github.io/nbo-heimspielplan/overlay-roi.html)
-- [Overlay-Simulation](https://codeschnipsler.github.io/nbo-heimspielplan/Simulation.html)
+- [Overlay-Simulation](https://codeschnipsler.github.io/nbo-heimspielplan/Simulation.html) – Spieltag vorbereiten: Overlay-Vorschau, YouTube-Titel, Zusatzspiele und Spiel-Intros (Heim + Auswärts)
 - [Spiel-Intro-Generator](https://codeschnipsler.github.io/nbo-heimspielplan/nbo_spiel_intro_generator.html)
 - [Spiel-Intro-Generator Auswärtsspiele](https://codeschnipsler.github.io/nbo-heimspielplan/nbo_spiel_intro_generator_auswaerts.html)
 
@@ -59,6 +59,8 @@ img/                 Bilder der Webseite und Spieltags-Banner fürs Overlay
   D1_Spieltag_Sponsor.png        Banner mit Sponsor – nur an Sponsor-Spieltagen hochladen
   D1_Spieltag_Sponsor_dummy.png  Dummy-Version des Sponsor-Banners
   Jugend_Spieltag.png            Banner für alle anderen Teams
+  intro_heim.jpg, intro_auswaerts.jpg   Hintergründe für die Spiel-Intros
+  logos/                         Gegner-Logos fürs Intro (werden aus Simulation.html gespeichert)
 ```
 
 ## Daten (JSON, im Ordner `data/`)
