@@ -49,9 +49,9 @@ const DEFAULTS = {
   plate: '#0a0e1a',
 
   // Spielplan: Die Namen im Namensfeld kommen aus dem Heimspielplan-JSON.
-  games: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/heimspiele.json',
-  extra: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/zusatzspiele.json',   // optional, von Hand gepflegt (Testspiele u. ä.), gleiches Format wie heimspiele.json; fehlt die Datei, passiert nichts
-  kurz: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/Kurznamen.json', // Spitznamenliste (auf GitHub editierbar)
+  games: 'https://codeschnipsler.github.io/nbo-heimspielplan/heimspiele.json',
+  extra: 'https://codeschnipsler.github.io/nbo-heimspielplan/zusatzspiele.json',   // optional, von Hand gepflegt (Testspiele u. ä.), gleiches Format wie heimspiele.json; fehlt die Datei, passiert nichts
+  kurz: 'https://codeschnipsler.github.io/nbo-heimspielplan/kurznamen.json', // Spitznamenliste (auf GitHub editierbar)
   heimname: 'Oberhausen',   // Heimzeile im Scoreboard, wenn Mannschaft und Liga im Banner stehen ('' = immer "NBO U14 I" usw.)
   heim: 'NBO',    // Heimname, davor die Mannschaft aus dem JSON (z. B. "NBO U14 I")
   ort: 'Hunsrückstraße', // nur Spiele, deren Ort diesen Text enthält (Halle); leer lassen = alle: ?ort=
@@ -60,9 +60,9 @@ const DEFAULTS = {
   now: '',        // nur zum Testen: ?now=2026-09-20T13:30 (Ortszeit) tut so, als wäre es dann
 
   // Spieltagssponsor: Bilddatei auf GitHub; wird nur an Tagen mit Heimspiel geladen und eingeblendet ('aus' = nie)
-  sponsor: 'https://codeschnipsler.github.io/nbo-heimspielplan/img/D1_Spieltag_Sponsor.png',
-  sponsorohne: 'https://codeschnipsler.github.io/nbo-heimspielplan/img/D1_Spieltag_ohne_Sponsor.png',  // wird genommen, wenn img/D1_Spieltag_Sponsor.png auf GitHub fehlt (Tag ohne Sponsor)
-  sponsorjugend: 'https://codeschnipsler.github.io/nbo-heimspielplan/img/Jugend_Spieltag.png',  // Banner für Jugendteams (U10, U12 ...); Mannschaft und Liga schreibt die Seite aus dem Spielplan hinein
+  sponsor: 'https://codeschnipsler.github.io/nbo-heimspielplan/D1_Spieltag_Sponsor.png',
+  sponsorohne: 'https://codeschnipsler.github.io/nbo-heimspielplan/D1_Spieltag_ohne_Sponsor.png',  // wird genommen, wenn D1_Spieltag_Sponsor.png auf GitHub fehlt (Tag ohne Sponsor)
+  sponsorjugend: 'https://codeschnipsler.github.io/nbo-heimspielplan/Jugend_Spieltag.png',  // Banner für Jugendteams (U10, U12 ...); Mannschaft und Liga schreibt die Seite aus dem Spielplan hinein
   bannerteam: '',     // Banner nur bei Spielen, deren Mannschaft diesen Text enthält (z. B. ?bannerteam=Damen); leer = jedes Heimspiel
   sponsorimmer: '',   // zum Testen: ?sponsorimmer=1 zeigt den Sponsor auch ohne Spieltag
 
@@ -172,12 +172,37 @@ const octx = off.getContext('2d', { willReadFrequently: true });
 octx.imageSmoothingQuality = 'high';
 let dt = new Uint16Array(300000);
 
+// Hintergrundfarbe des Scoreboards: Ist die eingestellte Farbe (cfg.key) im Ausschnitt nicht mehr zu finden
+// (z. B. weil Bodet-Anzeige oder Grabber heller/anders sind), wird die häufigste Farbe am Rand des Ausschnitts genommen.
+const autoKeys = {};
+function schluessel(name, d, w, h) {
+  const base = keyRgb, tol = cfg.tol * 0.6;   // nur wenn die eingestellte Farbe wirklich nah dran ist, bleibt sie
+  const ring = Math.max(1, Math.min(2, (Math.min(w, h) / 6) | 0));
+  const bins = new Map(); let total = 0, passt = 0;
+  const probe = (x, y) => {
+    const p = (y * w + x) * 4; total++;
+    if (Math.max(Math.abs(d[p] - base[0]), Math.abs(d[p + 1] - base[1]), Math.abs(d[p + 2] - base[2])) <= tol) passt++;
+    const kk = (d[p] >> 4) * 256 + (d[p + 1] >> 4) * 16 + (d[p + 2] >> 4);
+    const b = bins.get(kk) || (bins.set(kk, { n: 0, r: 0, g: 0, b: 0 }), bins.get(kk));
+    b.n++; b.r += d[p]; b.g += d[p + 1]; b.b += d[p + 2];
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < ring || y < ring || x >= w - ring || y >= h - ring) probe(x, y);
+  const st = autoKeys[name] || (autoKeys[name] = { c: base.slice(), auto: false });
+  if (total && passt / total >= 0.3) { st.c = base.slice(); st.auto = false; return st.c; }   // eingestellte Farbe passt
+  let best = null; for (const b of bins.values()) if (!best || b.n > best.n) best = b;
+  if (best && total && best.n / total >= 0.3) {
+    const c = [best.r / best.n, best.g / best.n, best.b / best.n];
+    st.c = st.auto ? st.c.map((v, i) => v + (c[i] - v) * 0.2) : c; st.auto = true;      // sanft nachziehen, damit nichts flackert
+  }
+  return st.c;
+}
+
 // Variante 1: Hintergrund transparent machen (ohne Rand-Entfernung), in Zielgröße
-function keyedPatch(sx, sy, sw, sh, w, h, recolor) {
+function keyedPatch(name, sx, sy, sw, sh, w, h, recolor) {
   off.width = w; off.height = h;
   octx.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
   const img = octx.getImageData(0, 0, w, h), d = img.data;
-  const kr = keyRgb[0], kg = keyRgb[1], kb = keyRgb[2];
+  const kc = schluessel(name, d, w, h), kr = kc[0], kg = kc[1], kb = kc[2];
   for (let i = 0; i < d.length; i += 4) {
     const dist = Math.max(Math.abs(d[i] - kr), Math.abs(d[i + 1] - kg), Math.abs(d[i + 2] - kb));
     let a = (dist - cfg.tol) / cfg.soft;
@@ -205,7 +230,7 @@ function edgePatch(name, sx, sy, sw, sh, edgePx, recolor, vh) {
   const img = octx.getImageData(0, 0, w, h), d = img.data;
   const n = w * h;
   if (dt.length < n) dt = new Uint16Array(n);
-  const kr = keyRgb[0], kg = keyRgb[1], kb = keyRgb[2];
+  const kc = schluessel(name, d, w, h), kr = kc[0], kg = kc[1], kb = kc[2];
   const thr = cfg.tol + cfg.soft * 0.5, BIG = 60000;
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     const dist = Math.max(Math.abs(d[p] - kr), Math.abs(d[p + 1] - kg), Math.abs(d[p + 2] - kb));
@@ -442,7 +467,7 @@ async function loadGames() {
   games = parseGames([].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []));
 }
 /* ---------- Spieltagssponsor ---------- */
-// Das Bild liegt auf GitHub (Banner in img/, Daten in data/). Es wird nur geladen und gezeigt,
+// Das Bild liegt auf GitHub (z. B. spieltagssponsor.png neben heimspiele.json). Es wird nur geladen und gezeigt,
 // wenn heute (Ortszeit Berlin) ein Heimspiel stattfindet. Fehlt die Datei, bleibt der Banner einfach weg.
 // Standardbanner (eingebettet): "NBO OBERHAUSEN / weiblicher Spitzenbasketball", Sponsorfeld leer.
 // Liegt auf GitHub eine spieltagssponsor.png, wird sie genau darüber gelegt (mit Liga und Sponsor).
@@ -608,7 +633,7 @@ function draw() {
         ctx.drawImage(p, 0, 0, p.width, p.height, ox, oy, ow, oh);
       } else if (keyRgb) {
         const w = Math.max(1, Math.round(ow)), h = Math.max(1, Math.round(oh));
-        ctx.drawImage(keyedPatch(sx, sy, sw, sh, w, h, r.recolor), Math.round(ox), Math.round(oy));
+        ctx.drawImage(keyedPatch(r.name, sx, sy, sw, sh, w, h, r.recolor), Math.round(ox), Math.round(oy));
       } else {
         ctx.drawImage(video, sx, sy, sw, sh, ox, oy, ow, oh);
       }
@@ -774,7 +799,7 @@ function help() {
     'G  nächstes Spiel am selben Tag (Shift: vorheriges)   A  Spiel neu nach Uhrzeit wählen   I  Spielinfo\n' +
     'P  Kalibrierung als Datei sichern (kalibrierung.js)   R  Werte zurücksetzen\n' +
     'C  nächstes Videogerät       H  diese Hilfe aus/an\n\n' +
-    'Gewählt: ' + (sel + 1) + ' ' + r.name + (r.s ? '   Saum: ' + (r.edge || 0) : ''));
+    'Gewählt: ' + (sel + 1) + ' ' + r.name + (r.s ? '   Saum: ' + (r.edge || 0) + (autoKeys[r.name] ? '   Hintergrund: ' + autoKeys[r.name].c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').replace(/^/, '#') + (autoKeys[r.name].auto ? ' (automatisch)' : ' (eingestellt)') : '') : ''));
 }
 
 addEventListener('keydown', async e => { try { await onKey(e); } finally { draw(); } });
