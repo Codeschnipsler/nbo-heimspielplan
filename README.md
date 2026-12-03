@@ -51,6 +51,8 @@ poster/              Vorlagen und Bilder für die Poster
   poster_template*.html, court-photo*.jpg, logo-nbo-3d.png, event-ball.png
   special_event.txt    Text für den „Special Event“-Kreis (leer = kein Kreis)
 
+pi-scripts/          Sicherungen vom Raspberry Pi in der Halle (taste.sh u. a.)
+
 img/                 Bilder der Webseite und Spieltags-Banner fürs Overlay
   D1_Spieltag_ohne_Sponsor.png   Banner 1. Damen ohne Sponsor
   D1_Spieltag_Sponsor.png        Banner mit Sponsor – nur an Sponsor-Spieltagen hochladen
