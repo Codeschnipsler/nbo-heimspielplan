@@ -17,8 +17,6 @@ Webseite, Daten (JSON) und Poster bereitgestellt.
 
 - [Halle-Overlay](https://codeschnipsler.github.io/nbo-heimspielplan/overlay-roi.html)
 - [Overlay-Simulation](https://codeschnipsler.github.io/nbo-heimspielplan/Simulation.html) – Spieltag vorbereiten: Overlay-Vorschau, YouTube-Titel, Zusatzspiele und Spiel-Intros (Heim + Auswärts)
-- [Spiel-Intro-Generator](https://codeschnipsler.github.io/nbo-heimspielplan/nbo_spiel_intro_generator.html)
-- [Spiel-Intro-Generator Auswärtsspiele](https://codeschnipsler.github.io/nbo-heimspielplan/nbo_spiel_intro_generator_auswaerts.html)
 
 **Poster**
 
@@ -39,8 +37,7 @@ Let's go NBO
   poster.png           Poster Instagram-Format (automatisch erzeugt)
   poster_a3.png        Poster A3-Druck (automatisch erzeugt)
   overlay-roi.html,
-  Simulation.html,
-  nbo_spiel_intro_generator*.html   Tools (fest verlinkt, bleiben hier)
+  Simulation.html      Tools (fest verlinkt, bleiben hier)
 
 data/                Daten als JSON (siehe unten), öffentlich unter
                      https://codeschnipsler.github.io/nbo-heimspielplan/data/<datei>.json
