@@ -1,0 +1,3 @@
+# Skripte für den Raspberry Pi immer mit Linux-Zeilenenden (sonst bricht bash ab)
+pi-scripts/*.sh       text eol=lf
+pi-scripts/*.service  text eol=lf

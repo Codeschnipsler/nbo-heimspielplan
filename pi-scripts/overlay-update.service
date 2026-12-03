@@ -1,0 +1,15 @@
+[Unit]
+Description=overlay-roi.html von GitHub aktualisieren
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nbo
+ExecStart=/home/nbo/update-overlay.sh
+TimeoutStartSec=240
+# Optional: Seite nach einem Update neu laden, falls der Browser schon läuft (nur eintragen, wenn dein taste.sh "neuladen" kann):
+#Environment=OVERLAY_NEULADEN=/home/nbo/taste.sh neuladen
+
+[Install]
+WantedBy=multi-user.target
