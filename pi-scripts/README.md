@@ -46,6 +46,55 @@ sudo systemctl daemon-reload && sudo systemctl enable overlay-update.service
 ./update-overlay.sh && tail -n 3 update-overlay.log   # einmal von Hand testen
 ```
 
+## Companion-Taste „Overlay Update“
+
+`taste.sh update` holt die neueste `overlay-roi.html` (wartet höchstens 15 s auf Netz)
+und lädt die Seite danach neu (F5). Ohne Netz bleibt die lokale Version.
+
+In Companion: Aktion „Generic: Run shell path“, Befehl
+`sudo -n -u nbo /home/nbo/taste.sh update`. Nicht mitten im Spiel drücken.
+
+## Tasten in taste.sh
+
+| Argument | Taste | Wirkung |
+|---|---|---|
+| `overlay` | b | Scoreboard an/aus |
+| `alles` | Shift+B | alles an/aus |
+| `neu` | a | Spiel neu wählen |
+| `weiter` / `zurueck` | g / Shift+G | nächstes / voriges Spiel |
+| `kalib` | d | Kalibrierung |
+| `saum-minus` / `saum-plus` | [ / ] | Saum kleiner / größer |
+| `element` | n | nächstes Element (Kalibrierung) |
+| `musik` | m | Musik |
+| `wurfuhr` | w | Wurfuhr |
+| `sponsor` | x | Banner |
+| `quelle` | s | Quelle |
+| `links` `rechts` `hoch` `runter` | Pfeile | verschieben (Kalibrierung) |
+| `breiter` / `schmaler` | Strg+→ / Strg+← | Breite (Kalibrierung) |
+| `neuladen` | F5 | Seite neu laden |
+| `update` | – | Overlay von GitHub holen, dann F5 |
+
+## Wiederherstellung (neue SD-Karte)
+
+```bash
+cd /home/nbo
+for f in taste.sh update-overlay.sh github-sichern.sh; do
+  curl -fsSLO https://raw.githubusercontent.com/Codeschnipsler/nbo-heimspielplan/main/pi-scripts/$f
+done
+chmod +x taste.sh update-overlay.sh github-sichern.sh
+./update-overlay.sh                     # overlay-roi.html holen
+```
+
+Dann noch die sudoers-Regel, damit Companion `taste.sh` als `nbo` starten darf
+(`sudo visudo -f /etc/sudoers.d/companion-taste`; Vorlage, gegen die echte Regel
+auf dem Pi prüfen: `sudo grep -r taste /etc/sudoers /etc/sudoers.d`):
+
+```
+companion ALL=(nbo) NOPASSWD: /home/nbo/taste.sh
+```
+
+Danach die Companion-Tasten aus dem Export wieder einspielen (Companion → Import/Export).
+
 Weitere Sicherungen (z. B. Kiosk-Start, Companion-Export) kommen hier dazu.
 
 **Keine Passwörter, Tokens oder Stream-Keys hier ablegen** – das Repo ist öffentlich.
