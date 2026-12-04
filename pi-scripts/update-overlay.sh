@@ -32,6 +32,10 @@ groesse=$(stat -c %s "$TMP")
 if [ "$groesse" -lt 20000 ] || ! grep -q '<title>Halle Overlay ROI</title>' "$TMP" || ! tail -c 200 "$TMP" | grep -q '</html>'; then
   log "Heruntergeladene Datei sieht nicht richtig aus ($groesse Bytes) – wird verworfen."; exit 0
 fi
+# Alte Adressen (Daten im Hauptordner statt data/) würden das Overlay ohne Spielplan lassen
+if ! grep -q "nbo-heimspielplan/data/heimspiele.json" "$TMP"; then
+  log "Heruntergeladene Datei nutzt alte Adressen (nicht data/heimspiele.json) – wird verworfen."; exit 0
+fi
 
 # 3. Nur ersetzen, wenn anders
 if [ -f "$ZIEL" ] && cmp -s "$TMP" "$ZIEL"; then log "Schon aktuell ($groesse Bytes)."; exit 0; fi

@@ -49,9 +49,9 @@ const DEFAULTS = {
   plate: '#0a0e1a',
 
   // Spielplan: Die Namen im Namensfeld kommen aus dem Heimspielplan-JSON.
-  games: 'https://codeschnipsler.github.io/nbo-heimspielplan/heimspiele.json',
-  extra: 'https://codeschnipsler.github.io/nbo-heimspielplan/zusatzspiele.json',   // optional, von Hand gepflegt (Testspiele u. ä.), gleiches Format wie heimspiele.json; fehlt die Datei, passiert nichts
-  kurz: 'https://codeschnipsler.github.io/nbo-heimspielplan/kurznamen.json', // Spitznamenliste (auf GitHub editierbar)
+  games: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/heimspiele.json',
+  extra: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/zusatzspiele.json',   // optional, von Hand gepflegt (Testspiele u. ä.), gleiches Format wie heimspiele.json; fehlt die Datei, passiert nichts
+  kurz: 'https://codeschnipsler.github.io/nbo-heimspielplan/data/Kurznamen.json', // Spitznamenliste (auf GitHub editierbar)
   heimname: 'Oberhausen',   // Heimzeile im Scoreboard, wenn Mannschaft und Liga im Banner stehen ('' = immer "NBO U14 I" usw.)
   heim: 'NBO',    // Heimname, davor die Mannschaft aus dem JSON (z. B. "NBO U14 I")
   ort: 'Hunsrückstraße', // nur Spiele, deren Ort diesen Text enthält (Halle); leer lassen = alle: ?ort=
@@ -60,9 +60,9 @@ const DEFAULTS = {
   now: '',        // nur zum Testen: ?now=2026-09-20T13:30 (Ortszeit) tut so, als wäre es dann
 
   // Spieltagssponsor: Bilddatei auf GitHub; wird nur an Tagen mit Heimspiel geladen und eingeblendet ('aus' = nie)
-  sponsor: 'https://codeschnipsler.github.io/nbo-heimspielplan/D1_Spieltag_Sponsor.png',
-  sponsorohne: 'https://codeschnipsler.github.io/nbo-heimspielplan/D1_Spieltag_ohne_Sponsor.png',  // wird genommen, wenn D1_Spieltag_Sponsor.png auf GitHub fehlt (Tag ohne Sponsor)
-  sponsorjugend: 'https://codeschnipsler.github.io/nbo-heimspielplan/Jugend_Spieltag.png',  // Banner für Jugendteams (U10, U12 ...); Mannschaft und Liga schreibt die Seite aus dem Spielplan hinein
+  sponsor: 'https://codeschnipsler.github.io/nbo-heimspielplan/img/D1_Spieltag_Sponsor.png',
+  sponsorohne: 'https://codeschnipsler.github.io/nbo-heimspielplan/img/D1_Spieltag_ohne_Sponsor.png',  // wird genommen, wenn img/D1_Spieltag_Sponsor.png auf GitHub fehlt (Tag ohne Sponsor)
+  sponsorjugend: 'https://codeschnipsler.github.io/nbo-heimspielplan/img/Jugend_Spieltag.png',  // Banner für Jugendteams (U10, U12 ...); Mannschaft und Liga schreibt die Seite aus dem Spielplan hinein
   bannerteam: '',     // Banner nur bei Spielen, deren Mannschaft diesen Text enthält (z. B. ?bannerteam=Damen); leer = jedes Heimspiel
   sponsorimmer: '',   // zum Testen: ?sponsorimmer=1 zeigt den Sponsor auch ohne Spieltag
 
@@ -467,7 +467,7 @@ async function loadGames() {
   games = parseGames([].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []));
 }
 /* ---------- Spieltagssponsor ---------- */
-// Das Bild liegt auf GitHub (z. B. spieltagssponsor.png neben heimspiele.json). Es wird nur geladen und gezeigt,
+// Das Bild liegt auf GitHub (Banner in img/, Daten in data/). Es wird nur geladen und gezeigt,
 // wenn heute (Ortszeit Berlin) ein Heimspiel stattfindet. Fehlt die Datei, bleibt der Banner einfach weg.
 // Standardbanner (eingebettet): "NBO OBERHAUSEN / weiblicher Spitzenbasketball", Sponsorfeld leer.
 // Liegt auf GitHub eine spieltagssponsor.png, wird sie genau darüber gelegt (mit Liga und Sponsor).
