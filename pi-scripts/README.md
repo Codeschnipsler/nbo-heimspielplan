@@ -86,8 +86,7 @@ chmod +x taste.sh update-overlay.sh github-sichern.sh
 ```
 
 Dann noch die sudoers-Regel, damit Companion `taste.sh` als `nbo` starten darf
-(`sudo visudo -f /etc/sudoers.d/companion-taste`; Vorlage, gegen die echte Regel
-auf dem Pi prüfen: `sudo grep -r taste /etc/sudoers /etc/sudoers.d`):
+(`sudo visudo -f /etc/sudoers.d/companion-taste`, Stand 04.12.2026):
 
 ```
 companion ALL=(nbo) NOPASSWD: /home/nbo/taste.sh
