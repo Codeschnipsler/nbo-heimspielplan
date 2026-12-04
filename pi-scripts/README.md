@@ -73,6 +73,7 @@ In Companion: Aktion „Generic: Run shell path“, Befehl
 | `breiter` / `schmaler` | Strg+→ / Strg+← | Breite (Kalibrierung) |
 | `neuladen` | F5 | Seite neu laden |
 | `update` | – | Overlay von GitHub holen, dann F5 |
+| `maus` | – | Mauszeiger kurz bewegen, damit Firefox ihn ausblendet (per `wlrctl`, auf der Stream-Taste) |
 
 ## Wiederherstellung (neue SD-Karte)
 

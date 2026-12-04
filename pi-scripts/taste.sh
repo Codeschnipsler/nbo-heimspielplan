@@ -25,6 +25,11 @@ case "$1" in
   rechts)     wtype -k Right ;;
   hoch)       wtype -k Up ;;
   runter)     wtype -k Down ;;
+  maus)
+    # Zeiger einmal hin und zurück bewegen, damit Firefox ihn ausblendet
+    # (gehört auf die Stream-Taste in Companion, direkt vor den Stream-Start)
+    wlrctl pointer move 1 0
+    wlrctl pointer move -1 0 ;;
   breiter)    wtype -M ctrl -k Right -m ctrl ;;
   schmaler)   wtype -M ctrl -k Left -m ctrl ;;
   *) exit 1 ;;
