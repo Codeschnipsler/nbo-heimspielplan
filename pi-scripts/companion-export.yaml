@@ -41,14 +41,14 @@ pages:
               action_sets:
                 down:
                   - type: action
-                    id: PMpWCd7R3UDFvPeHGRd9Q
+                    id: 3pMj6id_E5i1WNUSjStEo
                     connectionId: HKrhVwtqE4acZZ2xZ2ZE7
                     definitionId: mediaPlayerSource
                     options:
                       mediaplayer: 0
                       source: 0
                     upgradeIndex: 6
-                  - id: ccjHM7KPwxDBwiesvQO8J
+                  - id: HYNbQD8RcKPw5O08S1B-t
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -93,7 +93,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: zIO71gYeyVZCT2FvcMQ_T
+                  - id: Jk_4Il3wxmUeMZ8_oeMEv
                     definitionId: mediaPlayerSource
                     connectionId: HKrhVwtqE4acZZ2xZ2ZE7
                     options:
@@ -101,7 +101,7 @@ pages:
                       source: 1
                     upgradeIndex: 6
                     type: action
-                  - id: 3AzrByuyHyHLZ7piY92bc
+                  - id: 8OPezTJ3Holp3SAYi5-Ew
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -147,7 +147,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: mcYnMwjEG0JnFwbCrI_PN
+                  - id: deSPjHO72gMgexhuwHzm-
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -155,7 +155,7 @@ pages:
                       timeout: 500
                     type: action
                     children: {}
-                  - id: r6OfwhRjmKKMX61XY46CJ
+                  - id: LA1OX2BdEMQgfzT4J7R-q
                     definitionId: custom_variable_set_expression
                     connectionId: internal
                     options:
@@ -190,7 +190,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: KrYClBAcm3buOCCyC1RWD
+                  - id: b9SBj8AxES995IXUAbOMe
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -223,7 +223,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: xq9B8wA0USCNo7kNoKthS
+                  - id: 6EDusACkve4pCUDTmSIB4
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -256,11 +256,11 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: 8TQZUQSntlB4lhasD8jdj
+                  - id: c5EO7PleiyFCLtMdbOojL
                     definitionId: exec
                     connectionId: internal
                     options:
-                      path: sudo -n -u nbo /home/nbo/taste.sh weiter
+                      path: sudo -n -u nbo /home/nbo/taste.sh sponsor
                       timeout: 5000
                     type: action
                     children: {}
@@ -324,13 +324,13 @@ pages:
               action_sets:
                 down:
                   - type: action
-                    id: geAqJQIZAux414yhclIjf
+                    id: JeiAhLlf1cIWKh4iuQ8qZ
                     connectionId: HKrhVwtqE4acZZ2xZ2ZE7
                     definitionId: streamStartStop
                     options:
                       stream: toggle
                     upgradeIndex: 6
-                  - id: PTuuZKxauMXFvP3VN6plh
+                  - id: gAP1CDuVSS9S0yYlT2_7E
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -363,7 +363,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: -7jVt_PuOva7oDQGL19Fs
+                  - id: fEk8zZuQZDsVmJ1JFi9JN
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -371,7 +371,7 @@ pages:
                       timeout: 5000
                     type: action
                     children: {}
-                  - id: i66TUvmFWhRxTJCPdZEXB
+                  - id: 4ZeWQmiH3JiAQAuXgAS2K
                     definitionId: bgcolor
                     connectionId: internal
                     options:
@@ -387,7 +387,7 @@ pages:
             "1":
               action_sets:
                 down:
-                  - id: DUggycaN8_SlVZpxEAycW
+                  - id: 6FASBXFZKiSegwEgUglTw
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -395,7 +395,7 @@ pages:
                       timeout: 5000
                     type: action
                     children: {}
-                  - id: -FiIh3UJgwBrRTY_Qxb7Y
+                  - id: Sjyg4UE25xCLs8eRHqFyU
                     definitionId: bgcolor
                     connectionId: internal
                     options:
@@ -457,7 +457,7 @@ pages:
               action_sets:
                 down:
                   - type: action
-                    id: 9gYy0EcORybTudymne6l0
+                    id: WtBQmbm5ESfqqUQz9CtFe
                     connectionId: HKrhVwtqE4acZZ2xZ2ZE7
                     definitionId: macrorun
                     options:
@@ -470,7 +470,7 @@ pages:
             "1":
               action_sets:
                 down:
-                  - id: xY_DDoLbo4urHEHTWNzZJ
+                  - id: pgND4K9rtYh84JD0bhKH9
                     definitionId: macrorun
                     connectionId: HKrhVwtqE4acZZ2xZ2ZE7
                     options:
@@ -527,7 +527,7 @@ pages:
               action_sets:
                 down:
                   - type: action
-                    id: 7kP1H1FBJxxJUPiyL2oVk
+                    id: PkIjdwFL7yrmP2RtpNdnv
                     connectionId: HKrhVwtqE4acZZ2xZ2ZE7
                     definitionId: recordStartStop
                     options:
@@ -558,7 +558,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: GEzYYNyXDv1OroO_bN5gJ
+                  - id: L_B7VC8gJU1gTQWiBlNA_
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -566,7 +566,7 @@ pages:
                       timeout: 5000
                     type: action
                     children: {}
-                  - id: 2EXh50-YwMgyeDZsRXMJY
+                  - id: u_ffF2HX7twSvELRgErLJ
                     definitionId: bgcolor
                     connectionId: internal
                     options:
@@ -576,7 +576,7 @@ pages:
                       location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
                     type: action
                     children: {}
-                  - id: srZMRWgH5mOXdAane5vJL
+                  - id: f0Bu02R2GvDdx7EX0uCTK
                     definitionId: custom_variable_set_value
                     connectionId: internal
                     options:
@@ -590,7 +590,7 @@ pages:
             "1":
               action_sets:
                 down:
-                  - id: cTnncRwcnkNeFWWhKE5h_
+                  - id: G6Z4Np6tcdgv53C4G9Owc
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -598,7 +598,7 @@ pages:
                       timeout: 5000
                     type: action
                     children: {}
-                  - id: AAdXFhKQu_Wd7LR_1sh5j
+                  - id: q7Nsgg2fcH6khRdQnfI4T
                     definitionId: bgcolor
                     connectionId: internal
                     options:
@@ -608,7 +608,7 @@ pages:
                       location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
                     type: action
                     children: {}
-                  - id: TrmWQFSKeco8cqABLJMrr
+                  - id: -0M1ZKAMAhWXiM7D5opE4
                     definitionId: custom_variable_set_value
                     connectionId: internal
                     options:
@@ -668,7 +668,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: u8DxIINCkufOFBJSOxskt
+                  - id: U4JzK3AgKKZrb_wRAe1WT
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -728,7 +728,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: LHb7J1gLNyk9n8GKuVH9C
+                  - id: amW19H0dJDg5lOOmCXNJ2
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -787,7 +787,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: kxpXwWoRnnix-gEaulbed
+                  - id: jbMmuOboaUApJkAIfy5qq
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -846,7 +846,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: pm57zg_EAhnI2TPruftd9
+                  - id: KSsABBdINKBjOCb7B3r1H
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -854,7 +854,7 @@ pages:
                       timeout: 5000
                     type: action
                     children: {}
-                  - id: pZxsChNstW9Q8tYaNwI0S
+                  - id: RlUTNALrAAir1DD-5kEZ8
                     definitionId: bgcolor
                     connectionId: internal
                     options:
@@ -925,7 +925,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: QL95LCrCB9ffoYQUjQT6h
+                  - id: 45JOIovQE5FbxMr6HPy40
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -985,7 +985,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: 6oy_PdtoNBKEACchYA7bG
+                  - id: GwLt0Ycs1UOpNH-E32zIr
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -1044,7 +1044,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: j40OH85hyF7b6BC3AB4JQ
+                  - id: WJM9VGLFVvwZ1tUNkusEN
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -1103,7 +1103,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: Gfee6cDNGtHzVWoe5SkhM
+                  - id: NRUEdLz0_-3Ty9nC0lOnk
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -1163,7 +1163,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: aprR8uxQkPpPmTC5baL-7
+                  - id: tDonayFRTDkHP8ticV5bD
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -1222,7 +1222,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: YIshZ-wL8HyjhvzQEPxf7
+                  - id: LeZd5pko-1NzV-OjxrMSK
                     definitionId: exec
                     connectionId: internal
                     options:
@@ -1281,7 +1281,7 @@ pages:
             "0":
               action_sets:
                 down:
-                  - id: 8OQU-XqZaSjGMDgp0gIGi
+                  - id: NDBcAiy_mD0K2O1ldssDK
                     definitionId: exec
                     connectionId: internal
                     options:
