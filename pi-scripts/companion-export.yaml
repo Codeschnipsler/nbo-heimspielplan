@@ -1,0 +1,1636 @@
+version: 9
+type: full
+companionBuild: 4.2.1+8738-stable-3edf7ecdf4
+pages:
+  "1":
+    id: qyT-NwgTPdplBCkZASi5f
+    name: Liga Selector
+    controls:
+      "0":
+        "0":
+          type: button
+          style:
+            text: NBO (Harrys Kanal)
+            textExpression: false
+            size: "18"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - type: feedback
+              id: -sPguX0M2qVmOQf9cipFy
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              definitionId: mediaPlayerSource
+              options:
+                mediaplayer: 0
+                source: 0
+              isInverted: false
+              style:
+                bgcolor: 16776960
+                color: 0
+              upgradeIndex: 6
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - type: action
+                    id: VUSm0w9b-zyrJNbcTzNje
+                    connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+                    definitionId: mediaPlayerSource
+                    options:
+                      mediaplayer: 0
+                      source: 0
+                    upgradeIndex: 6
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "2":
+          type: button
+          style:
+            text: "D1 Liga "
+            textExpression: false
+            size: "24"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - type: feedback
+              id: RoYOqn0kG1ksZdiCNyqSK
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              definitionId: mediaPlayerSource
+              options:
+                mediaplayer: 0
+                source: 1
+              isInverted: false
+              style:
+                bgcolor: 65280
+                color: 0
+              upgradeIndex: 6
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: BoWDmBV1RAU2V9kok25i3
+                    definitionId: mediaPlayerSource
+                    connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+                    options:
+                      mediaplayer: 0
+                      source: 1
+                    upgradeIndex: 6
+                    type: action
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "4":
+          type: button
+          style:
+            text: Shot clock
+            textExpression: false
+            size: auto
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 65280
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: l9VxN-ybV4xwiNUlNxHaH
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                op: eq
+                value: "0"
+                variable: custom:wurfuhr
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 16711680
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: BrsL1PFd8dJ1GfB0V6fUI
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh wurfuhr
+                      timeout: 500
+                    type: action
+                    children: {}
+                  - id: Iyuqvk8tNTegrkoWPFQ_O
+                    definitionId: custom_variable_set_expression
+                    connectionId: internal
+                    options:
+                      name: wurfuhr
+                      expression: |
+                        $(custom:wurfuhr) == 1 ? 0 : 1
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+      "1":
+        "0":
+          type: button
+          style:
+            text: Next game today
+            textExpression: false
+            size: auto
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks: []
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: A2I7BtvW6JqFs741KWSK7
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh weiter
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "1":
+          type: button
+          style:
+            text: Neu laden
+            textExpression: false
+            size: auto
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks: []
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: Z-SVt6vcniai2lsILzysC
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh neuladen
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "2":
+          type: button
+          style:
+            text: Sponsor Banner
+            textExpression: false
+            size: "18"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks: []
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: 78VO8qg7px4YavMg_0A-T
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh weiter
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+      "2":
+        "0":
+          type: button
+          style:
+            text: Stream\n$(Atem_Pro_Mini:stream_duration_hm)
+            textExpression: false
+            size: "18"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - type: feedback
+              id: r7tE4gQvgkW6o_c4JvyLG
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              definitionId: streamStatus
+              options:
+                state: 4
+              isInverted: false
+              style:
+                bgcolor: 65280
+                color: 0
+              upgradeIndex: 6
+            - type: feedback
+              id: 6D8BaSo8eAfWI8UFZPLPX
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              definitionId: streamStatus
+              options:
+                state: 32
+              isInverted: false
+              style:
+                bgcolor: 15658496
+                color: 0
+              upgradeIndex: 6
+            - type: feedback
+              id: 0vBf56lczjxtK9mZabGgG
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              definitionId: streamStatus
+              options:
+                state: 2
+              isInverted: false
+              style:
+                bgcolor: 15658496
+                color: 0
+              upgradeIndex: 6
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - type: action
+                    id: YufxQAEGwUoe4R59nU3NU
+                    connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+                    definitionId: streamStartStop
+                    options:
+                      stream: toggle
+                    upgradeIndex: 6
+                  - id: 8Owwv0JvcIIQrfg86YOpc
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh maus
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "2":
+          type: button
+          style:
+            text: ScoreBoard
+            textExpression: false
+            size: auto
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 65280
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks: []
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: h9Vek3AhOKPny2Tpa2tT1
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh overlay
+                      timeout: 5000
+                    type: action
+                    children: {}
+                  - id: OLW3ME5epsI2k_55waR-6
+                    definitionId: bgcolor
+                    connectionId: internal
+                    options:
+                      color: 16711680
+                      location_target: this
+                      location_text: $(this:page)/$(this:row)/$(this:column)
+                      location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+            "1":
+              action_sets:
+                down:
+                  - id: 03plXNic5Vp6T-8ZUa-Ko
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh overlay
+                      timeout: 5000
+                    type: action
+                    children: {}
+                  - id: 6ygSBr3yFHu6jtYEeyccU
+                    definitionId: bgcolor
+                    connectionId: internal
+                    options:
+                      color: 65280
+                      location_target: this
+                      location_text: $(this:page)/$(this:row)/$(this:column)
+                      location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "4":
+          type: button
+          style:
+            text: Hallen Micro
+            textExpression: false
+            size: auto
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 65280
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: R2z9FwM2zSpJMVkylh37w
+              definitionId: fairlightAudioMixOption
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              options:
+                input: 1301
+                source: "-65280"
+                option: 2
+              upgradeIndex: 6
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 65280
+              isInverted: false
+            - id: mLzjdQSRlIGjkMn5OT6l4
+              definitionId: fairlightAudioMixOption
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              options:
+                input: 1301
+                source: "-65280"
+                option: 1
+              upgradeIndex: 6
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 16711680
+              isInverted: false
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - type: action
+                    id: pkrOhyGsvWq7lEyKqO56G
+                    connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+                    definitionId: macrorun
+                    options:
+                      macro: 2
+                      action: runContinue
+                    upgradeIndex: 6
+                up: []
+              options:
+                runWhileHeld: []
+            "1":
+              action_sets:
+                down:
+                  - id: fVE1YWbN44odXqRLfcMT9
+                    definitionId: macrorun
+                    connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+                    options:
+                      macro: 4
+                      action: run
+                    upgradeIndex: 6
+                    type: action
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+      "3":
+        "0":
+          type: button
+          style:
+            text: Record\n$(Atem_Pro_Mini:record_duration_hm)
+            textExpression: false
+            size: "18"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - type: feedback
+              id: NifkN5GplPR_zIcSg_d5v
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              definitionId: recordStatus
+              options:
+                state: 1
+              isInverted: false
+              style:
+                bgcolor: 65280
+                color: 0
+              upgradeIndex: 6
+            - type: feedback
+              id: ek6bjBRlpLE2jcYAMEtHv
+              connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+              definitionId: recordStatus
+              options:
+                state: 128
+              isInverted: false
+              style:
+                bgcolor: 15658496
+                color: 0
+              upgradeIndex: 6
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - type: action
+                    id: MGdbJMK1OVmQOLZjdsVWy
+                    connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+                    definitionId: recordStartStop
+                    options:
+                      record: toggle
+                    upgradeIndex: 6
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "2":
+          type: button
+          style:
+            text: Kalibrieren
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 16777215
+            bgcolor: 65280
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks: []
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: fhWxYlNLikZfPPRjCToYu
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh kalib
+                      timeout: 5000
+                    type: action
+                    children: {}
+                  - id: OI5TyVdDkevdjBeIt3tnM
+                    definitionId: bgcolor
+                    connectionId: internal
+                    options:
+                      color: 65280
+                      location_target: this
+                      location_text: $(this:page)/$(this:row)/$(this:column)
+                      location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
+                    type: action
+                    children: {}
+                  - id: M7PP0Jkv6EYWPnTizSg0y
+                    definitionId: custom_variable_set_value
+                    connectionId: internal
+                    options:
+                      name: Kalibrierung
+                      value: "1"
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+            "1":
+              action_sets:
+                down:
+                  - id: G1CVaQQqOTcZqo1bc4FzQ
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh kalib
+                      timeout: 5000
+                    type: action
+                    children: {}
+                  - id: boiUiy3YznwmNhKHkKQTR
+                    definitionId: bgcolor
+                    connectionId: internal
+                    options:
+                      color: 0
+                      location_target: this
+                      location_text: $(this:page)/$(this:row)/$(this:column)
+                      location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
+                    type: action
+                    children: {}
+                  - id: PXxvQNNEmjnN3uDwnzoCX
+                    definitionId: custom_variable_set_value
+                    connectionId: internal
+                    options:
+                      name: Kalibrierung
+                      value: "0"
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+      "4":
+        "2":
+          type: button
+          style:
+            text: Hoch
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 16711680
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: 4o38hmPnHtpXTNT3r3Jcw
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+            - id: VEDD7oPosEDAE1WTiUiSk
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: jQbB6xY4YqHzZSK97OW8o
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh hoch
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+      "5":
+        "0":
+          type: button
+          style:
+            text: Next element
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: O9Xwqx98zojyHaeC8ItA6
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+            - id: laaWM7yrtOD9fxmRHB1Xe
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: u-T_bJ3K1dPNffnyWjgj-
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh element
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "1":
+          type: button
+          style:
+            text: links
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: RQhwAcT1ym6O3uEQtCa1g
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+            - id: p8O5L6cbn992__3k2ZLFl
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: qd6hHaGhmhwlhI_fT7N14
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh links
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "2":
+          type: button
+          style:
+            text: Quelle
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 65280
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: VvbLsi59AzOvEocZRmsEo
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+            - id: YMnDZRRvRAtsSpK_Zi1FD
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: _6fA2joH3QbAvOmtoQL76
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh quelle
+                      timeout: 5000
+                    type: action
+                    children: {}
+                  - id: tw450e-VfLryisXlFLCgW
+                    definitionId: bgcolor
+                    connectionId: internal
+                    options:
+                      color: 65280
+                      location_target: this
+                      location_text: $(this:page)/$(this:row)/$(this:column)
+                      location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables:
+            - id: lCwaDZSND0hNXutUnbf9S
+              definitionId: user_value
+              connectionId: internal
+              options:
+                startup_value: "1"
+                persist_value: false
+              type: feedback
+              style: {}
+              isInverted: false
+              children: {}
+        "3":
+          type: button
+          style:
+            text: rechts
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: TO5DrforIDcjFCmeOnOpD
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+            - id: eeEHLv8n5xTrr3nc0vQxi
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: jQeE0U-D_F_uVm_i22cN5
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh rechts
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+      "6":
+        "0":
+          type: button
+          style:
+            text: breiter
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: eqxKjoYBNyQ01KLbWWv6z
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+            - id: K1m7pPIi8UpHJV4CfnjOb
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: 1CPpPWv1Wufx9e2wXOUtO
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh breiter
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "2":
+          type: button
+          style:
+            text: Runter
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: 9afynPBiIP2eSwg0npJ2N
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+            - id: _fVh0QEhDrcu2L_43_Vri
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: g1xEyn8bjjqZa6ylwUX4i
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh runter
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "4":
+          type: button
+          style:
+            text: Saum+
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: q0qFyWihhhdpkgsCmlWxc
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+            - id: 0kWIhlxLDVNfIOcZq3D9R
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: F7pbws0dmsrYDlTiJjOCs
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh saum-plus
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+      "7":
+        "0":
+          type: button
+          style:
+            text: schmaler
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: YiJBVZYNP49WCD9BLpikp
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+            - id: GjQkQ8el75G2g3bmAPSzM
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: vYalHOsV-HR-yeSpZ8TRw
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh schmaler
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "2":
+          type: button
+          style:
+            text: Update von Github
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: 6wZxXodv-VH5oC90rag4B
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+            - id: STswhHvrLVTsQN-l33ag-
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: 1Xx8q__ZJS_X_C426hl2U
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh update
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+        "4":
+          type: button
+          style:
+            text: Saum -
+            textExpression: false
+            size: "14"
+            png64: null
+            alignment: center:center
+            pngalignment: center:center
+            color: 0
+            bgcolor: 0
+            show_topbar: default
+          options:
+            stepProgression: auto
+            stepExpression: ""
+            rotaryActions: false
+          feedbacks:
+            - id: DKXFuc7jETbmhzh6onZ6u
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "1"
+              type: feedback
+              style:
+                color: 16777215
+                bgcolor: 9605778
+              isInverted: false
+              children: {}
+            - id: v-fvxJ9VnzwHvr7VVEjPb
+              definitionId: variable_value
+              connectionId: internal
+              options:
+                variable: custom:Kalibrierung
+                op: eq
+                value: "0"
+              type: feedback
+              style:
+                color: 0
+                bgcolor: 0
+              isInverted: false
+              children: {}
+          steps:
+            "0":
+              action_sets:
+                down:
+                  - id: bnAkdwk1TtvyBIL4NCjl3
+                    definitionId: exec
+                    connectionId: internal
+                    options:
+                      path: sudo -n -u nbo /home/nbo/taste.sh saum-minus
+                      timeout: 5000
+                    type: action
+                    children: {}
+                up: []
+              options:
+                runWhileHeld: []
+          localVariables: []
+    gridSize:
+      minColumn: 0
+      maxColumn: 4
+      minRow: 0
+      maxRow: 7
+triggers:
+  nG-670DPc6LWzGcJcuCa_:
+    type: trigger
+    options:
+      name: Select Team D1
+      enabled: true
+      sortOrder: 0
+    actions:
+      - id: 28nlg2WAkah38NcwnLZ8Y
+        definitionId: transitionStyle
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mixeffect: 0
+          style: 0
+        upgradeIndex: 6
+        type: action
+      - id: qBQ168YhE3s_bEKBCJwMQ
+        definitionId: mediaPlayerSource
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mediaplayer: 0
+          source: 1
+        upgradeIndex: 6
+        type: action
+    condition:
+      - id: _iJ8kJGc7ZWcs9rtEaTML
+        definitionId: transitionStyle
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mixeffect: 0
+          style: 2
+        upgradeIndex: 6
+        type: feedback
+        style:
+          color: 0
+          bgcolor: 16776960
+        isInverted: false
+    events:
+      - id: CaKhfE1ZrK3yaUlB-2sWz
+        type: condition_true
+        enabled: true
+        options: {}
+    localVariables: []
+  64C4UoGvgKyvUVvjhWgXL:
+    type: trigger
+    options:
+      name: Select Team
+      enabled: true
+      sortOrder: 0
+    actions:
+      - id: m4yBaYdtwBMIGsYzqzV-J
+        definitionId: transitionStyle
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mixeffect: 0
+          style: 0
+        upgradeIndex: 6
+        type: action
+      - id: -OU5ZGJE976FVTYezllB-
+        definitionId: mediaPlayerSource
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mediaplayer: 0
+          source: 0
+        upgradeIndex: 6
+        type: action
+    condition:
+      - id: _YuwO0CoMG0y57a80eZwo
+        definitionId: transitionStyle
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mixeffect: 0
+          style: 3
+        upgradeIndex: 6
+        type: feedback
+        style:
+          color: 0
+          bgcolor: 16776960
+        isInverted: false
+    events:
+      - id: CaKhfE1ZrK3yaUlB-2sWz
+        type: condition_true
+        enabled: true
+        options: {}
+    localVariables: []
+  nkC1tSB1Qj58UPh0McR8Y:
+    type: trigger
+    options:
+      name: Wenn nicht mehr Cam 2
+      enabled: true
+      sortOrder: 0
+    actions:
+      - id: hzUrRY2_DD0IJdckmZrK_
+        definitionId: bgcolor
+        connectionId: internal
+        options:
+          color: 16711680
+          location_target: text
+          location_text: 1/4/2
+          location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
+        type: action
+        children: {}
+    condition:
+      - id: K178Iy9QkuotmwBrZAXNC
+        definitionId: program_bg
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mixeffect: 0
+          input: 2
+        upgradeIndex: 6
+        type: feedback
+        style:
+          color: 0
+          bgcolor: 65280
+        isInverted: false
+    events:
+      - id: YCWEGo8LXndXi9aFjZ6as
+        type: condition_false
+        enabled: true
+        options: {}
+    localVariables: []
+  w94LQ_76IEqZzG0nRqgpJ:
+    type: trigger
+    options:
+      name: Wenn USK aus
+      enabled: true
+      sortOrder: 0
+    actions:
+      - id: 1QKfPuIwUHPSQeUf7Wl3H
+        definitionId: bgcolor
+        connectionId: internal
+        options:
+          color: 16711680
+          location_target: text
+          location_text: 1/4/2
+          location_expression: concat($(this:page), '/', $(this:row), '/', $(this:column))
+        type: action
+        children: {}
+    condition:
+      - id: zyynhDAYEMT3t5Bl6NVp2
+        definitionId: usk_bg
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mixeffect: 0
+          key: 0
+        upgradeIndex: 6
+        type: feedback
+        style:
+          color: 16777215
+          bgcolor: 16711680
+        isInverted: false
+    events:
+      - id: MwmofRTIzO1-BBPTg_tdF
+        type: condition_false
+        enabled: true
+        options: {}
+    localVariables: []
+  PMBMtwwCcXMypwsgyQs0Q:
+    type: trigger
+    options:
+      name: D1 Video Plattform
+      enabled: true
+      sortOrder: 0
+    actions:
+      - id: qOrlOusdYpKg6RZOyZrLB
+        definitionId: macrorun
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          macro: 7
+          action: run
+        upgradeIndex: 6
+        type: action
+      - id: i5esgi6VF3T9LDsRqscNp
+        definitionId: macrorun
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          macro: 6
+          action: run
+        upgradeIndex: 6
+        type: action
+    condition:
+      - id: S02DafthXEaed9NiSe3ow
+        definitionId: mediaPlayerSource
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mediaplayer: 0
+          source: 1
+        upgradeIndex: 6
+        type: feedback
+        style:
+          color: 0
+          bgcolor: 16776960
+        isInverted: false
+    events:
+      - id: Gmu4o_tJNKP6NJLbsNu1-
+        type: condition_true
+        enabled: true
+        options: {}
+    localVariables: []
+  3sASE9bmr1G4WuXXFCIPM:
+    type: trigger
+    options:
+      name: Harry Video Plattform
+      enabled: true
+      sortOrder: 0
+    actions:
+      - id: HLatwmV7GYMVc_iUfKCZ3
+        definitionId: macrorun
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          macro: 3
+          action: run
+        upgradeIndex: 6
+        type: action
+      - id: NS40VlXnxGPQlaaxDeaDt
+        definitionId: macrorun
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          macro: 5
+          action: run
+        upgradeIndex: 6
+        type: action
+    condition:
+      - id: mTjGtXFT17NvvHxEpa2Wu
+        definitionId: mediaPlayerSource
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mediaplayer: 0
+          source: 1
+        upgradeIndex: 6
+        type: feedback
+        style:
+          color: 0
+          bgcolor: 16776960
+        isInverted: false
+    events:
+      - id: mdpiRsML__JLDVp-EIIRJ
+        type: condition_false
+        enabled: true
+        options: {}
+    localVariables: []
+  B-kOdYKrjURk5hcC-hxMW:
+    type: trigger
+    options:
+      name: Scoreboard aus
+      enabled: true
+      sortOrder: 0
+    actions:
+      - id: 8cRBsKquUFjKTD4PP7aeN
+        definitionId: exec
+        connectionId: internal
+        options:
+          path: sudo -n -u nbo /home/nbo/taste.sh overlay
+          timeout: 5000
+        type: action
+        children: {}
+      - id: nmrqItd2cwPzrHo01Frg_
+        definitionId: transitionStyle
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mixeffect: 0
+          style: 0
+        upgradeIndex: 6
+        type: action
+    condition:
+      - id: iAgQpnJuDssJFj0-bNy3Z
+        definitionId: transitionStyle
+        connectionId: HKrhVwtqE4acZZ2xZ2ZE7
+        options:
+          mixeffect: 0
+          style: 1
+        upgradeIndex: 6
+        type: feedback
+        style:
+          color: 0
+          bgcolor: 16776960
+        isInverted: false
+    events:
+      - id: Vud04n8sq9OOIOT5YgHcr
+        type: condition_true
+        enabled: true
+        options: {}
+    localVariables: []
+triggerCollections: []
+custom_variables:
+  Kalibrierung:
+    description: A custom variable
+    defaultValue: "0"
+    persistCurrentValue: false
+    sortOrder: 0
+  wurfuhr:
+    description: A custom variable
+    defaultValue: "1"
+    persistCurrentValue: false
+    sortOrder: 1
+customVariablesCollections: []
+expressionVariables: {}
+expressionVariablesCollections: []
+instances:
+  HKrhVwtqE4acZZ2xZ2ZE7:
+    moduleInstanceType: connection
+    instance_type: bmd-atem
+    moduleVersionId: 3.20.1
+    updatePolicy: stable
+    sortOrder: 1
+    label: Atem_Pro_Mini
+    isFirstInit: false
+    config:
+      host: 192.168.178.10:9910
+      modelID: 14
+      presets: 0
+      fadeFps: 10
+      enableCameraControl: false
+      pollTimecode: false
+      bonjourHost: 192.168.178.10:9910
+    secrets: {}
+    lastUpgradeIndex: 6
+    enabled: true
+connectionCollections: []
+surfaces:
+  emulator:X9KQ6B88hF__xGs_U7Iam:
+    groupConfig:
+      name: Auto group
+      last_page_id: qyT-NwgTPdplBCkZASi5f
+      startup_page_id: qyT-NwgTPdplBCkZASi5f
+      use_last_page: false
+      restrict_pages: false
+      allowed_page_ids:
+        - qyT-NwgTPdplBCkZASi5f
+      page: 1
+      last_page: 1
+      startup_page: 1
+      allowed_pages:
+        - 1
+    config:
+      brightness: 100
+      rotation: surface-90
+      never_lock: false
+      xOffset: 0
+      yOffset: 0
+      groupId: null
+      emulator_rows: 4
+      emulator_columns: 4
+      emulator_control_enable: false
+      emulator_prompt_fullscreen: false
+    type: Emulator
+    integrationType: emulator
+    gridSize:
+      columns: 4
+      rows: 4
+    name: Liga Banner
+surfaceGroups: {}

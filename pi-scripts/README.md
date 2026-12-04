@@ -95,6 +95,18 @@ companion ALL=(nbo) NOPASSWD: /home/nbo/taste.sh
 
 Danach die Companion-Tasten aus dem Export wieder einspielen (Companion → Import/Export).
 
-Weitere Sicherungen (z. B. Kiosk-Start, Companion-Export) kommen hier dazu.
+## Companion-Export (Stand 04.12.2026, Companion 4.2.1)
+
+Derselbe vollständige Export in drei Formaten:
+
+| Datei | Format | Zweck |
+|---|---|---|
+| `companion-export.companionconfig` | gzip-gepacktes JSON | zum Einspielen (Companion → Import/Export) |
+| `companion-export.json` | JSON | lesbar, gleicher Inhalt |
+| `companion-export.yaml` | YAML | lesbar, gleicher Inhalt |
+
+Nach jeder Änderung an den Companion-Tasten neu exportieren und hier ersetzen.
+
+Weitere Sicherungen (z. B. Kiosk-Start) kommen hier dazu.
 
 **Keine Passwörter, Tokens oder Stream-Keys hier ablegen** – das Repo ist öffentlich.
