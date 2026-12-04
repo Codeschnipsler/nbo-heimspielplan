@@ -434,6 +434,13 @@
   "datetime": "2027-01-17T13:00:00+00:00"
  },
  {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "Ruhrpott Baskets Herne 2",
+  "ort": "Hölkeskampring 2, 44625, Herne",
+  "datetime": "2027-01-23T09:00:00+00:00"
+ },
+ {
   "liga": "Jugendoberliga 3",
   "team": "U12 II",
   "gegner": "Herner TC 2",
@@ -579,6 +586,20 @@
   "gegner": "CroBaskets Essen",
   "ort": "Schonnebeckhöfe 58, 45309, Essen - Schonnebeck",
   "datetime": "2027-02-27T09:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "Citybasket Recklinghausen 2",
+  "ort": "Hölkeskampring 2, 44625, Herne",
+  "datetime": "2027-02-27T10:15:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "Ruhrpott Baskets Herne 2",
+  "ort": "Hölkeskampring 2, 44625, Herne",
+  "datetime": "2027-02-27T11:30:00+00:00"
  },
  {
   "liga": "Jugendoberliga 2",

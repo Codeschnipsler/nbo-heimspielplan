@@ -1,5 +1,5 @@
 {
- "erzeugt": "2026-11-30T16:51:35.025498+01:00",
+ "erzeugt": "2026-12-04T14:56:52.304577+01:00",
  "ligen": [
   {
    "team": "1. Damen",
@@ -170,7 +170,7 @@
    "team": "2. Damen",
    "liga": "Regionalliga Damen (RLD)",
    "ligaId": 54586,
-   "stand": "7. Spieltag",
+   "stand": "8. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -267,13 +267,13 @@
     {
      "rang": 8,
      "team": "VfL AstroStars Bochum 2",
-     "spiele": 7,
-     "siege": 2,
+     "spiele": 8,
+     "siege": 3,
      "niederlagen": 5,
-     "koerbe": 438,
-     "gegenKoerbe": 444,
-     "korbdiff": -6,
-     "gewinnpunkte": 4,
+     "koerbe": 495,
+     "gegenKoerbe": 488,
+     "korbdiff": 7,
+     "gewinnpunkte": 6,
      "verlustpunkte": 10,
      "eigenes": false
     },
@@ -319,14 +319,14 @@
     {
      "rang": 12,
      "team": "BC Langendreer",
-     "spiele": 7,
+     "spiele": 8,
      "siege": 0,
-     "niederlagen": 7,
-     "koerbe": 362,
-     "gegenKoerbe": 454,
-     "korbdiff": -92,
+     "niederlagen": 8,
+     "koerbe": 406,
+     "gegenKoerbe": 511,
+     "korbdiff": -105,
      "gewinnpunkte": 0,
-     "verlustpunkte": 14,
+     "verlustpunkte": 16,
      "eigenes": false
     }
    ]
@@ -335,7 +335,7 @@
    "team": "3. Damen",
    "liga": "Landesliga 3 Damen (LL3D)",
    "ligaId": 54594,
-   "stand": "7. Spieltag",
+   "stand": "8. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -500,7 +500,7 @@
    "team": "U18",
    "liga": "Jugendoberliga 2 U18 weiblich (JOL2U18W)",
    "ligaId": 54888,
-   "stand": "7. Spieltag",
+   "stand": "8. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -652,7 +652,7 @@
    "team": "U16",
    "liga": "2. Regionalliga U16 weiblich (2JRLU16W)",
    "ligaId": 54893,
-   "stand": "7. Spieltag",
+   "stand": "8. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -852,9 +852,9 @@
      "spiele": 7,
      "siege": 5,
      "niederlagen": 2,
-     "koerbe": 608,
-     "gegenKoerbe": 382,
-     "korbdiff": 226,
+     "koerbe": 483,
+     "gegenKoerbe": 359,
+     "korbdiff": 124,
      "gewinnpunkte": 10,
      "verlustpunkte": 4,
      "eigenes": false
@@ -952,19 +952,6 @@
     },
     {
      "rang": 11,
-     "team": "RheinStars Köln 2",
-     "spiele": 7,
-     "siege": 0,
-     "niederlagen": 7,
-     "koerbe": 258,
-     "gegenKoerbe": 681,
-     "korbdiff": -423,
-     "gewinnpunkte": 0,
-     "verlustpunkte": 14,
-     "eigenes": false
-    },
-    {
-     "rang": 12,
      "team": "Hürther BC",
      "spiele": 7,
      "siege": 0,
@@ -975,6 +962,19 @@
      "gewinnpunkte": -1,
      "verlustpunkte": 14,
      "eigenes": false
+    },
+    {
+     "rang": 12,
+     "team": "RheinStars Köln 2",
+     "spiele": 7,
+     "siege": 0,
+     "niederlagen": 7,
+     "koerbe": 235,
+     "gegenKoerbe": 556,
+     "korbdiff": -321,
+     "gewinnpunkte": -1,
+     "verlustpunkte": 14,
+     "eigenes": false
     }
    ]
   },
@@ -982,7 +982,7 @@
    "team": "U14 II",
    "liga": "Jugendoberliga 3 U14 weiblich (JOL3U14W)",
    "ligaId": 54906,
-   "stand": "7. Spieltag",
+   "stand": "8. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1221,7 +1221,7 @@
    "team": "U14 o",
    "liga": "U14o KL Essen",
    "ligaId": 55709,
-   "stand": "7. Spieltag",
+   "stand": "8. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1538,7 +1538,7 @@
    "team": "U12 II",
    "liga": "Jugendoberliga 3 U12 weiblich (JOL3U12W)",
    "ligaId": 54925,
-   "stand": "7. Spieltag",
+   "stand": "8. Spieltag",
    "berechnet": false,
    "tabelle": [
     {

@@ -340,16 +340,6 @@
   "datetime": "2026-11-07T17:00:00+00:00"
  },
  {
-  "liga": "Regionalliga",
-  "team": "2. Damen",
-  "gegner": "TSV Hagen",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 68,
-  "gegnerPunkte": 72,
-  "sieg": false,
-  "datetime": "2026-11-07T15:00:00+00:00"
- },
- {
   "liga": "Jugendoberliga 3",
   "team": "U12 II",
   "gegner": "TV Gerthe 2",

@@ -406,6 +406,20 @@
   "datetime": "2027-01-06T23:00:00+00:00"
  },
  {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "TSV Hagen 2",
+  "ort": "Hunsrückstraße 55, 46047, Oberhausen",
+  "datetime": "2027-01-09T09:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "Talents BonnRhöndorf 2",
+  "ort": "Hunsrückstraße 55, 46047, Oberhausen",
+  "datetime": "2027-01-09T11:30:00+00:00"
+ },
+ {
   "liga": "Jugendoberliga 3",
   "team": "U14 II",
   "gegner": "TV Gerthe 2",
@@ -504,6 +518,13 @@
   "datetime": "2027-01-17T15:00:00+00:00"
  },
  {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "TSV Hagen",
+  "ort": "Hölkeskampring 2, 44625, Herne",
+  "datetime": "2027-01-23T10:15:00+00:00"
+ },
+ {
   "liga": "Jugendoberliga 2",
   "team": "U18",
   "gegner": "Osterather TV",
@@ -565,6 +586,20 @@
   "gegner": "BG Dorsten",
   "ort": "Hunsrückstraße 55, 46047, Oberhausen",
   "datetime": "2027-01-31T15:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "Citybasket Recklinghausen 2",
+  "ort": "Hunsrückstraße 55, 46047, Oberhausen",
+  "datetime": "2027-02-13T09:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "SC G-W 1920 Paderborn e. V.",
+  "ort": "Hunsrückstraße 55, 46047, Oberhausen",
+  "datetime": "2027-02-13T11:30:00+00:00"
  },
  {
   "liga": "Jugendoberliga 2",
