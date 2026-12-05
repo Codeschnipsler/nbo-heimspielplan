@@ -1,5 +1,25 @@
 [
  {
+  "liga": "Regionalliga",
+  "team": "2. Damen",
+  "gegner": "DTV Basketball Köln",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 61,
+  "gegnerPunkte": 79,
+  "sieg": false,
+  "datetime": "2026-12-05T15:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "BG Dorsten",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 36,
+  "gegnerPunkte": 55,
+  "sieg": false,
+  "datetime": "2026-12-05T11:30:00+00:00"
+ },
+ {
   "liga": "Landesliga 3",
   "team": "3. Damen",
   "gegner": "FC Schalke 04",
@@ -108,16 +128,6 @@
   "gegnerPunkte": 109,
   "sieg": false,
   "datetime": "2026-11-28T09:00:00+00:00"
- },
- {
-  "liga": "2. Bundesliga Nord",
-  "team": "1. Damen",
-  "gegner": "WINGS Leverkusen",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 76,
-  "gegnerPunkte": 83,
-  "sieg": false,
-  "datetime": "2026-11-21T18:30:00+00:00"
  },
  {
   "liga": "Kreisliga Gr. B",
@@ -278,85 +288,5 @@
   "gegnerPunkte": 79,
   "sieg": false,
   "datetime": "2026-11-14T10:45:00+00:00"
- },
- {
-  "liga": "2. Regionalliga",
-  "team": "U16",
-  "gegner": "TG Neuss 2",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 82,
-  "gegnerPunkte": 47,
-  "sieg": true,
-  "datetime": "2026-11-08T15:00:00+00:00"
- },
- {
-  "liga": "2. Regionalliga",
-  "team": "U14 I",
-  "gegner": "Capitol Bascats Düsseldorf",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 85,
-  "gegnerPunkte": 74,
-  "sieg": true,
-  "datetime": "2026-11-08T13:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 2",
-  "team": "U12 I",
-  "gegner": "TG Neuss",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 60,
-  "gegnerPunkte": 107,
-  "sieg": false,
-  "datetime": "2026-11-08T11:00:00+00:00"
- },
- {
-  "liga": "Kreisliga Essen",
-  "team": "U14 o",
-  "gegner": "DJK Adler Frintrop 2",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 71,
-  "gegnerPunkte": 48,
-  "sieg": true,
-  "datetime": "2026-11-08T09:00:00+00:00"
- },
- {
-  "liga": "Landesliga 3",
-  "team": "3. Damen",
-  "gegner": "RSV Borken",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 43,
-  "gegnerPunkte": 65,
-  "sieg": false,
-  "datetime": "2026-11-07T19:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 2",
-  "team": "U18",
-  "gegner": "Talents BonnRhöndorf",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 56,
-  "gegnerPunkte": 76,
-  "sieg": false,
-  "datetime": "2026-11-07T17:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 3",
-  "team": "U12 II",
-  "gegner": "TV Gerthe 2",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 142,
-  "gegnerPunkte": 11,
-  "sieg": true,
-  "datetime": "2026-11-07T15:00:00+00:00"
- },
- {
-  "liga": "Kreisliga Gr. B",
-  "team": "U14 III",
-  "gegner": "LippeBaskets Werne",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 43,
-  "gegnerPunkte": 42,
-  "sieg": true,
-  "datetime": "2026-11-07T13:00:00+00:00"
  }
 ]
