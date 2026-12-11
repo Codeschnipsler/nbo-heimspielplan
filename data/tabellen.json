@@ -1,11 +1,11 @@
 {
- "erzeugt": "2026-12-07T16:50:28.458747+01:00",
+ "erzeugt": "2026-12-11T22:07:40.238836+01:00",
  "ligen": [
   {
    "team": "1. Damen",
    "liga": "2. DBBL Nord",
    "ligaId": 55746,
-   "stand": "8. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -170,7 +170,7 @@
    "team": "2. Damen",
    "liga": "Regionalliga Damen (RLD)",
    "ligaId": 54586,
-   "stand": "8. Spieltag",
+   "stand": "9. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -335,7 +335,7 @@
    "team": "3. Damen",
    "liga": "Landesliga 3 Damen (LL3D)",
    "ligaId": 54594,
-   "stand": "8. Spieltag",
+   "stand": "9. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -353,6 +353,32 @@
     },
     {
      "rang": 2,
+     "team": "SCA Ochtrup",
+     "spiele": 9,
+     "siege": 7,
+     "niederlagen": 2,
+     "koerbe": 511,
+     "gegenKoerbe": 368,
+     "korbdiff": 143,
+     "gewinnpunkte": 14,
+     "verlustpunkte": 4,
+     "eigenes": false
+    },
+    {
+     "rang": 3,
+     "team": "CroBaskets Essen",
+     "spiele": 8,
+     "siege": 6,
+     "niederlagen": 2,
+     "koerbe": 448,
+     "gegenKoerbe": 338,
+     "korbdiff": 110,
+     "gewinnpunkte": 12,
+     "verlustpunkte": 4,
+     "eigenes": false
+    },
+    {
+     "rang": 4,
      "team": "BG Kamp-Lintfort",
      "spiele": 8,
      "siege": 6,
@@ -365,20 +391,7 @@
      "eigenes": false
     },
     {
-     "rang": 3,
-     "team": "SCA Ochtrup",
-     "spiele": 8,
-     "siege": 6,
-     "niederlagen": 2,
-     "koerbe": 443,
-     "gegenKoerbe": 332,
-     "korbdiff": 111,
-     "gewinnpunkte": 12,
-     "verlustpunkte": 4,
-     "eigenes": false
-    },
-    {
-     "rang": 4,
+     "rang": 5,
      "team": "SV Eintracht Erle",
      "spiele": 8,
      "siege": 6,
@@ -391,29 +404,16 @@
      "eigenes": false
     },
     {
-     "rang": 5,
-     "team": "CroBaskets Essen",
-     "spiele": 7,
-     "siege": 5,
-     "niederlagen": 2,
-     "koerbe": 397,
-     "gegenKoerbe": 298,
-     "korbdiff": 99,
-     "gewinnpunkte": 10,
-     "verlustpunkte": 4,
-     "eigenes": false
-    },
-    {
      "rang": 6,
      "team": "RSV Borken",
-     "spiele": 7,
+     "spiele": 8,
      "siege": 5,
-     "niederlagen": 2,
-     "koerbe": 410,
-     "gegenKoerbe": 315,
-     "korbdiff": 95,
+     "niederlagen": 3,
+     "koerbe": 450,
+     "gegenKoerbe": 366,
+     "korbdiff": 84,
      "gewinnpunkte": 10,
-     "verlustpunkte": 4,
+     "verlustpunkte": 6,
      "eigenes": false
     },
     {
@@ -457,19 +457,6 @@
     },
     {
      "rang": 10,
-     "team": "BG Dorsten",
-     "spiele": 8,
-     "siege": 2,
-     "niederlagen": 6,
-     "koerbe": 381,
-     "gegenKoerbe": 515,
-     "korbdiff": -134,
-     "gewinnpunkte": 4,
-     "verlustpunkte": 12,
-     "eigenes": false
-    },
-    {
-     "rang": 11,
      "team": "New Basket Oberhausen 3",
      "spiele": 8,
      "siege": 2,
@@ -480,6 +467,19 @@
      "gewinnpunkte": 4,
      "verlustpunkte": 12,
      "eigenes": true
+    },
+    {
+     "rang": 11,
+     "team": "BG Dorsten",
+     "spiele": 9,
+     "siege": 2,
+     "niederlagen": 7,
+     "koerbe": 417,
+     "gegenKoerbe": 583,
+     "korbdiff": -166,
+     "gewinnpunkte": 4,
+     "verlustpunkte": 14,
+     "eigenes": false
     },
     {
      "rang": 12,
@@ -500,7 +500,7 @@
    "team": "U18",
    "liga": "Jugendoberliga 2 U18 weiblich (JOL2U18W)",
    "ligaId": 54888,
-   "stand": "8. Spieltag",
+   "stand": "9. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -652,7 +652,7 @@
    "team": "U16",
    "liga": "2. Regionalliga U16 weiblich (2JRLU16W)",
    "ligaId": 54893,
-   "stand": "8. Spieltag",
+   "stand": "9. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1134,7 +1134,7 @@
    "team": "U14 III",
    "liga": "Kreisliga U14 weiblich Gr. B",
    "ligaId": 53586,
-   "stand": "9. Spieltag",
+   "stand": "10. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1214,6 +1214,19 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 10,
      "eigenes": false
+    },
+    {
+     "rang": 7,
+     "team": "Ruhrpott Baskets Herne e.V.",
+     "spiele": 0,
+     "siege": 0,
+     "niederlagen": 0,
+     "koerbe": 0,
+     "gegenKoerbe": 0,
+     "korbdiff": 0,
+     "gewinnpunkte": 0,
+     "verlustpunkte": 0,
+     "eigenes": false
     }
    ]
   },
@@ -1221,7 +1234,7 @@
    "team": "U14 o",
    "liga": "U14o KL Essen",
    "ligaId": 55709,
-   "stand": "8. Spieltag",
+   "stand": "9. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1538,7 +1551,7 @@
    "team": "U12 II",
    "liga": "Jugendoberliga 3 U12 weiblich (JOL3U12W)",
    "ligaId": 54925,
-   "stand": "8. Spieltag",
+   "stand": "9. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1596,31 +1609,18 @@
     {
      "rang": 5,
      "team": "Ruhrbaskets Oberhausen",
-     "spiele": 6,
-     "siege": 3,
+     "spiele": 7,
+     "siege": 4,
      "niederlagen": 3,
-     "koerbe": 443,
+     "koerbe": 463,
      "gegenKoerbe": 349,
-     "korbdiff": 94,
-     "gewinnpunkte": 6,
+     "korbdiff": 114,
+     "gewinnpunkte": 8,
      "verlustpunkte": 6,
      "eigenes": false
     },
     {
      "rang": 6,
-     "team": "TVE Dortmund Barop",
-     "spiele": 5,
-     "siege": 2,
-     "niederlagen": 3,
-     "koerbe": 262,
-     "gegenKoerbe": 330,
-     "korbdiff": -68,
-     "gewinnpunkte": 4,
-     "verlustpunkte": 6,
-     "eigenes": false
-    },
-    {
-     "rang": 7,
      "team": "CroBaskets Essen",
      "spiele": 6,
      "siege": 2,
@@ -1633,7 +1633,7 @@
      "eigenes": false
     },
     {
-     "rang": 8,
+     "rang": 7,
      "team": "Barmer TV",
      "spiele": 7,
      "siege": 2,
@@ -1643,6 +1643,19 @@
      "korbdiff": -216,
      "gewinnpunkte": 4,
      "verlustpunkte": 10,
+     "eigenes": false
+    },
+    {
+     "rang": 8,
+     "team": "TVE Dortmund Barop",
+     "spiele": 6,
+     "siege": 2,
+     "niederlagen": 4,
+     "koerbe": 262,
+     "gegenKoerbe": 350,
+     "korbdiff": -88,
+     "gewinnpunkte": 3,
+     "verlustpunkte": 8,
      "eigenes": false
     },
     {
@@ -1677,7 +1690,7 @@
    "team": "U10",
    "liga": "Jugendoberliga 1 U10 weiblich (JOL1U10W)",
    "ligaId": 54928,
-   "stand": "4. Spieltag",
+   "stand": "5. Spieltag",
    "berechnet": true,
    "tabelle": [
     {
@@ -1759,6 +1772,32 @@
      "rang": 6
     },
     {
+     "team": "BG Dorsten",
+     "spiele": 3,
+     "siege": 2,
+     "niederlagen": 1,
+     "koerbe": 114,
+     "gegenKoerbe": 117,
+     "korbdiff": -3,
+     "gewinnpunkte": 4,
+     "verlustpunkte": 2,
+     "eigenes": false,
+     "rang": 7
+    },
+    {
+     "team": "New Basket Oberhausen",
+     "spiele": 4,
+     "siege": 2,
+     "niederlagen": 2,
+     "koerbe": 140,
+     "gegenKoerbe": 198,
+     "korbdiff": -58,
+     "gewinnpunkte": 4,
+     "verlustpunkte": 4,
+     "eigenes": true,
+     "rang": 8
+    },
+    {
      "team": "SG Bergische Löwen",
      "spiele": 2,
      "siege": 1,
@@ -1769,7 +1808,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 7
+     "rang": 9
     },
     {
      "team": "Gymnastikverein Waltrop",
@@ -1782,7 +1821,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 0,
      "eigenes": false,
-     "rang": 8
+     "rang": 10
     },
     {
      "team": "Capitol Bascats Düsseldorf",
@@ -1795,7 +1834,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 0,
      "eigenes": false,
-     "rang": 9
+     "rang": 11
     },
     {
      "team": "Ruhrbaskets Oberhausen",
@@ -1808,7 +1847,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 0,
      "eigenes": false,
-     "rang": 10
+     "rang": 12
     },
     {
      "team": "Osterather TV",
@@ -1821,7 +1860,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 0,
      "eigenes": false,
-     "rang": 11
+     "rang": 13
     },
     {
      "team": "Citybasket Recklinghausen 2",
@@ -1834,7 +1873,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 12
+     "rang": 14
     },
     {
      "team": "TVE Dortmund Barop",
@@ -1847,7 +1886,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 13
+     "rang": 15
     },
     {
      "team": "Barmer TV",
@@ -1860,20 +1899,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 14
-    },
-    {
-     "team": "BG Dorsten",
-     "spiele": 2,
-     "siege": 1,
-     "niederlagen": 1,
-     "koerbe": 94,
-     "gegenKoerbe": 117,
-     "korbdiff": -23,
-     "gewinnpunkte": 2,
-     "verlustpunkte": 2,
-     "eigenes": false,
-     "rang": 15
+     "rang": 16
     },
     {
      "team": "BBV Köln-Nordwest",
@@ -1886,7 +1912,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 16
+     "rang": 17
     },
     {
      "team": "TG Neuss",
@@ -1899,19 +1925,6 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 17
-    },
-    {
-     "team": "New Basket Oberhausen",
-     "spiele": 3,
-     "siege": 1,
-     "niederlagen": 2,
-     "koerbe": 120,
-     "gegenKoerbe": 198,
-     "korbdiff": -78,
-     "gewinnpunkte": 2,
-     "verlustpunkte": 4,
-     "eigenes": true,
      "rang": 18
     },
     {
@@ -2032,19 +2045,6 @@
      "rang": 27
     },
     {
-     "team": "ETB Miners Essen",
-     "spiele": 1,
-     "siege": 0,
-     "niederlagen": 1,
-     "koerbe": 47,
-     "gegenKoerbe": 79,
-     "korbdiff": -32,
-     "gewinnpunkte": 0,
-     "verlustpunkte": 2,
-     "eigenes": false,
-     "rang": 28
-    },
-    {
      "team": "Herner TC",
      "spiele": 2,
      "siege": 0,
@@ -2055,7 +2055,7 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 29
+     "rang": 28
     },
     {
      "team": "Talents BonnRhöndorf 3",
@@ -2068,7 +2068,7 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 30
+     "rang": 29
     },
     {
      "team": "Ruhrpott Baskets Herne 2",
@@ -2080,6 +2080,19 @@
      "korbdiff": -56,
      "gewinnpunkte": 0,
      "verlustpunkte": 2,
+     "eigenes": false,
+     "rang": 30
+    },
+    {
+     "team": "ETB Miners Essen",
+     "spiele": 3,
+     "siege": 0,
+     "niederlagen": 3,
+     "koerbe": 47,
+     "gegenKoerbe": 119,
+     "korbdiff": -72,
+     "gewinnpunkte": 0,
+     "verlustpunkte": 6,
      "eigenes": false,
      "rang": 31
     },

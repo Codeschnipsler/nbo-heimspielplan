@@ -100,6 +100,16 @@
   "datetime": "2026-12-05T11:30:00+00:00"
  },
  {
+  "liga": "Jugendoberliga 1",
+  "team": "U10",
+  "gegner": "ETB Miners Essen",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 20,
+  "gegnerPunkte": 0,
+  "sieg": true,
+  "datetime": "2026-12-05T09:00:00+00:00"
+ },
+ {
   "liga": "Landesliga 3",
   "team": "3. Damen",
   "gegner": "FC Schalke 04",
@@ -308,26 +318,6 @@
   "gegnerPunkte": 100,
   "sieg": false,
   "datetime": "2026-11-14T18:30:00+00:00"
- },
- {
-  "liga": "Regionalliga",
-  "team": "2. Damen",
-  "gegner": "Talents BonnRhöndorf 2",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 65,
-  "gegnerPunkte": 71,
-  "sieg": false,
-  "datetime": "2026-11-14T15:00:00+00:00"
- },
- {
-  "liga": "Landesliga 3",
-  "team": "3. Damen",
-  "gegner": "VfvB Ruhrort/Laar",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 70,
-  "gegnerPunkte": 43,
-  "sieg": true,
-  "datetime": "2026-11-14T13:00:00+00:00"
  },
  {
   "liga": "Kreisliga Essen",
