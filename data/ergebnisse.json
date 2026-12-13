@@ -1,5 +1,65 @@
 [
  {
+  "liga": "Jugendoberliga 2",
+  "team": "U18",
+  "gegner": "Capitol Bascats Düsseldorf",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 73,
+  "gegnerPunkte": 52,
+  "sieg": true,
+  "datetime": "2026-12-13T17:00:00+00:00"
+ },
+ {
+  "liga": "2. Bundesliga Nord",
+  "team": "1. Damen",
+  "gegner": "BBC Osnabrück",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 68,
+  "gegnerPunkte": 62,
+  "sieg": true,
+  "datetime": "2026-12-13T15:00:00+00:00"
+ },
+ {
+  "liga": "Kreisliga Essen",
+  "team": "U14 o",
+  "gegner": "MTG Horst",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 87,
+  "gegnerPunkte": 42,
+  "sieg": true,
+  "datetime": "2026-12-13T15:00:00+00:00"
+ },
+ {
+  "liga": "Regionalliga",
+  "team": "2. Damen",
+  "gegner": "DJK Frankenberg",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 29,
+  "gegnerPunkte": 95,
+  "sieg": false,
+  "datetime": "2026-12-13T13:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 3",
+  "team": "U14 II",
+  "gegner": "ETB Miners Essen",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 98,
+  "gegnerPunkte": 33,
+  "sieg": true,
+  "datetime": "2026-12-13T11:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 2",
+  "team": "U12 I",
+  "gegner": "Sportclub Krefeld",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 41,
+  "gegnerPunkte": 97,
+  "sieg": false,
+  "datetime": "2026-12-13T11:00:00+00:00"
+ },
+ {
   "liga": "Landesliga 3",
   "team": "3. Damen",
   "gegner": "CroBaskets Essen",
@@ -270,26 +330,6 @@
   "datetime": "2026-11-19T17:30:00+00:00"
  },
  {
-  "liga": "2. Regionalliga",
-  "team": "U14 I",
-  "gegner": "TG Neuss",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 93,
-  "gegnerPunkte": 48,
-  "sieg": true,
-  "datetime": "2026-11-15T15:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 3",
-  "team": "U14 II",
-  "gegner": "VfL AstroStars Bochum",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 100,
-  "gegnerPunkte": 44,
-  "sieg": true,
-  "datetime": "2026-11-15T12:00:00+00:00"
- },
- {
   "liga": "DBBL-Pokal",
   "team": "1. Damen",
   "gegner": "WINGS Leverkusen",
@@ -298,25 +338,5 @@
   "gegnerPunkte": 100,
   "sieg": false,
   "datetime": "2026-11-14T18:30:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 1",
-  "team": "U10",
-  "gegner": "Talents BonnRhöndorf 2",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 30,
-  "gegnerPunkte": 46,
-  "sieg": false,
-  "datetime": "2026-11-14T12:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 1",
-  "team": "U10",
-  "gegner": "TV Gerthe",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 29,
-  "gegnerPunkte": 79,
-  "sieg": false,
-  "datetime": "2026-11-14T10:45:00+00:00"
  }
 ]
