@@ -2,6 +2,36 @@
  {
   "liga": "Landesliga 3",
   "team": "3. Damen",
+  "gegner": "CroBaskets Essen",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 56,
+  "gegnerPunkte": 77,
+  "sieg": false,
+  "datetime": "2026-12-12T15:00:00+00:00"
+ },
+ {
+  "liga": "2. Regionalliga",
+  "team": "U16",
+  "gegner": "BBV Köln-Nordwest",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 95,
+  "gegnerPunkte": 37,
+  "sieg": true,
+  "datetime": "2026-12-12T13:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 3",
+  "team": "U12 II",
+  "gegner": "Ruhrbaskets Oberhausen",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 83,
+  "gegnerPunkte": 35,
+  "sieg": true,
+  "datetime": "2026-12-12T13:00:00+00:00"
+ },
+ {
+  "liga": "Landesliga 3",
+  "team": "3. Damen",
   "gegner": "Ruhrbaskets Oberhausen",
   "heimAuswaerts": "Auswärts",
   "eigenePunkte": 35,
@@ -160,16 +190,6 @@
   "datetime": "2026-11-29T09:00:00+00:00"
  },
  {
-  "liga": "2. Bundesliga Nord",
-  "team": "1. Damen",
-  "gegner": "ChemCats Chemnitz",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 67,
-  "gegnerPunkte": 63,
-  "sieg": true,
-  "datetime": "2026-11-28T17:00:00+00:00"
- },
- {
   "liga": "Regionalliga",
   "team": "2. Damen",
   "gegner": "VfL AstroStars Bochum 2",
@@ -250,16 +270,6 @@
   "datetime": "2026-11-19T17:30:00+00:00"
  },
  {
-  "liga": "Jugendoberliga 2",
-  "team": "U18",
-  "gegner": "TSV Urdenbach",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 102,
-  "gegnerPunkte": 34,
-  "sieg": true,
-  "datetime": "2026-11-15T16:00:00+00:00"
- },
- {
   "liga": "2. Regionalliga",
   "team": "U14 I",
   "gegner": "TG Neuss",
@@ -268,26 +278,6 @@
   "gegnerPunkte": 48,
   "sieg": true,
   "datetime": "2026-11-15T15:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 3",
-  "team": "U12 II",
-  "gegner": "CroBaskets Essen",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 165,
-  "gegnerPunkte": 18,
-  "sieg": true,
-  "datetime": "2026-11-15T14:00:00+00:00"
- },
- {
-  "liga": "2. Regionalliga",
-  "team": "U16",
-  "gegner": "BC Soest",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 56,
-  "gegnerPunkte": 64,
-  "sieg": false,
-  "datetime": "2026-11-15T13:00:00+00:00"
  },
  {
   "liga": "Jugendoberliga 3",
@@ -300,16 +290,6 @@
   "datetime": "2026-11-15T12:00:00+00:00"
  },
  {
-  "liga": "Kreisliga Gr. B",
-  "team": "U14 III",
-  "gegner": "S.C. Union Lüdinghausen",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 36,
-  "gegnerPunkte": 94,
-  "sieg": false,
-  "datetime": "2026-11-15T09:00:00+00:00"
- },
- {
   "liga": "DBBL-Pokal",
   "team": "1. Damen",
   "gegner": "WINGS Leverkusen",
@@ -320,16 +300,6 @@
   "datetime": "2026-11-14T18:30:00+00:00"
  },
  {
-  "liga": "Kreisliga Essen",
-  "team": "U14 o",
-  "gegner": "TSV Viktoria Mülheim 2",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 55,
-  "gegnerPunkte": 43,
-  "sieg": true,
-  "datetime": "2026-11-14T13:00:00+00:00"
- },
- {
   "liga": "Jugendoberliga 1",
   "team": "U10",
   "gegner": "Talents BonnRhöndorf 2",
@@ -338,16 +308,6 @@
   "gegnerPunkte": 46,
   "sieg": false,
   "datetime": "2026-11-14T12:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 2",
-  "team": "U12 I",
-  "gegner": "Talents BonnRhöndorf",
-  "heimAuswaerts": "Auswärts",
-  "eigenePunkte": 49,
-  "gegnerPunkte": 85,
-  "sieg": false,
-  "datetime": "2026-11-14T11:00:00+00:00"
  },
  {
   "liga": "Jugendoberliga 1",
