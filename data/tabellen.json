@@ -1,5 +1,5 @@
 {
- "erzeugt": "2026-12-14T00:47:46.178491+01:00",
+ "erzeugt": "2026-12-14T22:16:58.130391+01:00",
  "ligen": [
   {
    "team": "1. Damen",
@@ -875,13 +875,13 @@
     {
      "rang": 5,
      "team": "Capitol Bascats Düsseldorf",
-     "spiele": 8,
-     "siege": 5,
+     "spiele": 9,
+     "siege": 6,
      "niederlagen": 3,
-     "koerbe": 540,
-     "gegenKoerbe": 426,
-     "korbdiff": 114,
-     "gewinnpunkte": 10,
+     "koerbe": 621,
+     "gegenKoerbe": 479,
+     "korbdiff": 142,
+     "gewinnpunkte": 12,
      "verlustpunkte": 6,
      "eigenes": false
     },
@@ -940,14 +940,14 @@
     {
      "rang": 10,
      "team": "CroBaskets Essen",
-     "spiele": 8,
+     "spiele": 9,
      "siege": 2,
-     "niederlagen": 6,
-     "koerbe": 355,
-     "gegenKoerbe": 482,
-     "korbdiff": -127,
+     "niederlagen": 7,
+     "koerbe": 408,
+     "gegenKoerbe": 563,
+     "korbdiff": -155,
      "gewinnpunkte": 4,
-     "verlustpunkte": 12,
+     "verlustpunkte": 14,
      "eigenes": false
     },
     {

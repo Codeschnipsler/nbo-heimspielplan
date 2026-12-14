@@ -329,13 +329,6 @@
   "datetime": "2026-12-13T13:00:00+00:00"
  },
  {
-  "liga": "Kreisliga Gr. B",
-  "team": "U14 III",
-  "gegner": "TV Emsdetten",
-  "ort": "Stauffenbergstraße, 48282, Emsdetten",
-  "datetime": "2026-12-13T13:00:00+00:00"
- },
- {
   "liga": "2. Bundesliga Nord",
   "team": "1. Damen",
   "gegner": "BBC Osnabrück",
@@ -375,6 +368,13 @@
   "team": "U14 II",
   "gegner": "Ruhrbaskets Oberhausen",
   "ort": "Richard-Wagner-Allee 40, 46117, Oberhausen",
+  "datetime": "2026-12-20T13:00:00+00:00"
+ },
+ {
+  "liga": "Kreisliga Gr. B",
+  "team": "U14 III",
+  "gegner": "TV Emsdetten",
+  "ort": "Stauffenbergstraße, 48282, Emsdetten",
   "datetime": "2026-12-20T13:00:00+00:00"
  },
  {
