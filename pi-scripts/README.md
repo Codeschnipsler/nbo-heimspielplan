@@ -92,7 +92,7 @@ drei Quellen. Gewechselt wird **nur von Hand** mit Taste **Q** (Companion: `date
 
 1. **Scorepad** – Daten direkt vom Bodet-Pult über `scorepad-empfaenger.py` (siehe unten). Standard.
 2. **USB-Kamera** auf die Anzeigetafel – das Bild wird entzerrt, die LED-Ziffern freigestellt.
-   Die Wurfuhr steht nicht auf der Tafel und bleibt bei dieser Quelle leer.
+   Die Wurfuhr steht nicht auf der Tafel; bei dieser Quelle ist sie ausgeblendet (wie Taste W).
 3. **HDMI-Grabber** – Ausschnitte aus dem Bodet-Videobild (wie bisher, unverändert).
 
 Q wechselt Scorepad → Kamera → HDMI → Scorepad. Die Wahl wird gemerkt, auch über einen

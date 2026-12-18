@@ -148,7 +148,7 @@ const DEFAULT_ITEMS = [
 // USB-Kamera: die vier Ecken der Anzeigetafel im Kamerabild in % (oben links, oben rechts, unten rechts, unten links)
 const ECKEN_DEFAULT = [[11.88, 19.86], [96.33, 23.61], [94.92, 84.03], [11.33, 83.33]];   // Halle, Kamera vom 18.12.2026
 // Wird KAMERA_STAND erhöht, übernimmt die Seite Ecken und Kamera-Ausschnitte von oben einmalig (auch über eine gespeicherte Kalibrierung).
-const KAMERA_STAND = 2;
+const KAMERA_STAND = 2;   // Zuordnung bestätigt: oben Teamfouls Heim / Spielzeit / Teamfouls Gast, unten Punkte Heim / Periode / Punkte Gast
 const ECKEN_NAMEN = ['oben links', 'oben rechts', 'unten rechts', 'unten links'];
 
 /* ===================================================================== */
@@ -905,6 +905,8 @@ function drawText(r, W, H, str) {
 function draw() {
   const W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
+  // Wurfuhr aus: mit Taste W, und immer bei der Kamera (die 24-Sek-Uhr steht nicht auf der Tafel)
+  const wurfAus = wurfAusTaste || aktiveQuelle() === 'kamera';
   // 1. Kästen
   for (const r of items) {
     if (aus) break;   // Scoreboard aus: nur der Banner bleibt stehen
@@ -1181,7 +1183,7 @@ function setAus(mode) {
   cv.style.visibility = 'visible';   // Canvas bleibt sichtbar (Banner); draw() lässt bei aus das Scoreboard weg
   page.style.visibility = aus === 'alles' ? 'hidden' : 'visible';
 }
-let wurfAus = false;       // W: Wurfuhr (24 Sek) ausblenden
+let wurfAusTaste = false;  // W: Wurfuhr (24 Sek) ausblenden (bei der Kamera-Quelle immer aus)
 let quelleModus = 'ziel';  // S: 'ziel' -> 'quelle' (HDMI-Ausschnitt) -> 'kquelle' (Kamera-Ausschnitt) -> 'ecken' (Ecken der Tafel)
 
 /* ---------- Hintergrundmusik (MP3 neben der Seite, Taste M) ---------- */
@@ -1256,7 +1258,7 @@ async function onKey(e) {
   }
   if (k === 'm' || k === 'M') { toggleMusik(); return; }
   if (k === 'x' || k === 'X') { sponsorAn = !sponsorAn; say('Sponsor: ' + (sponsorAn ? 'an' : 'aus') + ' (' + sponsorStatus + ')'); return; }
-  if (k === 'w' || k === 'W') { wurfAus = !wurfAus; say('Wurfuhr: ' + (wurfAus ? 'aus' : 'an')); return; }
+  if (k === 'w' || k === 'W') { wurfAusTaste = !wurfAusTaste; say('Wurfuhr: ' + (wurfAusTaste ? 'aus' : 'an') + (aktiveQuelle() === 'kamera' ? ' (bei der Kamera immer aus)' : '')); return; }
   if (k === 's' || k === 'S') {
     quelleModus = { ziel: 'quelle', quelle: 'kquelle', kquelle: 'ecken', ecken: 'ziel' }[quelleModus] || 'ziel';
     document.body.classList.toggle('ecken', debug && quelleModus === 'ecken');
