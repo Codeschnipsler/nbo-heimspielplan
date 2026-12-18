@@ -9,7 +9,8 @@
   body { background:#ff00ff; } /* Key-Farbe, wird per ?bg=... überschrieben */
   #page { position:absolute; border:0; background:transparent; pointer-events:none; cursor:none; } /* Mauszeiger auch über der Liga-Seite aus */
   #cv   { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
-  #src  { position:absolute; left:0; top:0; width:2px; height:2px; opacity:0; pointer-events:none; }
+  #src, #kam { position:absolute; left:0; top:0; width:2px; height:2px; opacity:0; pointer-events:none; }
+  body.ecken, body.ecken * { cursor:crosshair !important; } /* Ecken der Tafel setzen: Mauszeiger sichtbar */
   #info {
     position:absolute; left:10px; top:10px; z-index:10; max-width:60%;
     font:14px/1.4 Arial, sans-serif; color:#fff; background:rgba(0,0,0,.8);
@@ -20,13 +21,21 @@
 <body>
 
 <iframe id="page" allow="autoplay; fullscreen"></iframe>
-<video id="src" autoplay muted playsinline></video>
+<video id="src" autoplay muted playsinline></video>   <!-- HDMI-Grabber -->
+<video id="kam" autoplay muted playsinline></video>   <!-- USB-Kamera auf die Anzeigetafel -->
+<img id="kambild" alt="" style="display:none">
 <canvas id="cv"></canvas>
 <div id="info"></div>
 
 <script src="kalibrierung.js"></script><!-- optional: Sicherung der Kalibrierung (Taste P erzeugt sie) -->
 <script>
 /* =====================================================================
+   DATENQUELLEN für die Zahlen (Punkte, Zeit, Periode, Wurfuhr, Fouls), automatisch in dieser Reihenfolge:
+     1. Scorepad: Daten direkt vom Bodet-Pult (pi-scripts/scorepad-empfaenger.py, TV-Protokoll)
+     2. USB-Kamera auf die Anzeigetafel (Bild wird entzerrt, LED-Ziffern freigestellt)
+     3. HDMI-Grabber (Ausschnitte aus dem Bodet-Videobild)
+   Fällt eine Quelle aus, übernimmt die nächste. Taste Q legt die Quelle fest (auto/scorepad/kamera/hdmi).
+
    Grundeinstellungen (auch per URL überschreibbar, z. B. ?url=...&dev=USB)
    ===================================================================== */
 const DEFAULTS = {
@@ -36,6 +45,28 @@ const DEFAULTS = {
   datei: '',                    // Test: Videodatei statt Grabber, z. B. ?datei=scoreboard.mp4 (liegt neben der Seite)
   dev: '',                      // Teil des Gerätenamens des Grabbers
   w: 1280, h: 720, fps: 2,      // Aufnahme-Format und Zeichenrate (Bilder pro Sekunde)
+
+  // Datenquelle: 'auto' (Scorepad, sonst Kamera, sonst HDMI), oder fest 'scorepad', 'kamera', 'hdmi'
+  quelle: 'auto',
+  reihenfolge: 'scorepad,kamera,hdmi',   // Rangfolge für 'auto'
+
+  // Scorepad (pi-scripts/scorepad-empfaenger.py auf dem Pi)
+  scorepad: 'http://localhost:8090/status.json',   // 'aus' = nicht benutzen
+  maxalter: 5,                  // so viele Sekunden ohne Telegramm (und ohne Verbindung), dann nächste Quelle
+
+  // USB-Kamera (Kalibrierung: D, dann S bis "KAMERA" bzw. "ECKEN")
+  kam: '',                      // Teil des Gerätenamens der USB-Kamera (sonst die mit C gewählte, sonst eine Webcam)
+  kdatei: '',                   // Test: Videodatei statt Kamera
+  bild: '',                     // Test: Standbild statt Kamera (Taste F speichert ein Kamerabild)
+  kfps: 4,                      // Zeichenrate mit Kamera
+  modus: 'hell',                // Freistellen: 'hell' (LED-Ziffern), 'key' (einfarbiger Hintergrund), 'off'
+  hell: 'auto',                 // Helligkeitsschwelle 0-255 oder 'auto' (pro Ausschnitt berechnet; pro Element mit [ ] fest)
+  anteil: 45,                   // 'auto': Schwelle bei so viel % zwischen Tafel-Dunkel und LED-Hell
+  kontrast: 35,                 // 'auto': darunter gilt der Ausschnitt als leer
+  weich: 30,                    // weicher Übergang oberhalb der Schwelle
+  glatt: 4,                     // Weichzeichnen vor der Schwelle in % der Ausschnitthöhe (schließt LED-Punktlücken)
+  halten: 1,                    // gegen flackernde LEDs: hellstes der letzten n Bilder (1 = aus)
+  kkey: '#000000', ktol: 40, ksoft: 30,   // nur modus 'key'
 
   // Freistellen: Der einfarbige Scoreboard-Hintergrund wird transparent gemacht.
   key: '#d3d3d3',               // Hintergrundfarbe des Scoreboards (Grau 211/211/211); 'off' = aus (z. B. bei Schwarz)
@@ -104,14 +135,19 @@ const DEFAULT_ITEMS = [
   { name: 'Sponsor', bild: true, d: [2.92, 0.4, 94.39, 13.63] },
 
   // --- Ausschnitte aus dem Grabber-Bild ---
-  { name: 'Punkte Heim',  s: [25.5, 62.5, 14.6, 14.4], d: [31.57, 84.6, 4.6, 4.4], edge: 1.5 },
-  { name: 'Punkte Gast',  s: [60.4, 62.5, 14.3, 14.4], d: [31.57, 90.5, 4.6, 4.3], edge: 1.5,   recolor: WHITE },
-  { name: 'Periode',      s: [46.4, 21.1,  7.3,  6.5], d: [37.77, 84.6, 5.2, 4.4], edge: 1.5 },
-  { name: 'Zeit',         s: [41.6,  4.2, 21.7, 14.4], d: [37.77, 90.5, 5.2, 4.3], edge: 1.5 },
-  { name: 'Wurfuhr',      s: [46.9, 40.7,  6.3,  8.8], d: [44.87, 86.3, 4.0, 7.0], edge: 1.5 },
-  { name: 'Fouls Heim',   s: [25.8, 44.0,  3.7,  7.9], d: [23.27, 84.6, 5.1, 4.4], edge: 1.5, recolor: PETROL },
-  { name: 'Fouls Gast',   s: [70.6, 44.0,  3.7,  7.9], d: [23.27, 90.5, 5.1, 4.3], edge: 1.5, recolor: PETROL }
+  //     s  = Ausschnitt im HDMI-Grabber-Bild, ks = Ausschnitt in der entzerrten Tafel (USB-Kamera, Platzhalter)
+  //     krecolor = Farbe bei Kamera und Scorepad (dort gibt es keine Originalfarben)
+  { name: 'Punkte Heim',  s: [25.5, 62.5, 14.6, 14.4], d: [31.57, 84.6, 4.6, 4.4], edge: 1.5,                     ks: [ 5.0, 55.0, 25.0, 35.0], krecolor: WHITE },
+  { name: 'Punkte Gast',  s: [60.4, 62.5, 14.3, 14.4], d: [31.57, 90.5, 4.6, 4.3], edge: 1.5,   recolor: WHITE,   ks: [70.0, 55.0, 25.0, 35.0], krecolor: WHITE },
+  { name: 'Periode',      s: [46.4, 21.1,  7.3,  6.5], d: [37.77, 84.6, 5.2, 4.4], edge: 1.5,                     ks: [45.0, 40.0, 10.0, 15.0], krecolor: WHITE },
+  { name: 'Zeit',         s: [41.6,  4.2, 21.7, 14.4], d: [37.77, 90.5, 5.2, 4.3], edge: 1.5,                     ks: [30.0,  5.0, 40.0, 30.0], krecolor: WHITE },
+  { name: 'Wurfuhr',      s: [46.9, 40.7,  6.3,  8.8], d: [44.87, 86.3, 4.0, 7.0], edge: 1.5,                     ks: [42.0, 60.0, 16.0, 25.0], krecolor: WHITE },
+  { name: 'Fouls Heim',   s: [25.8, 44.0,  3.7,  7.9], d: [23.27, 84.6, 5.1, 4.4], edge: 1.5, recolor: PETROL,    ks: [32.0, 60.0,  8.0, 15.0], krecolor: PETROL },
+  { name: 'Fouls Gast',   s: [70.6, 44.0,  3.7,  7.9], d: [23.27, 90.5, 5.1, 4.3], edge: 1.5, recolor: PETROL,    ks: [60.0, 60.0,  8.0, 15.0], krecolor: PETROL }
 ];
+// USB-Kamera: die vier Ecken der Anzeigetafel im Kamerabild in % (oben links, oben rechts, unten rechts, unten links)
+const ECKEN_DEFAULT = [[0, 0], [100, 0], [100, 100], [0, 100]];
+const ECKEN_NAMEN = ['oben links', 'oben rechts', 'unten rechts', 'unten links'];
 
 /* ===================================================================== */
 const q = new URLSearchParams(location.search);
@@ -125,6 +161,8 @@ document.body.style.background = cfg.bg;
 const STORE = 'halle-roi-v4';
 if (q.get('reset')) { try { localStorage.removeItem(STORE); } catch (e) {} }
 let items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+let ecken = JSON.parse(JSON.stringify(ECKEN_DEFAULT));
+let geraete = { hdmi: '', kamera: '' };   // mit C gewählte Geräte (Gerätenamen)
 // Kalibrierung übernehmen: zuerst der Browser-Speicher, sonst die Datei kalibrierung.js (neben der Seite).
 // Zugeordnet wird über den Namen, so bleiben Werte auch erhalten, wenn eine neue Version Elemente ergänzt.
 function numArr(a) { return Array.isArray(a) && a.length === 4 && a.every(x => typeof x === 'number' && isFinite(x)); }
@@ -137,14 +175,43 @@ function applyCalib(list) {
     if (numArr(c.d)) { it.d = c.d.slice(); n++; }
     if (it.s && numArr(c.s)) it.s = c.s.slice();
     if (it.s && typeof c.edge === 'number') it.edge = c.edge;
+    if (it.ks && numArr(c.ks)) it.ks = c.ks.slice();
+    if (it.ks && typeof c.hell === 'number') it.hell = c.hell;
   }
+  return n > 0;
+}
+function applyKamera(o) {   // Ecken der Tafel und Gerätenamen
+  if (!o || typeof o !== 'object') return false;
+  let n = 0;
+  if (Array.isArray(o.ecken) && o.ecken.length === 4 && o.ecken.every(p => Array.isArray(p) && p.length === 2 && p.every(x => typeof x === 'number' && isFinite(x)))) { ecken = o.ecken.map(p => p.slice()); n++; }
+  if (o.geraete && typeof o.geraete === 'object') for (const k of ['hdmi', 'kamera']) if (typeof o.geraete[k] === 'string') geraete[k] = o.geraete[k];
   return n > 0;
 }
 try {
   const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
   if (!applyCalib(saved)) applyCalib(window.KALIBRIERUNG);
 } catch (e) { try { applyCalib(window.KALIBRIERUNG); } catch (e2) {} }
-function save() { try { localStorage.setItem(STORE, JSON.stringify(items)); } catch (e) {} }
+try {
+  if (!applyKamera(JSON.parse(localStorage.getItem(STORE + '-kamera') || 'null'))) applyKamera(window.KALIBRIERUNG_KAMERA);
+} catch (e) {}
+// Einmalig: Kamera-Kalibrierung aus overlay-roi-2.html übernehmen, falls hier noch keine ist
+try {
+  const alt = JSON.parse(localStorage.getItem('halle-kamera-v1') || 'null');
+  if (alt && !localStorage.getItem(STORE + '-kamera')) {
+    applyKamera({ ecken: alt.ecken });
+    if (alt.kam) geraete.kamera = alt.kam;
+    for (const it of items) {
+      const c = (alt.items || []).find(x => x && x.name === it.name);
+      if (c && it.ks && numArr(c.s)) it.ks = c.s.slice();
+      if (c && it.ks && typeof c.hell === 'number') it.hell = c.hell;
+    }
+    localStorage.setItem(STORE + '-kamera', JSON.stringify({ ecken, geraete }));
+    localStorage.setItem(STORE, JSON.stringify(items));
+  }
+} catch (e) {}
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(items)); localStorage.setItem(STORE + '-kamera', JSON.stringify({ ecken, geraete })); } catch (e) {}
+}
 
 const page = document.getElementById('page');
 const video = document.getElementById('src');
@@ -159,7 +226,7 @@ page.src = cfg.url;
 function resize() { cv.width = innerWidth; cv.height = innerHeight; ctx.imageSmoothingQuality = 'high'; }
 addEventListener('resize', resize); resize();
 
-let debug = !!q.get('debug'), sel = 0, edgeOn = cfg.edge !== 'off';
+let debug = !!q.get('debug'), sel = 0, edgeOn = cfg.edge !== 'off', eckeSel = 0;
 
 /* ---------- Freistellen ---------- */
 function hexToRgb(h) {
@@ -324,6 +391,229 @@ function edgePatch(name, sx, sy, sw, sh, edgePx, recolor, vh) {
   octx.putImageData(img, 0, 0);
   return off;
 }
+
+/* ---------- Kamerabild: Entzerren und Freistellen ---------- */
+const kamVideo = document.getElementById('kam');
+const bildEl = document.getElementById('kambild');
+let quelle = kamVideo;   // USB-Kamera/Videodatei oder (Test) Standbild
+function kamW() { return quelle === bildEl ? bildEl.naturalWidth : kamVideo.videoWidth; }
+function kamH() { return quelle === bildEl ? bildEl.naturalHeight : kamVideo.videoHeight; }
+
+// Das aktuelle Kamerabild als Pixel, einmal pro Zeichnung
+const fcv = document.createElement('canvas');
+const fctx = fcv.getContext('2d', { willReadFrequently: true });
+let frame = null, frameFehler = false;
+function holeFrame() {
+  const w = kamW(), h = kamH();
+  if (!w || !h) { frame = null; return; }
+  if (fcv.width !== w || fcv.height !== h) { fcv.width = w; fcv.height = h; }
+  try {
+    fctx.drawImage(quelle, 0, 0, w, h);
+    frame = { d: fctx.getImageData(0, 0, w, h).data, w, h };
+  } catch (e) {
+    frame = null;
+    if (!frameFehler) { frameFehler = true; say('Bild kann nicht gelesen werden: ' + e.message + '\n(Testbilder über http/GitHub Pages öffnen, nicht als Datei)'); }
+  }
+}
+
+// Entzerrung: die vier Ecken der Tafel im Kamerabild werden auf ein gerades Rechteck abgebildet
+// (Einheitsquadrat -> Viereck, Heckbert). u, v laufen von 0 bis 1 über die Tafel.
+function homographie(P) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  let g = 0, h = 0;
+  if (Math.abs(dx3) > 1e-9 || Math.abs(dy3) > 1e-9) {
+    const den = dx1 * dy2 - dx2 * dy1;
+    if (Math.abs(den) > 1e-12) { g = (dx3 * dy2 - dx2 * dy3) / den; h = (dx1 * dy3 - dx3 * dy1) / den; }
+  }
+  return { a: x1 - x0 + g * x1, b: x3 - x0 + h * x3, c: x0, d: y1 - y0 + g * y1, e: y3 - y0 + h * y3, f: y0, g, h };
+}
+// Größe der entzerrten Tafel in Kamerapixeln (aus den Kantenlängen), damit Ziffern ihr Seitenverhältnis behalten
+function tafel() {
+  const w = kamW(), h = kamH();
+  const P = ecken.map(p => [p[0] / 100 * w, p[1] / 100 * h]);
+  const L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  return { w: Math.max(1, (L(P[0], P[1]) + L(P[3], P[2])) / 2), h: Math.max(1, (L(P[0], P[3]) + L(P[1], P[2])) / 2), H: homographie(P) };
+}
+
+// Ausschnitt s (in % der Tafel) entzerrt als w x h Pixel (bilinear)
+const wcv = document.createElement('canvas');
+const wctx = wcv.getContext('2d', { willReadFrequently: true });
+function entzerrt(H, s, w, h) {
+  wcv.width = w; wcv.height = h;
+  const img = wctx.createImageData(w, h), o = img.data;
+  const F = frame.d, fw = frame.w, fh = frame.h;
+  for (let y = 0; y < h; y++) {
+    const v = (s[1] + (y + 0.5) / h * s[3]) / 100;
+    for (let x = 0; x < w; x++) {
+      const u = (s[0] + (x + 0.5) / w * s[2]) / 100;
+      const z = H.g * u + H.h * v + 1;
+      let X = (H.a * u + H.b * v + H.c) / z - 0.5, Y = (H.d * u + H.e * v + H.f) / z - 0.5;
+      const p = (y * w + x) * 4;
+      if (!(X >= 0)) X = 0; else if (X > fw - 1) X = fw - 1;
+      if (!(Y >= 0)) Y = 0; else if (Y > fh - 1) Y = fh - 1;
+      const x0 = X | 0, y0 = Y | 0, x1 = x0 < fw - 1 ? x0 + 1 : x0, y1 = y0 < fh - 1 ? y0 + 1 : y0;
+      const ax = X - x0, ay = Y - y0;
+      const i00 = (y0 * fw + x0) * 4, i10 = (y0 * fw + x1) * 4, i01 = (y1 * fw + x0) * 4, i11 = (y1 * fw + x1) * 4;
+      for (let c = 0; c < 3; c++) {
+        const top = F[i00 + c] + (F[i10 + c] - F[i00 + c]) * ax;
+        const bot = F[i01 + c] + (F[i11 + c] - F[i01 + c]) * ax;
+        o[p + c] = top + (bot - top) * ay;
+      }
+      o[p + 3] = 255;
+    }
+  }
+  wctx.putImageData(img, 0, 0);
+  return wcv;
+}
+
+// Fertiger Ausschnitt in Zielgröße w x h: entzerren, weichzeichnen, freistellen, umfärben
+const koff = document.createElement('canvas');
+const koctx = koff.getContext('2d', { willReadFrequently: true });
+let kKeyRgb = hexToRgb(cfg.kkey) || [0, 0, 0];
+const halteSpeicher = {};
+const autoSchwelle = {};   // zuletzt berechnete automatische Schwelle je Element (für die Anzeige und für [ / ])
+function schwelle(r) {
+  if (typeof r.hell === 'number') return r.hell;
+  if (cfg.hell !== 'auto' && isFinite(Number(cfg.hell))) return Number(cfg.hell);
+  return autoSchwelle[r.name] !== undefined ? autoSchwelle[r.name] : 128;
+}
+function schwelleText(r) {
+  if (typeof r.hell === 'number') return r.hell + ' (fest)';
+  if (cfg.hell !== 'auto') return cfg.hell + ' (allgemein)';
+  return (autoSchwelle[r.name] !== undefined ? Math.round(autoSchwelle[r.name]) : '?') + ' (auto)';
+}
+function kameraPatch(r, T, w, h) {
+  const sw = Math.max(1, Math.min(900, Math.round(r.ks[2] / 100 * T.w)));
+  const sh = Math.max(1, Math.min(700, Math.round(r.ks[3] / 100 * T.h)));
+  const src = entzerrt(T.H, r.ks, sw, sh);
+  koff.width = w; koff.height = h;
+  const blur = cfg.modus === 'hell' ? cfg.glatt / 100 * h : 0;
+  koctx.imageSmoothingEnabled = true; koctx.imageSmoothingQuality = 'high';
+  koctx.filter = blur >= 0.3 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
+  koctx.drawImage(src, 0, 0, sw, sh, 0, 0, w, h);
+  koctx.filter = 'none';
+  if (cfg.modus === 'koff') return koff;
+  const img = koctx.getImageData(0, 0, w, h), d = img.data, n = w * h;
+  let A = new Uint8ClampedArray(n);
+  if (cfg.modus === 'key') {
+    const [kr, kg, kb] = kKeyRgb;
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const dist = Math.max(Math.abs(d[p] - kr), Math.abs(d[p + 1] - kg), Math.abs(d[p + 2] - kb));
+      A[i] = (dist - cfg.ktol) / cfg.ksoft * 255;
+    }
+  } else {
+    const L = new Uint8Array(n), hist = new Uint32Array(256);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const v = Math.max(d[p], d[p + 1], d[p + 2]);    // LEDs sind farbig: hellster Kanal zählt
+      L[i] = v; hist[v]++;
+    }
+    let thr, weich = Math.max(1, cfg.weich), leer = false;
+    if (typeof r.hell !== 'number' && cfg.hell === 'auto') {
+      // Tafel-Dunkel = 30 %-Wert, LED-Hell = 99 %-Wert der Helligkeit im Ausschnitt
+      const pct = f => { let acc = 0; const lim = f * n; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= lim) return v; } return 255; };
+      const dunkel = pct(0.3), hellst = pct(0.99), spanne = hellst - dunkel;
+      thr = dunkel + spanne * cfg.anteil / 100;
+      weich = Math.max(4, Math.min(weich, spanne * 0.35));
+      leer = spanne < cfg.kontrast;
+      const alt = autoSchwelle[r.name];
+      autoSchwelle[r.name] = alt === undefined || leer ? (leer ? (alt === undefined ? thr : alt) : thr) : alt + (thr - alt) * 0.5;   // sanft, gegen Flackern
+      thr = autoSchwelle[r.name];
+    } else thr = schwelle(r);
+    for (let i = 0; i < n; i++) A[i] = leer ? 0 : (L[i] - thr) / weich * 255;
+  }
+  // Gegen Flackern: hellstes der letzten n Bilder
+  if (cfg.halten > 1) {
+    let st = halteSpeicher[r.name];
+    if (!st || st.w !== w || st.h !== h) st = halteSpeicher[r.name] = { w, h, list: [] };
+    st.list.push(A);
+    while (st.list.length > cfg.halten) st.list.shift();
+    if (st.list.length > 1) {
+      const M = new Uint8ClampedArray(n);
+      for (const B of st.list) for (let i = 0; i < n; i++) if (B[i] > M[i]) M[i] = B[i];
+      A = M;
+    }
+  }
+  const rc = r.recolor;
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    if (rc) { d[p] = rc[0]; d[p + 1] = rc[1]; d[p + 2] = rc[2]; }
+    d[p + 3] = A[i];
+  }
+  koctx.putImageData(img, 0, 0);
+  return koff;
+}
+
+/* ---------- Scorepad-Daten ---------- */
+let sp = null, spZeit = 0;
+async function holeScorepad() {
+  if (!cfg.scorepad || cfg.scorepad === 'aus') return;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 1500);
+  try {
+    const r = await fetch(cfg.scorepad, { cache: 'no-store', signal: ac.signal });
+    if (r.ok) { sp = await r.json(); spZeit = Date.now(); }
+  } catch (e) { /* Empfänger läuft nicht: dann eben Kamera */ }
+  finally { clearTimeout(t); }
+}
+(function spSchleife() { holeScorepad().finally(() => setTimeout(spSchleife, 250)); })();
+// Frisch = Empfänger antwortet, hat schon Telegramme bekommen und der Scorepad ist verbunden oder hat gerade gesendet
+function scorepadFrisch() {
+  return !!(sp && Date.now() - spZeit < 3000 && sp.telegramme > 0 &&
+    (sp.verbunden || (sp.alter_s !== null && sp.alter_s <= cfg.maxalter)));
+}
+function scorepadText() {
+  if (!cfg.scorepad || cfg.scorepad === 'aus') return 'aus';
+  if (!sp || Date.now() - spZeit > 3000) return 'Empfänger antwortet nicht';
+  return (sp.verbunden ? 'verbunden' : 'nicht verbunden') + (sp.alter_s !== null ? ', letztes Telegramm vor ' + sp.alter_s + ' s' : ', noch keine Telegramme');
+}
+function scorepadWert(name) {
+  const s = sp;
+  if (!s) return '';
+  switch (name) {
+    case 'Punkte Heim': return String(s.punkte.heim);
+    case 'Punkte Gast': return String(s.punkte.gast);
+    case 'Periode':     return s.periode || '';
+    case 'Zeit':        return s.zeit || '';
+    case 'Wurfuhr':     return s.wurfuhr || '';
+    case 'Fouls Heim':  return String(s.fouls.heim);
+    case 'Fouls Gast':  return String(s.fouls.gast);
+  }
+  return '';
+}
+// Zahl mittig in den Zielkasten schreiben (Farbe wie beim Kamerabild: recolor, sonst Weiß)
+function drawZahl(r, W, H, str) {
+  if (!str) return;
+  const x = r.d[0] / 100 * W, y = r.d[1] / 100 * H, w = r.d[2] / 100 * W, h = r.d[3] / 100 * H;
+  let size = h * 0.92;
+  ctx.font = '700 ' + size + 'px ' + FONT;
+  const tw = ctx.measureText(str).width;
+  if (tw > w * 0.96) { size *= w * 0.96 / tw; ctx.font = '700 ' + size + 'px ' + FONT; }
+  ctx.fillStyle = r.recolor ? 'rgb(' + r.recolor.join(',') + ')' : '#ffffff';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(str, x + w / 2, y + h / 2 + size * 0.04);
+}
+
+/* ---------- Welche Quelle liefert gerade die Zahlen? ---------- */
+// Ein Videogerät gilt als bereit, wenn sein Bild läuft (Kamera abgezogen = Spur beendet).
+function videoBereit(v) {
+  if (!v.videoWidth) return false;
+  const st = v.srcObject;
+  if (!st) return !!(v.currentSrc);   // Testdatei
+  return st.getVideoTracks().some(t => t.readyState === 'live');
+}
+function quelleBereit(name) {
+  if (name === 'scorepad') return scorepadFrisch();
+  if (name === 'kamera') return quelle === bildEl ? !!bildEl.naturalWidth : videoBereit(kamVideo);
+  if (name === 'hdmi') return videoBereit(video);
+  return false;
+}
+let letzteQuelle = '';
+function aktiveQuelle() {
+  if (cfg.quelle !== 'auto') return cfg.quelle;
+  for (const n of String(cfg.reihenfolge).split(',').map(x => x.trim())) if (quelleBereit(n)) return n;
+  return '';
+}
+const QNAME = { scorepad: 'Scorepad', kamera: 'USB-Kamera', hdmi: 'HDMI-Grabber', '': 'keine' };
 
 /* ---------- Spielplan und Kurznamen ---------- */
 // Kurznamen der Gegner. Links der volle Name aus dem JSON (kleingeschrieben), rechts der Name im Scoreboard.
@@ -613,9 +903,33 @@ function draw() {
     if (aus) break;
     if (r.text) drawText(r, W, H, r.text === 'heim' ? heimLabel(gm) : gastLabel(gm));
   }
-  // 2. Ausschnitte aus dem Grabber-Bild
+  // 2. Zahlen aus der aktiven Quelle
+  const qa = aktiveQuelle();
+  if (qa !== letzteQuelle) { if (letzteQuelle || qa) console.log('Datenquelle: ' + (QNAME[qa] || qa)); letzteQuelle = qa; }
   const vw = video.videoWidth, vh = video.videoHeight;
-  if (vw && !aus) {
+  if ((qa === 'kamera' && !aus) || (debug && bearbeitet() === 'kamera')) holeFrame();
+  if (qa === 'scorepad' && !aus) {
+    for (const r of items) {
+      if (r.plate || r.text || r.bild) continue;
+      if (wurfAus && r.name === 'Wurfuhr') continue;
+      drawZahl(Object.assign({}, r, { recolor: r.krecolor || r.recolor }), W, H, scorepadWert(r.name));
+    }
+  } else if (qa === 'kamera' && frame && !aus) {
+    const T = tafel();
+    for (const r of items) {
+      if (r.plate || r.text || r.bild || !r.ks) continue;
+      if (wurfAus && r.name === 'Wurfuhr') continue;
+      const sw = r.ks[2] / 100 * T.w, sh = r.ks[3] / 100 * T.h;
+      const dx = r.d[0] / 100 * W, dy = r.d[1] / 100 * H, dw = r.d[2] / 100 * W, dh = r.d[3] / 100 * H;
+      let ox = dx, oy = dy, ow = dw, oh = dh;
+      if ((r.fit || 'contain') === 'contain' && sw > 0 && sh > 0) {
+        const k = Math.min(dw / sw, dh / sh);
+        ow = sw * k; oh = sh * k; ox = dx + (dw - ow) / 2; oy = dy + (dh - oh) / 2;
+      }
+      const w = Math.max(1, Math.round(ow)), h = Math.max(1, Math.round(oh));
+      ctx.drawImage(kameraPatch(Object.assign({}, r, { recolor: r.krecolor || r.recolor }), T, w, h), Math.round(ox), Math.round(oy));
+    }
+  } else if (qa === 'hdmi' && vw && !aus) {
     for (const r of items) {
       if (r.plate || r.text || r.bild) continue;
       if (wurfAus && r.name === 'Wurfuhr') continue;   // W: Wurfuhr-Ziffern ausgeblendet
@@ -656,8 +970,17 @@ function draw() {
   if (debug) drawDebug(W, H, vw, vh);
 }
 
+let eckenAnsicht = null;   // wo das große Kamerabild im Ecken-Modus liegt (für Mausklicks)
+// Welche Quelle wird im Kalibrier-Modus bearbeitet bzw. unten rechts gezeigt?
+function bearbeitet() {
+  if (quelleModus === 'kquelle' || quelleModus === 'ecken') return 'kamera';
+  if (quelleModus === 'quelle') return 'hdmi';
+  return aktiveQuelle() === 'kamera' ? 'kamera' : 'hdmi';
+}
 function drawDebug(W, H, vw, vh) {
   ctx.lineWidth = 2; ctx.font = '14px Arial'; ctx.textBaseline = 'top';
+  eckenAnsicht = null;
+  if (bearbeitet() === 'kamera') { drawDebugKamera(W, H); return; }
   items.forEach((r, i) => {
     ctx.strokeStyle = i === sel ? '#ff2020' : (r.plate ? '#00e5ff' : (r.text || r.bild) ? '#7cfc00' : '#ffe000');
     ctx.strokeRect(r.d[0] / 100 * W, r.d[1] / 100 * H, r.d[2] / 100 * W, r.d[3] / 100 * H);
@@ -679,17 +1002,84 @@ function drawDebug(W, H, vw, vh) {
   }
 }
 
-setInterval(draw, 1000 / cfg.fps);
+function drawDebugKamera(W, H) {
+  if (quelleModus !== 'ecken') {
+    items.forEach((r, i) => {
+      ctx.strokeStyle = i === sel ? '#ff2020' : (r.plate ? '#00e5ff' : (r.text || r.bild) ? '#7cfc00' : '#ffe000');
+      ctx.strokeRect(r.d[0] / 100 * W, r.d[1] / 100 * H, r.d[2] / 100 * W, r.d[3] / 100 * H);
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.fillText((i + 1) + ' ' + r.name, r.d[0] / 100 * W, r.d[1] / 100 * H - 17);
+    });
+  }
+  if (!frame) { ctx.fillStyle = '#ff2020'; ctx.font = 'bold 22px Arial'; ctx.fillText('Kein Kamerabild', W * 0.62, H * 0.5); return; }
+  const vw = frame.w, vh = frame.h;
+  if (quelleModus === 'ecken') {
+    const mw = Math.min(W * 0.62, (H * 0.8) * vw / vh), mh = mw * vh / vw, mx = W - mw - 10, my = (H - mh) / 2;
+    eckenAnsicht = { x: mx, y: my, w: mw, h: mh };
+    ctx.fillStyle = '#000'; ctx.fillRect(mx - 2, my - 2, mw + 4, mh + 4);
+    ctx.drawImage(fcv, mx, my, mw, mh);
+    const P = ecken.map(p => [mx + p[0] / 100 * mw, my + p[1] / 100 * mh]);
+    ctx.strokeStyle = '#00e5ff'; ctx.beginPath();
+    P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+    P.forEach((p, i) => {
+      ctx.fillStyle = i === eckeSel ? '#ff2020' : '#00e5ff';
+      ctx.beginPath(); ctx.arc(p[0], p[1], i === eckeSel ? 9 : 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.font = 'bold 16px Arial'; ctx.fillText((i + 1) + ' ' + ECKEN_NAMEN[i], p[0] + 10, p[1] + 6);
+    });
+    return;
+  }
+  const T = tafel();
+  const mw = Math.min(W * 0.34, (H * 0.45) * T.w / T.h), mh = mw * T.h / T.w, mx = W - mw - 10, my = H - mh - 10;
+  const pw = Math.max(1, Math.min(480, Math.round(mw))), ph = Math.max(1, Math.round(pw * T.h / T.w));
+  ctx.fillStyle = '#000'; ctx.fillRect(mx - 2, my - 2, mw + 4, mh + 4);
+  ctx.drawImage(entzerrt(T.H, [0, 0, 100, 100], pw, ph), mx, my, mw, mh);
+  items.forEach((r, i) => {
+    if (r.plate || r.text || r.bild || !r.ks) return;
+    ctx.strokeStyle = i === sel ? '#ff2020' : '#ffe000';
+    ctx.strokeRect(mx + r.ks[0] / 100 * mw, my + r.ks[1] / 100 * mh, r.ks[2] / 100 * mw, r.ks[3] / 100 * mh);
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.fillText(String(i + 1), mx + r.ks[0] / 100 * mw + 2, my + r.ks[1] / 100 * mh + 2);
+  });
+}
 
-/* ---------- Grabber ---------- */
-let devices = [], current = 0;
+// Zeichenrate je nach Quelle: Scorepad 10/s (Zehntel), Kamera kfps, HDMI fps.
+// Startet erst nach dem Laden des ganzen Skripts; ein Fehler beim Zeichnen hält die Schleife nicht an.
+function zeichne() {
+  try { draw(); } catch (e) { console.error(e); }
+  const qa = aktiveQuelle();
+  setTimeout(zeichne, qa === 'scorepad' ? 100 : qa === 'kamera' ? 1000 / cfg.kfps : 1000 / cfg.fps);
+}
+setTimeout(zeichne, 200);
 
-async function start(deviceId) {
-  if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
-  const v = { width: { ideal: cfg.w }, height: { ideal: cfg.h }, frameRate: { ideal: 30 } };
-  if (deviceId) v.deviceId = { exact: deviceId };
-  video.srcObject = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
-  video.play().catch(() => {});
+/* ---------- Videogeräte: HDMI-Grabber und USB-Kamera ---------- */
+let devices = [], current = 0, kamCurrent = -1;
+const GRABBER = /capture|hdmi|grabber|ms2109|ms2130|macrosilicon|cam link|usb3\.0 hd video|av to usb/i;
+const WEBCAM = /webcam|camera|kamera|c9[0-9][0-9]|brio|logitech|razer|facecam/i;
+
+async function oeffne(el, deviceId) {
+  if (el.srcObject) el.srcObject.getTracks().forEach(t => t.stop());
+  el.srcObject = null;
+  if (!deviceId) return;
+  const v = { width: { ideal: cfg.w }, height: { ideal: cfg.h }, frameRate: { ideal: 30 }, deviceId: { exact: deviceId } };
+  el.srcObject = await navigator.mediaDevices.getUserMedia({ video: v, audio: false });
+  el.play().catch(() => {});
+}
+async function start(deviceId) { await oeffne(video, deviceId); }   // HDMI-Grabber
+
+// Geräte zuordnen. HDMI: ?dev=..., sonst das mit C gewählte, sonst ein Grabber, sonst das erste Gerät, das nicht die Kamera ist.
+// Kamera: ?kam=..., sonst die mit C gewählte, sonst eine Webcam (nie der Grabber).
+function ordneGeraeteZu() {
+  const lab = d => String(d.label || ''), hat = (d, t) => !!t && lab(d).toLowerCase().includes(t.toLowerCase());
+  let h = -1, k = -1;
+  if (cfg.dev) h = devices.findIndex(d => hat(d, cfg.dev));
+  if (cfg.kam) k = devices.findIndex(d => hat(d, cfg.kam));
+  if (h < 0 && geraete.hdmi) h = devices.findIndex(d => lab(d) === geraete.hdmi);
+  if (k < 0 && geraete.kamera) k = devices.findIndex(d => lab(d) === geraete.kamera);
+  if (h < 0) h = devices.findIndex((d, i) => i !== k && GRABBER.test(lab(d)));
+  if (k < 0) k = devices.findIndex((d, i) => i !== h && WEBCAM.test(lab(d)) && !GRABBER.test(lab(d)));
+  if (h < 0) h = devices.findIndex((d, i) => i !== k);
+  if (k === h) k = -1;
+  current = h < 0 ? 0 : h; kamCurrent = k;
 }
 
 async function init() {
@@ -698,20 +1088,42 @@ async function init() {
     video.muted = true; video.loop = true; video.playsInline = true;
     video.src = cfg.datei;
     video.play().catch(e => say('Video startet nicht: ' + e.message));
+    await initKamera();
     return;
   }
   try {
     const tmp = await navigator.mediaDevices.getUserMedia({ video: true });
     tmp.getTracks().forEach(t => t.stop());
     devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-    if (cfg.dev) {
-      const i = devices.findIndex(d => d.label.toLowerCase().includes(cfg.dev.toLowerCase()));
-      if (i >= 0) current = i;
-    }
+    ordneGeraeteZu();
     await start(devices[current] && devices[current].deviceId);
   } catch (e) {
     say('Kein Videosignal: ' + e.message);
   }
+  await initKamera();
+}
+async function initKamera() {
+  if (cfg.bild) { quelle = bildEl; bildEl.onerror = () => say('Bild nicht gefunden: ' + cfg.bild); bildEl.src = cfg.bild; return; }
+  if (cfg.kdatei) { kamVideo.loop = true; kamVideo.src = cfg.kdatei; kamVideo.play().catch(() => {}); return; }
+  try { if (kamCurrent >= 0) await oeffne(kamVideo, devices[kamCurrent].deviceId); else await oeffne(kamVideo, null); }
+  catch (e) { say('USB-Kamera startet nicht: ' + e.message); }
+}
+
+// F: aktuelles Kamerabild als PNG speichern (zum Einstellen der Ausschnitte, auch für später als ?bild=...)
+function foto() {
+  const w = kamW(), h = kamH();
+  if (!w || !h) { say('Kein Kamerabild'); return; }
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(quelle, 0, 0, w, h);
+  const name = 'kamerabild-' + new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Berlin' }).replace(/[^0-9]/g, '').slice(0, 12) + '.png';
+  try {
+    c.toBlob(b => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      say('Kamerabild gespeichert: ' + name + ' (Ordner Downloads, ' + w + ' x ' + h + ')');
+    }, 'image/png');
+  } catch (e) { say('Speichern nicht möglich: ' + e.message); }
 }
 
 /* ---------- Bedienung ---------- */
@@ -720,9 +1132,11 @@ function exportKalib() {
   const rows = items.map(it => {
     const o = { name: it.name, d: it.d };
     if (it.s) { o.s = it.s; o.edge = it.edge || 0; }
+    if (it.ks) { o.ks = it.ks; if (typeof it.hell === 'number') o.hell = it.hell; }
     return '  ' + JSON.stringify(o);
   });
-  const text = '// Kalibrierung für overlay-roi.html (neben die Seite legen)\nwindow.KALIBRIERUNG = [\n' + rows.join(',\n') + '\n];\n';
+  const text = '// Kalibrierung für overlay-roi.html (neben die Seite legen)\nwindow.KALIBRIERUNG = [\n' + rows.join(',\n') + '\n];\n' +
+    'window.KALIBRIERUNG_KAMERA = ' + JSON.stringify({ ecken, geraete }) + ';\n';
   let dl = '';
   try {
     const a = document.createElement('a');
@@ -751,7 +1165,7 @@ function setAus(mode) {
   page.style.visibility = aus === 'alles' ? 'hidden' : 'visible';
 }
 let wurfAus = false;       // W: Wurfuhr (24 Sek) ausblenden
-let quelleModus = false;   // S: Pfeile/Strg/+/- wirken auf die Quelle statt auf das Ziel
+let quelleModus = 'ziel';  // S: 'ziel' -> 'quelle' (HDMI-Ausschnitt) -> 'kquelle' (Kamera-Ausschnitt) -> 'ecken' (Ecken der Tafel)
 
 /* ---------- Hintergrundmusik (MP3 neben der Seite, Taste M) ---------- */
 // Eine MP3-Datei in Endlosschleife; M blendet sie ein/aus. Ton geht über HDMI zum ATEM.
@@ -790,24 +1204,31 @@ function help() {
     'Alt + Pfeile  Quelle verschieben (nur Ausschnitte)\n' +
     '+ / -  Ziel größer/kleiner   (Alt: Quelle)\n' +
     'Strg + Pfeile  Breite/Höhe einzeln   (Alt+Strg: Quelle)\n' +
-    'S  Quelle/Ziel umschalten (dann gilt alles oben ohne Alt)   jetzt: ' + (quelleModus ? 'QUELLE' : 'Ziel') + '\n' +
-    '[ / ]  Saum außen kleiner/größer abschneiden (Shift = grob)\n' +
-    'E  Rand-Entfernung an/aus    K  Freistellen an/aus\n' +
+    'S  bearbeiten: Ziel -> Quelle HDMI -> Quelle KAMERA -> ECKEN der Tafel   jetzt: ' + { ziel: 'Ziel', quelle: 'QUELLE HDMI', kquelle: 'QUELLE KAMERA', ecken: 'ECKEN' }[quelleModus] + '\n' +
+    (quelleModus === 'ecken' ? '   ECKEN: Ecke im Kamerabild anklicken (danach die nächste), oder N = nächste Ecke, Pfeile = verschieben\n' : '') +
+    '[ / ]  HDMI: Saum außen kleiner/größer   Kamera: Helligkeitsschwelle (Shift = grob)\n' +
+    'E  Rand-Entfernung an/aus (HDMI)    K  Freistellen an/aus (HDMI) bzw. hell/Farbe/aus (Kamera)\n' +
     'B  eigenes Overlay aus/ein (Liga-Seite bleibt)   Shift+B  alles aus/ein\n' +
     'W  Wurfuhr (24 Sek) aus/ein    X  Sponsor-Banner aus/ein\n' +
     'M  Hintergrundmusik ein-/ausblenden (musik.mp3)\n' +
     'G  nächstes Spiel am selben Tag (Shift: vorheriges)   A  Spiel neu nach Uhrzeit wählen   I  Spielinfo\n' +
     'P  Kalibrierung als Datei sichern (kalibrierung.js)   R  Werte zurücksetzen\n' +
-    'C  nächstes Videogerät       H  diese Hilfe aus/an\n' +
-    'U  Kamera-Backup: USB-Kamera statt HDMI-Grabber (overlay-roi-2.html)\n\n' +
-    'Gewählt: ' + (sel + 1) + ' ' + r.name + (r.s ? '   Saum: ' + (r.edge || 0) + (autoKeys[r.name] ? '   Hintergrund: ' + autoKeys[r.name].c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').replace(/^/, '#') + (autoKeys[r.name].auto ? ' (automatisch)' : ' (eingestellt)') : '') : ''));
+    'C  nächstes Videogerät (für die bearbeitete Quelle, wird gemerkt)   F  Kamerabild speichern   H  diese Hilfe aus/an\n' +
+    'Q  Datenquelle: auto -> Scorepad -> Kamera -> HDMI   jetzt: ' + cfg.quelle + ' -> ' + QNAME[aktiveQuelle()] + '\n' +
+    '   Scorepad: ' + scorepadText() + '\n' +
+    '   Kamera: ' + (quelleBereit('kamera') ? 'Bild da' : 'kein Bild') + ' (' + (quelle === bildEl ? 'Standbild ' + cfg.bild : (kamCurrent >= 0 && devices[kamCurrent] ? devices[kamCurrent].label : 'keine gefunden')) + ')' +
+    '   HDMI: ' + (quelleBereit('hdmi') ? 'Bild da' : 'kein Bild') + ' (' + ((devices[current] && devices[current].label) || (cfg.datei ? 'Datei ' + cfg.datei : '-')) + ')\n\n' +
+    (quelleModus === 'ecken' ? 'Gewählt: Ecke ' + (eckeSel + 1) + ' ' + ECKEN_NAMEN[eckeSel] + '  ' + ecken[eckeSel].map(v => v.toFixed(1)).join(' / ') + ' %' :
+    'Gewählt: ' + (sel + 1) + ' ' + r.name + (bearbeitet() === 'kamera' ? (r.ks ? '   Schwelle: ' + schwelleText(r) : '') :
+    (r.s ? '   Saum: ' + (r.edge || 0) + (autoKeys[r.name] ? '   Hintergrund: ' + autoKeys[r.name].c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').replace(/^/, '#') + (autoKeys[r.name].auto ? ' (automatisch)' : ' (eingestellt)') : '') : ''))));
 }
 
 addEventListener('keydown', async e => { try { await onKey(e); } finally { draw(); } });
 async function onKey(e) {
   const k = e.key, r = items[sel];
   const step = e.shiftKey ? 1 : 0.1;
-  const tgt = (e.altKey || quelleModus) && r.s ? r.s : r.d;
+  const srcKey = bearbeitet() === 'kamera' ? 'ks' : 's';
+  const tgt = (e.altKey || quelleModus === 'quelle' || quelleModus === 'kquelle') && r[srcKey] ? r[srcKey] : r.d;
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
   // Kalibriertasten wirken nur im Kalibrier-Modus (D), damit versehentliche Drücke nichts verschieben
@@ -819,15 +1240,36 @@ async function onKey(e) {
   if (k === 'm' || k === 'M') { toggleMusik(); return; }
   if (k === 'x' || k === 'X') { sponsorAn = !sponsorAn; say('Sponsor: ' + (sponsorAn ? 'an' : 'aus') + ' (' + sponsorStatus + ')'); return; }
   if (k === 'w' || k === 'W') { wurfAus = !wurfAus; say('Wurfuhr: ' + (wurfAus ? 'aus' : 'an')); return; }
-  if (k === 's' || k === 'S') { quelleModus = !quelleModus; if (info.style.display === 'block') help(); else say('Bearbeiten: ' + (quelleModus ? 'Quelle' : 'Ziel')); return; }
+  if (k === 's' || k === 'S') {
+    quelleModus = { ziel: 'quelle', quelle: 'kquelle', kquelle: 'ecken', ecken: 'ziel' }[quelleModus] || 'ziel';
+    document.body.classList.toggle('ecken', debug && quelleModus === 'ecken');
+    help(); return;
+  }
+  if (k === 'q' || k === 'Q') {   // Datenquelle: auto -> Scorepad -> Kamera -> HDMI
+    cfg.quelle = { auto: 'scorepad', scorepad: 'kamera', kamera: 'hdmi', hdmi: 'auto' }[cfg.quelle] || 'auto';
+    say('Datenquelle: ' + cfg.quelle + ' -> ' + QNAME[aktiveQuelle()] + '\nScorepad: ' + scorepadText());
+    return;
+  }
+  if (k === 'f' || k === 'F') { foto(); return; }
   if (k === 'h' || k === 'H') { info.style.display === 'block' ? info.style.display = 'none' : help(); return; }
-  if (k === 'd' || k === 'D') { if (aus) setAus(false); debug = !debug; if (debug) { help(); if (!sponsorImg) loadSponsor(true); } else { info.style.display = 'none'; lockGame = null; } return; }  // Kalibrierung beenden = Spiel nach Uhrzeit neu wählen und festhalten
-  if (k === 'n' || k === 'N') { sel = (sel + 1) % items.length; if (info.style.display === 'block') help(); return; }
+  if (k === 'd' || k === 'D') { if (aus) setAus(false); debug = !debug; if (debug) { help(); if (!sponsorImg) loadSponsor(true); } else { info.style.display = 'none'; lockGame = null; quelleModus = 'ziel'; document.body.classList.remove('ecken'); } return; }  // Kalibrierung beenden = Spiel nach Uhrzeit neu wählen und festhalten
+  if (k === 'n' || k === 'N') { if (quelleModus === 'ecken') eckeSel = (eckeSel + 1) % 4; else sel = (sel + 1) % items.length; if (info.style.display === 'block') help(); return; }
+  if ((k === 'k' || k === 'K') && bearbeitet() === 'kamera') {
+    cfg.modus = { hell: 'key', key: 'off', off: 'hell' }[cfg.modus] || 'hell';
+    say('Kamera freistellen: ' + cfg.modus); return;
+  }
   if (k === 'k' || k === 'K') {
     keyRgb = keyRgb ? null : (hexToRgb(cfg.key) || hexToRgb('#d3d3d3'));
     say('Freistellen: ' + (keyRgb ? 'an' : 'aus')); return;
   }
   if (k === 'e' || k === 'E') { edgeOn = !edgeOn; say('Rand-Entfernung: ' + (edgeOn ? 'an' : 'aus')); return; }
+  if ((k === '[' || k === ']') && bearbeitet() === 'kamera') {
+    if (r.ks && quelleModus !== 'ecken') {
+      const dv = (k === ']' ? 1 : -1) * (e.shiftKey ? 20 : 5);
+      r.hell = Math.round(Math.max(0, Math.min(255, schwelle(r) + dv))); save(); help();
+    }
+    return;
+  }
   if (k === '[' || k === ']') {
     if (r.s) {
       const dv = (k === ']' ? 1 : -1) * (e.shiftKey ? 1 : 0.5);
@@ -840,13 +1282,33 @@ async function onKey(e) {
   if (k === 'i' || k === 'I') { gameInfo(''); return; }
   if (k === 'u' || k === 'U') { location.href = 'overlay-roi-2.html' + location.search; return; }   // Kamera-Backup (USB-Kamera statt HDMI-Grabber)
   if (k === 'c' || k === 'C') {
-    if (devices.length) { current = (current + 1) % devices.length; await start(devices[current].deviceId);
-      say('Gerät: ' + (devices[current].label || current)); }
+    if (!devices.length) return;
+    if (bearbeitet() === 'kamera') {
+      kamCurrent = (kamCurrent + 1) % devices.length;
+      if (kamCurrent === current) kamCurrent = (kamCurrent + 1) % devices.length;
+      if (kamCurrent === current) { say('Nur ein Videogerät vorhanden (HDMI-Grabber)'); kamCurrent = -1; return; }
+      geraete.kamera = devices[kamCurrent].label || ''; save();
+      try { await oeffne(kamVideo, devices[kamCurrent].deviceId); say('USB-Kamera: ' + (devices[kamCurrent].label || kamCurrent) + ' (wird gemerkt)'); }
+      catch (err) { say('Kamera startet nicht: ' + err.message); }
+    } else {
+      current = (current + 1) % devices.length;
+      geraete.hdmi = devices[current].label || ''; save();
+      if (current === kamCurrent) { kamCurrent = -1; await oeffne(kamVideo, null); }
+      await start(devices[current].deviceId);
+      say('HDMI-Grabber: ' + (devices[current].label || current) + ' (wird gemerkt)');
+    }
     return;
   }
-  if (k === 'r' || k === 'R') { items = JSON.parse(JSON.stringify(DEFAULT_ITEMS)); save(); say('Zurückgesetzt'); return; }
+  if (k === 'r' || k === 'R') { items = JSON.parse(JSON.stringify(DEFAULT_ITEMS)); ecken = JSON.parse(JSON.stringify(ECKEN_DEFAULT)); save(); say('Zurückgesetzt'); return; }
   if (k === 'p' || k === 'P') { exportKalib(); return; }
 
+  if (arrows[k] && quelleModus === 'ecken') {   // Ecke der Tafel verschieben
+    e.preventDefault();
+    const [dx, dy] = arrows[k], st = e.shiftKey ? 1 : 0.2, p = ecken[eckeSel];
+    p[0] = +Math.max(-20, Math.min(120, p[0] + dx * st)).toFixed(2);
+    p[1] = +Math.max(-20, Math.min(120, p[1] + dy * st)).toFixed(2);
+    save(); help(); return;
+  }
   if (arrows[k]) {
     e.preventDefault();
     const [dx, dy] = arrows[k];
@@ -854,14 +1316,24 @@ async function onKey(e) {
     else { tgt[0] = +(tgt[0] + dx * step).toFixed(2); tgt[1] = +(tgt[1] + dy * step).toFixed(2); }
     save(); return;
   }
-  if (k === '+' || k === '-' || k === '=') {
+  if ((k === '+' || k === '-' || k === '=') && quelleModus !== 'ecken') {
     const f = k === '-' ? 0.98 : 1.02;
     tgt[2] = +(tgt[2] * f).toFixed(2); tgt[3] = +(tgt[3] * f).toFixed(2);
     save();
   }
 }
 
-if (!cfg.datei) navigator.mediaDevices.addEventListener('devicechange', init);
+// Ecken-Modus: Klick ins große Kamerabild setzt die gewählte Ecke, danach ist die nächste dran
+addEventListener('mousedown', e => {
+  if (!debug || quelleModus !== 'ecken' || !eckenAnsicht) return;
+  const A = eckenAnsicht, x = (e.clientX - A.x) / A.w * 100, y = (e.clientY - A.y) / A.h * 100;
+  if (x < -20 || x > 120 || y < -20 || y > 120) return;
+  ecken[eckeSel] = [+x.toFixed(2), +y.toFixed(2)];
+  eckeSel = (eckeSel + 1) % 4; save(); help(); draw();
+});
+
+// Kamera oder Grabber ein-/ausgesteckt: Geräte neu zuordnen
+if (!cfg.datei && !cfg.bild && !cfg.kdatei) navigator.mediaDevices.addEventListener('devicechange', init);
 init();
 loadGames().then(loadSponsor); loadKurz();
 setInterval(() => { loadGames().then(loadSponsor); loadKurz(); }, 10 * 60 * 1000); // JSON alle 10 Minuten neu laden

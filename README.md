@@ -16,7 +16,7 @@ Webseite, Daten (JSON) und Poster bereitgestellt.
 **Tools**
 
 - [Halle-Overlay](https://codeschnipsler.github.io/nbo-heimspielplan/overlay-roi.html)
-- [Halle-Overlay Kamera-Backup](https://codeschnipsler.github.io/nbo-heimspielplan/overlay-roi-2.html) – Zahlen per USB-Kamera von der Anzeigetafel statt vom HDMI-Grabber (Taste U wechselt)
+- [Halle-Overlay Kamera-Backup](https://codeschnipsler.github.io/nbo-heimspielplan/overlay-roi-2.html) – Ausweichseite nur mit USB-Kamera und Scorepad (Taste U wechselt). `overlay-roi.html` selbst nimmt automatisch Scorepad → USB-Kamera → HDMI-Grabber (siehe pi-scripts/README.md)
 - [Overlay-Simulation](https://codeschnipsler.github.io/nbo-heimspielplan/Simulation.html) – Spieltag vorbereiten: Overlay-Vorschau, YouTube-Titel, Zusatzspiele und Spiel-Intros (Heim + Auswärts)
 
 **Poster**

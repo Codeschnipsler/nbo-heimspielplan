@@ -77,20 +77,33 @@ In Companion: Aktion „Generic: Run shell path“, Befehl
 | `breiter` / `schmaler` | Strg+→ / Strg+← | Breite (Kalibrierung) |
 | `neuladen` | F5 | Seite neu laden |
 | `update` | – | Overlay und Kamera-Backup von GitHub holen, dann F5 |
-| `umschalten` | u | HDMI-Grabber ↔ USB-Kamera (`overlay-roi.html` ↔ `overlay-roi-2.html`); holt die Kamera-Seite, falls sie fehlt |
-| `datenquelle` | q | Kamera-Backup: Zahlen automatisch / nur Scorepad / nur Kamera |
-| `foto` | f | Kamera-Backup: Kamerabild als PNG in `~/Downloads` |
-| `ecken` | s | wie `quelle`; im Kamera-Backup: Ziel → Quelle → Ecken der Tafel |
+| `umschalten` | u | Ausweichseite `overlay-roi-2.html` (nur Kamera/Scorepad) ↔ `overlay-roi.html`; holt sie, falls sie fehlt |
+| `datenquelle` | q | Zahlen automatisch / nur Scorepad / nur Kamera / nur HDMI |
+| `foto` | f | Kamerabild als PNG in `~/Downloads` |
+| `ecken` | s | wie `quelle`: Ziel → Quelle HDMI → Quelle Kamera → Ecken der Tafel |
 | `kamera` | – | `kamera-einstellen.sh`: Belichtung/Fokus fest |
 | `heller` / `dunkler` | – | Belichtung der Kamera länger / kürzer |
 | `maus` | – | Mauszeiger kurz bewegen, damit Firefox ihn ausblendet (per `wlrctl`, auf der Stream-Taste) |
 
-## Kamera-Backup (`overlay-roi-2.html`)
+## Datenquellen: Scorepad → USB-Kamera → HDMI-Grabber
 
-Fällt der HDMI-Grabber aus, liest `overlay-roi-2.html` die Zahlen mit einer USB-Kamera
-direkt von der Anzeigetafel in der Halle. Sonst funktioniert alles wie gewohnt (Namen,
-Banner, Musik, Tasten). Die Kamera-Seite hat eigene Einstellungen und eine eigene
-Kalibrierung (`kalibrierung-kamera.js`), `overlay-roi.html` bleibt unberührt.
+`overlay-roi.html` holt die Zahlen (Punkte, Zeit, Periode, Wurfuhr, Fouls) aus drei Quellen
+und nimmt automatisch die beste, die gerade da ist:
+
+1. **Scorepad** – Daten direkt vom Bodet-Pult über `scorepad-empfaenger.py` (siehe unten).
+   Gilt als da, solange der Empfänger verbunden ist oder in den letzten 5 s Daten kamen.
+2. **USB-Kamera** auf die Anzeigetafel – das Bild wird entzerrt, die LED-Ziffern freigestellt.
+3. **HDMI-Grabber** – Ausschnitte aus dem Bodet-Videobild (wie bisher, unverändert).
+
+Fällt eine Quelle aus (Empfänger weg, Kamera abgezogen), übernimmt sofort die nächste.
+Taste **Q** (Companion: `datenquelle`) legt die Quelle fest: auto → nur Scorepad → nur Kamera
+→ nur HDMI → auto. Im Kalibrier-Modus (D) zeigt die Hilfe, welche Quelle gerade läuft und
+welche Bild bzw. Daten haben. Andere Rangfolge per Adresse, z. B. `?reihenfolge=scorepad,hdmi,kamera`.
+
+Kamera und Grabber laufen gleichzeitig. Die Seite erkennt den Grabber am Gerätenamen
+(„USB3.0 HD Video Capture“ usw.) und nimmt als Kamera eine Webcam. Stimmt die Zuordnung
+nicht: im Kalibrier-Modus die Quelle wählen (S, siehe unten) und **C** drücken, bis das
+richtige Gerät kommt – wird gemerkt.
 
 **Einmalig auf dem Pi** (Terminal oder SSH, als `nbo`):
 
@@ -101,49 +114,54 @@ for f in taste.sh update-overlay.sh kamera-einstellen.sh; do
 done
 chmod +x taste.sh update-overlay.sh kamera-einstellen.sh
 sudo apt install -y v4l-utils
-./update-overlay.sh
-OVERLAY_URL=https://raw.githubusercontent.com/Codeschnipsler/nbo-heimspielplan/main/overlay-roi-2.html \
-OVERLAY_ZIEL=/home/nbo/overlay-roi-2.html OVERLAY_TITEL="Halle Overlay ROI Kamera" ./update-overlay.sh
+./taste.sh update
 ```
 
 In Companion neue Tasten anlegen (Aktion „Generic: Run shell path“), mindestens:
-`sudo -n -u nbo /home/nbo/taste.sh umschalten` und `sudo -n -u nbo /home/nbo/taste.sh kamera`.
+`sudo -n -u nbo /home/nbo/taste.sh datenquelle` und `sudo -n -u nbo /home/nbo/taste.sh kamera`.
 Praktisch außerdem `foto`, `heller`, `dunkler`.
 
-**In der Halle einrichten:**
+**USB-Kamera in der Halle einrichten:**
 
 1. USB-Kamera an den Pi, so aufstellen, dass sie die ganze Tafel möglichst gerade
    und formatfüllend sieht. Nicht mehr bewegen.
-2. Taste **umschalten** (u). Die Seite wechselt zu `overlay-roi-2.html` und nimmt
-   automatisch eine Webcam, keinen HDMI-Grabber. Falsche Kamera: **C** (wird gemerkt).
-3. Taste **kamera**: Belichtung fest, Fokus unendlich, 50 Hz. Zu hell oder zu dunkel:
+2. Taste **kamera**: Belichtung fest, Fokus unendlich, 50 Hz. Zu hell oder zu dunkel:
    **heller** / **dunkler**.
-4. **D** (Kalibrier-Modus), dann **S** zweimal bis „ECKEN“: die vier Ecken der Tafel im
+3. **D** (Kalibrier-Modus), dann **S** dreimal bis „ECKEN“: die vier Ecken der Tafel im
    großen Kamerabild anklicken (oben links, oben rechts, unten rechts, unten links),
-   oder mit **N** und den Pfeiltasten setzen. Unten rechts erscheint die Tafel gerade.
-5. **S** auf „Quelle“: mit **N** das Element wählen, mit Pfeilen / Strg+Pfeilen / + / -
-   den gelben Rahmen auf die Ziffern der entzerrten Tafel legen.
-6. Die Ziffern werden automatisch freigestellt (Schwelle „auto“). Bleibt Rauschen
+   oder mit **N** und den Pfeiltasten setzen. **H** blendet die Hilfe aus, falls sie stört.
+4. **S** noch zweimal bis „QUELLE KAMERA“: unten rechts erscheint die Tafel gerade. Mit **N**
+   das Element wählen, mit Pfeilen / Strg+Pfeilen / + / - den gelben Rahmen auf die
+   Ziffern legen. Falsche Kamera: hier **C**.
+5. Die Ziffern werden automatisch freigestellt (Schwelle „auto“). Bleibt Rauschen
    stehen oder fehlen Segmente: **]** / **[** stellt die Schwelle des gewählten
-   Elements fest ein (**R** setzt alles zurück).
-7. **P** sichert die Kalibrierung als `kalibrierung-kamera.js` in `~/Downloads`;
-   neben `overlay-roi-2.html` legen. **D** beendet die Kalibrierung.
+   Elements fest ein. **K** wechselt das Freistellen (hell → Farbe → aus).
+6. Zum Prüfen **Q** auf „kamera“ (sonst zeigt das Overlay die Scorepad-Daten), danach
+   wieder auf „auto“.
+7. **P** sichert die ganze Kalibrierung (Grabber und Kamera) als `kalibrierung.js` in
+   `~/Downloads`; neben `overlay-roi.html` legen. **D** beendet die Kalibrierung.
 
-Zurück zum HDMI-Grabber: wieder **umschalten** (u). Nach einem Neustart des Pi läuft
-immer erst `overlay-roi.html`.
+Die Modi von **S**: Ziel (Platz im Overlay) → Quelle HDMI (Ausschnitt im Grabber-Bild)
+→ Quelle Kamera (Ausschnitt in der entzerrten Tafel) → Ecken der Tafel. **[ ]** und **K**
+wirken je nach Modus auf den Grabber oder die Kamera.
 
 Flackern die Ziffern (LED-Tafeln werden gemultiplext): erst **heller** (längere
 Belichtung), sonst die Seite mit `?halten=2` aufrufen. Taste **F** speichert ein
 Kamerabild (`~/Downloads/kamerabild-….png`); damit lassen sich die Ausschnitte auch
-am Laptop einstellen: `overlay-roi-2.html?bild=kamerabild-….png&debug=1` (über
+am Laptop einstellen: `overlay-roi.html?bild=kamerabild-….png&debug=1` (über
 GitHub Pages oder einen lokalen Webserver öffnen, nicht als Datei).
+
+`overlay-roi-2.html` (nur Kamera und Scorepad, eigene Kalibrierung) bleibt als
+Ausweichseite erhalten: Taste **U** bzw. **umschalten** wechselt hin und zurück.
+Eine dort schon gemachte Kamera-Kalibrierung übernimmt `overlay-roi.html` beim ersten Start.
 
 ## Scorepad-Daten direkt (`scorepad-empfaenger.py`)
 
 Der Bodet Scorepad (nur das Haupt-Bedienpult) kann den Spielstand über seine
 Netzwerkbuchse senden (Bodet-Handbuch 608264A „Network output and protocols“).
-`scorepad-empfaenger.py` nimmt die Daten auf dem Pi an. `overlay-roi-2.html` zeigt die
-Zahlen dann als Text an. Kommen keine Daten, nimmt es automatisch wieder das Kamerabild.
+`scorepad-empfaenger.py` nimmt die Daten auf dem Pi an. `overlay-roi.html` zeigt die
+Zahlen dann als Text an (erste Wahl). Kommen keine Daten, nimmt es automatisch die Kamera,
+sonst den HDMI-Grabber.
 
 ```
 Scorepad ──Kabel── Reiserouter (Repeater)  ))) Hallen-WLAN )))  Modem ──Kabel── Pi
@@ -182,8 +200,8 @@ ein Handy im Hallen-WLAN muss `http://<Pi-Adresse>:8090/` öffnen können).
 **Fehlersuche:** `journalctl -u scorepad-empfaenger -f` zeigt Verbindungen. Mitschnitt für
 später: Dienst stoppen, `python3 scorepad-empfaenger.py --mitschnitt spiel.bin` starten;
 nachspielen mit `python3 scorepad-test.py --datei spiel.bin`. Im Overlay schaltet **Q**
-die Datenquelle um (auto → nur Scorepad → nur Kamera); die Hilfe (H) im Kalibrier-Modus
-zeigt den Scorepad-Status.
+die Datenquelle um (auto → nur Scorepad → nur Kamera → nur HDMI); die Hilfe (H) im
+Kalibrier-Modus zeigt den Scorepad-Status.
 
 Ausgewertet werden (Basketball): Spielzeit (in der letzten Minute mit Zehnteln), Periode,
 Punkte, Teamfouls, Auszeiten, Wurfuhr, Hupe, Mannschaftsnamen. Das Handbuch liegt als
