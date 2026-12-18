@@ -47,6 +47,12 @@ const DEFAULTS = {
   dev: '',                      // Name des HDMI-Grabbers wie in overlay-roi.html: dieses Gerät wird hier NICHT genommen
   w: 1280, h: 720, fps: 4,      // Aufnahme-Format und Zeichenrate (Bilder pro Sekunde)
 
+  // Scorepad-Daten (pi-scripts/scorepad-empfaenger.py): solange sie da sind, kommen die Zahlen von dort
+  // (als Text) statt aus dem Kamerabild. Fallen sie aus, übernimmt automatisch wieder die Kamera.
+  scorepad: 'http://localhost:8090/status.json',   // 'aus' = nur Kamera
+  maxalter: 5,                  // so viele Sekunden ohne Telegramm (und ohne Verbindung), dann zurück zur Kamera
+  quelle: 'auto',               // 'auto' (Scorepad, sonst Kamera), 'scorepad' oder 'kamera'; Taste Q schaltet um
+
   // Freistellen:
   //   'hell' = helle LED-Ziffern auf dunkler Tafel (Standard): alles heller als die Schwelle bleibt
   //   'key'  = einfarbiger Hintergrund wird transparent (wie overlay-roi.html, z. B. wenn ein Monitor abgefilmt wird)
@@ -343,6 +349,56 @@ function kameraPatch(r, T, w, h) {
   return off;
 }
 
+/* ---------- Scorepad-Daten ---------- */
+let sp = null, spZeit = 0;
+async function holeScorepad() {
+  if (!cfg.scorepad || cfg.scorepad === 'aus') return;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 1500);
+  try {
+    const r = await fetch(cfg.scorepad, { cache: 'no-store', signal: ac.signal });
+    if (r.ok) { sp = await r.json(); spZeit = Date.now(); }
+  } catch (e) { /* Empfänger läuft nicht: dann eben Kamera */ }
+  finally { clearTimeout(t); }
+}
+(function spSchleife() { holeScorepad().finally(() => setTimeout(spSchleife, 250)); })();
+// Frisch = Empfänger antwortet, hat schon Telegramme bekommen und der Scorepad ist verbunden oder hat gerade gesendet
+function scorepadFrisch() {
+  return !!(sp && Date.now() - spZeit < 3000 && sp.telegramme > 0 &&
+    (sp.verbunden || (sp.alter_s !== null && sp.alter_s <= cfg.maxalter)));
+}
+function nutzeScorepad() { return cfg.quelle === 'scorepad' || (cfg.quelle === 'auto' && scorepadFrisch()); }
+function scorepadText() {
+  if (!cfg.scorepad || cfg.scorepad === 'aus') return 'aus';
+  if (!sp || Date.now() - spZeit > 3000) return 'Empfänger antwortet nicht';
+  return (sp.verbunden ? 'verbunden' : 'nicht verbunden') + (sp.alter_s !== null ? ', letztes Telegramm vor ' + sp.alter_s + ' s' : ', noch keine Telegramme');
+}
+function scorepadWert(name) {
+  const s = sp;
+  if (!s) return '';
+  switch (name) {
+    case 'Punkte Heim': return String(s.punkte.heim);
+    case 'Punkte Gast': return String(s.punkte.gast);
+    case 'Periode':     return s.periode || '';
+    case 'Zeit':        return s.zeit || '';
+    case 'Wurfuhr':     return s.wurfuhr || '';
+    case 'Fouls Heim':  return String(s.fouls.heim);
+    case 'Fouls Gast':  return String(s.fouls.gast);
+  }
+  return '';
+}
+// Zahl mittig in den Zielkasten schreiben (Farbe wie beim Kamerabild: recolor, sonst Weiß)
+function drawZahl(r, W, H, str) {
+  if (!str) return;
+  const x = r.d[0] / 100 * W, y = r.d[1] / 100 * H, w = r.d[2] / 100 * W, h = r.d[3] / 100 * H;
+  let size = h * 0.92;
+  ctx.font = '700 ' + size + 'px ' + FONT;
+  const tw = ctx.measureText(str).width;
+  if (tw > w * 0.96) { size *= w * 0.96 / tw; ctx.font = '700 ' + size + 'px ' + FONT; }
+  ctx.fillStyle = r.recolor ? 'rgb(' + r.recolor.join(',') + ')' : '#ffffff';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(str, x + w / 2, y + h / 2 + size * 0.04);
+}
+
 /* ---------- Spielplan und Kurznamen ---------- */
 // Kurznamen der Gegner. Links der volle Name aus dem JSON (kleingeschrieben), rechts der Name im Scoreboard.
 // Zweitmannschaften ("... 2", "... 3") werden automatisch erkannt: der Kurzname bekommt die Zahl wieder angehängt.
@@ -631,9 +687,16 @@ function draw() {
     if (aus) break;
     if (r.text) drawText(r, W, H, r.text === 'heim' ? heimLabel(gm) : gastLabel(gm));
   }
-  // 2. Ausschnitte aus dem Kamerabild (entzerrt und freigestellt)
-  if (!aus || debug) holeFrame();
-  if (frame && !aus) {
+  // 2. Zahlen: vom Scorepad (Text) oder Ausschnitte aus dem Kamerabild (entzerrt und freigestellt)
+  const spAn = nutzeScorepad();
+  if ((!aus && !spAn) || debug) holeFrame();
+  if (spAn && !aus) {
+    for (const r of items) {
+      if (r.plate || r.text || r.bild) continue;
+      if (wurfAus && r.name === 'Wurfuhr') continue;
+      drawZahl(r, W, H, scorepadWert(r.name));
+    }
+  } else if (frame && !aus) {
     const T = tafel();
     for (const r of items) {
       if (r.plate || r.text || r.bild) continue;
@@ -712,7 +775,10 @@ function drawDebug(W, H) {
   });
 }
 
-setInterval(draw, 1000 / cfg.fps);
+// Mit Scorepad-Daten 10 Bilder/s (Zehntelsekunden), mit Kamera cfg.fps
+// (startet erst nach dem Laden des ganzen Skripts; ein Fehler beim Zeichnen hält die Schleife nicht an)
+function zeichne() { try { draw(); } catch (e) { console.error(e); } setTimeout(zeichne, nutzeScorepad() ? 100 : 1000 / cfg.fps); }
+setTimeout(zeichne, 1000 / cfg.fps);
 
 /* ---------- USB-Kamera ---------- */
 let devices = [], current = 0;
@@ -866,7 +932,8 @@ function help() {
     'W  Wurfuhr (24 Sek) aus/ein    X  Sponsor-Banner aus/ein    M  Musik\n' +
     'G  nächstes Spiel am selben Tag (Shift: vorheriges)   A  Spiel neu nach Uhrzeit wählen   I  Spielinfo\n' +
     'F  Kamerabild als PNG speichern    P  Kalibrierung sichern (kalibrierung-kamera.js)   R  Werte zurücksetzen\n' +
-    'C  nächste Kamera      U  zurück zu overlay-roi.html (HDMI-Grabber)      H  diese Hilfe aus/an\n\n' +
+    'C  nächste Kamera      U  zurück zu overlay-roi.html (HDMI-Grabber)      H  diese Hilfe aus/an\n' +
+    'Q  Datenquelle: auto -> Scorepad -> Kamera   jetzt: ' + cfg.quelle + ' (' + (nutzeScorepad() ? 'Scorepad' : 'Kamera') + ')   Scorepad: ' + scorepadText() + '\n\n' +
     (quelleModus === 'ecken'
       ? 'Gewählt: Ecke ' + (eckeSel + 1) + ' ' + ECKEN_NAMEN[eckeSel] + '  ' + ecken[eckeSel].map(v => v.toFixed(1)).join(' / ') + ' %'
       : 'Gewählt: ' + (sel + 1) + ' ' + r.name + (r.s ? '   Schwelle: ' + schwelleText(r) : '')) +
@@ -885,6 +952,11 @@ async function onKey(e) {
   if (!debug && (arrows[k] || ['n', 'N', 'k', 'K', 's', 'S', 'r', 'R', '[', ']', '+', '-', '='].includes(k))) return;
   if (k === 'u' || k === 'U') { location.href = 'overlay-roi.html' + location.search; return; }   // zurück zum HDMI-Grabber
   if (k === 'f' || k === 'F') { foto(); return; }
+  if (k === 'q' || k === 'Q') {   // Datenquelle: auto -> nur Scorepad -> nur Kamera
+    cfg.quelle = { auto: 'scorepad', scorepad: 'kamera', kamera: 'auto' }[cfg.quelle] || 'auto';
+    say('Datenquelle: ' + cfg.quelle + (cfg.quelle === 'auto' ? ' (jetzt: ' + (nutzeScorepad() ? 'Scorepad' : 'Kamera') + ')' : '') + '\nScorepad: ' + scorepadText());
+    return;
+  }
   if (k === 'b' || k === 'B') {   // B: nur eigenes Overlay aus/ein   Shift+B: alles aus/ein
     setAus(aus ? false : (e.shiftKey ? 'alles' : 'overlay'));
     if (aus) info.style.display = 'none'; return;

@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""
+scorepad-empfaenger.py - empfängt die Basketball-Daten des Bodet Scorepad und stellt
+sie als JSON für das Overlay bereit.
+
+Der Scorepad (Haupt-Bedienpult) baut selbst eine TCP-Verbindung zu diesem Rechner auf
+(Technikermenü > Communication protocols: IP-Adresse des Pi, Port 4001). Dieses Programm
+nimmt die Telegramme an, prüft sie (LRC) und wertet sie aus.
+
+    http://<pi>:8090/status.json   aktueller Spielstand (für overlay-roi-2.html)
+    http://<pi>:8090/              Kontrollseite (z. B. vom Handy aus)
+
+Aufruf:
+    python3 scorepad-empfaenger.py [--port 4001] [--http 8090] [--mitschnitt datei.bin]
+
+Nur Python-Standardbibliothek. Protokoll: Bodet 608264A "Network output and protocols",
+Kapitel 5 (Basketball).
+"""
+import argparse
+import json
+import socket
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+SOH, STX, ETX = 0x01, 0x02, 0x03
+MAX_PUFFER = 4096
+
+# ---------------------------------------------------------------------------
+# Spielstand
+# ---------------------------------------------------------------------------
+lock = threading.Lock()
+status = {
+    "zeit": "",                 # "8:23" oder in der letzten Minute "36.9"
+    "uhr_laeuft": False,
+    "hupe": False,
+    "periode": "",              # "1".."4", "OT" = Verlängerung
+    "punkte": {"heim": 0, "gast": 0},
+    "fouls": {"heim": 0, "gast": 0},          # Teamfouls
+    "auszeiten": {"heim": 0, "gast": 0},
+    "auszeit_rest": "",         # Countdown einer laufenden Auszeit, z. B. "28"
+    "wurfuhr": "",              # "24", "4.3"; "" = dunkel
+    "wurfuhr_laeuft": False,
+    "wurfuhr_hupe": False,
+    "namen": {"heim": "", "gast": ""},
+    "letztes_foul": None,       # {"team": "heim", "nummer": "10", "fouls": 3}
+    "neues_spiel": False,
+}
+info = {"verbunden": False, "gegenstelle": "", "telegramme": 0, "fehler": 0, "letztes": 0.0, "start": time.time()}
+
+
+def lrc(frame):
+    """LRC laut Bodet: XOR der Bytes nach SOH bis einschließlich ETX, & 0x7F, < 32 -> + 32."""
+    x = 0
+    for b in frame:
+        x ^= b
+    x &= 0x7F
+    return x + 0x20 if x < 0x20 else x
+
+
+def zeichen(b):
+    return chr(b) if 0x20 <= b < 0x7F else " "
+
+
+def text(bs):
+    return "".join(zeichen(b) for b in bs)
+
+
+def zahl(bs):
+    t = text(bs).strip()
+    return int(t) if t.isdigit() else 0
+
+
+def auswerten(msg):
+    """msg = Bytes zwischen CTRL und ETX, beginnend mit der zweistelligen Telegrammnummer."""
+    if len(msg) < 2:
+        return False
+    nr = text(msg[:2])
+    s = status
+    if nr == "18" and len(msg) >= 13:              # Spielzeit, Auszeiten, Periode
+        st = msg[2]
+        s["uhr_laeuft"] = not (st & 0x02)
+        s["hupe"] = bool(st & 0x04)
+        s["neues_spiel"] = bool(st & 0x40)
+        if zeichen(msg[6]) == "D":                   # letzte Minute: SS D t
+            s["zeit"] = "%d.%s" % (zahl(msg[4:6]), text(msg[7:8]).strip() or "0")
+        else:
+            s["zeit"] = "%d:%02d" % (zahl(msg[4:6]), zahl(msg[6:8]))
+        s["auszeiten"]["heim"] = zahl(msg[8:9])
+        s["auszeiten"]["gast"] = zahl(msg[9:10])
+        p = text(msg[12:13]).strip()
+        s["periode"] = "OT" if p == "E" else p
+        return True
+    if nr == "36" and len(msg) >= 5:               # Zehntel in der letzten Minute
+        s["zeit"] = "%d.%s" % (zahl(msg[2:4]), text(msg[4:5]).strip() or "0")
+        return True
+    if nr == "50" and len(msg) >= 5:               # Wurfuhr
+        st = msg[2]
+        s["wurfuhr_laeuft"] = not (st & 0x02)
+        s["wurfuhr_hupe"] = bool(st & 0x04)
+        if st & 0x08:                                # dunkel geschaltet
+            s["wurfuhr"] = ""
+        elif st & 0x10:                              # Sekunden und Zehntel
+            s["wurfuhr"] = "%d.%s" % (zahl(msg[3:4]), text(msg[4:5]).strip() or "0")
+        else:
+            s["wurfuhr"] = str(zahl(msg[3:5]))
+        return True
+    if nr == "30" and len(msg) >= 9:               # Punkte
+        s["punkte"]["heim"] = zahl(msg[3:6])
+        s["punkte"]["gast"] = zahl(msg[6:9])
+        return True
+    if nr == "31" and len(msg) >= 7:               # Teamfouls (+ letztes Einzelfoul)
+        s["fouls"]["heim"] = zahl(msg[4:5])
+        s["fouls"]["gast"] = zahl(msg[6:7])
+        if len(msg) >= 11 and text(msg[7:9]).strip():
+            team = {"1": "heim", "2": "gast"}.get(text(msg[10:11]))
+            s["letztes_foul"] = {"team": team, "nummer": text(msg[7:9]).strip(), "fouls": zahl(msg[9:10])}
+        return True
+    if nr == "19" and len(msg) >= 7:               # Auszeit-Countdown
+        s["auszeit_rest"] = text(msg[5:7]).strip()
+        return True
+    if nr in ("98", "99") and len(msg) >= 3:       # Mannschaftsnamen
+        s["namen"]["heim" if nr == "98" else "gast"] = text(msg[2:20]).strip()
+        return True
+    return False                                     # andere Telegramme: ignorieren
+
+
+class Zerleger:
+    """Setzt Telegramme aus dem TCP-Strom zusammen (auch wenn sie auf mehrere Pakete verteilt sind)."""
+
+    def __init__(self, mitschnitt=None):
+        self.puffer = bytearray()
+        self.mitschnitt = mitschnitt
+
+    def daten(self, data):
+        self.puffer += data
+        ergebnisse = []
+        while True:
+            a = self.puffer.find(SOH)
+            if a < 0:
+                self.puffer.clear()
+                break
+            if a > 0:
+                del self.puffer[:a]
+            e = self.puffer.find(ETX, 1)
+            if e < 0 or e + 1 >= len(self.puffer):   # unvollständig: auf mehr Daten warten
+                if len(self.puffer) > MAX_PUFFER:
+                    self.puffer.clear()
+                break
+            frame = bytes(self.puffer[:e + 2])
+            del self.puffer[:e + 2]
+            ergebnisse.append(self.telegramm(frame))
+        return ergebnisse
+
+    def telegramm(self, frame):
+        # frame = SOH Adresse STX CTRL Nachricht ETX LRC
+        # Prüfsumme laut Handbuch über Adresse bis ETX. Die Beispiele zur Wurfuhr (Telegramm 50) im
+        # Handbuch sind aber ohne ETX gerechnet - deshalb gilt auch diese Variante.
+        ok = len(frame) >= 6 and frame[2] == STX and frame[-1] in (lrc(frame[1:-1]), lrc(frame[1:-2]))
+        if self.mitschnitt:
+            with open(self.mitschnitt, "ab") as f:
+                f.write(frame)
+        with lock:
+            if not ok:
+                info["fehler"] += 1
+                return False
+            info["telegramme"] += 1
+            info["letztes"] = time.time()
+            auswerten(frame[4:-2])
+        return True
+
+
+# ---------------------------------------------------------------------------
+# TCP: der Scorepad verbindet sich hierher
+# ---------------------------------------------------------------------------
+def verbindung(conn, addr, mitschnitt):
+    z = Zerleger(mitschnitt)
+    conn.settimeout(120)                     # ohne Daten 2 Minuten -> Verbindung gilt als tot
+    with lock:
+        info["verbunden"] = True
+        info["gegenstelle"] = addr[0]
+    print("Scorepad verbunden:", addr[0], flush=True)
+    try:
+        while True:
+            data = conn.recv(1024)
+            if not data:
+                break
+            z.daten(data)
+    except OSError as e:
+        print("Verbindung beendet:", e, flush=True)
+    finally:
+        conn.close()
+        with lock:
+            info["verbunden"] = False
+        print("Scorepad getrennt:", addr[0], flush=True)
+
+
+def tcp_server(port, mitschnitt):
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("0.0.0.0", port))
+    srv.listen(4)
+    print("Warte auf den Scorepad an Port", port, flush=True)
+    while True:
+        conn, addr = srv.accept()
+        conn.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        threading.Thread(target=verbindung, args=(conn, addr, mitschnitt), daemon=True).start()
+
+
+# ---------------------------------------------------------------------------
+# HTTP: JSON für das Overlay und eine Kontrollseite
+# ---------------------------------------------------------------------------
+KONTROLLE = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Scorepad</title><body style="font:16px Arial;margin:16px;background:#111;color:#eee">
+<h2 style="margin:0 0 8px">Scorepad-Empfänger</h2><div id="k" style="font-size:22px;margin:8px 0"></div>
+<pre id="j" style="background:#222;padding:8px"></pre><script>
+async function f(){try{const s=await (await fetch('status.json',{cache:'no-store'})).json();
+document.getElementById('k').innerHTML=(s.verbunden?'<b style="color:#5f5">verbunden</b> mit '+s.gegenstelle:'<b style="color:#f55">nicht verbunden</b>')+
+' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+'<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Wurfuhr '+(s.wurfuhr||'-');
+document.getElementById('j').textContent=JSON.stringify(s,null,2);}catch(e){document.getElementById('k').textContent='Fehler: '+e;}}
+f();setInterval(f,500);</script>"""
+
+
+class Http(BaseHTTPRequestHandler):
+    def do_GET(self):
+        pfad = self.path.split("?")[0]
+        if pfad == "/status.json":
+            with lock:
+                d = json.loads(json.dumps(status))
+                d["verbunden"] = info["verbunden"]
+                d["gegenstelle"] = info["gegenstelle"]
+                d["telegramme"] = info["telegramme"]
+                d["fehler"] = info["fehler"]
+                d["alter_s"] = round(time.time() - info["letztes"], 1) if info["letztes"] else None
+            body, typ = json.dumps(d, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
+        elif pfad == "/":
+            body, typ = KONTROLLE.encode("utf-8"), "text/html; charset=utf-8"
+        else:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", typ)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")   # Overlay läuft als Datei (file://)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Bodet Scorepad (Basketball) -> JSON")
+    ap.add_argument("--port", type=int, default=4001, help="TCP-Port, auf den sich der Scorepad verbindet (Standard 4001)")
+    ap.add_argument("--http", type=int, default=8090, help="Port für status.json (Standard 8090)")
+    ap.add_argument("--mitschnitt", default="", help="alle Telegramme roh in diese Datei anhängen (zum Nachspielen)")
+    a = ap.parse_args()
+    threading.Thread(target=tcp_server, args=(a.port, a.mitschnitt or None), daemon=True).start()
+    print("Status unter http://<diese-adresse>:%d/" % a.http, flush=True)
+    ThreadingHTTPServer(("0.0.0.0", a.http), Http).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

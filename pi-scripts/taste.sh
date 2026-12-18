@@ -33,6 +33,7 @@ case "$1" in
     [ -f /home/nbo/overlay-roi-2.html ] || kamera_seite_holen 15
     [ -f /home/nbo/overlay-roi-2.html ] || exit 1
     wtype u ;;
+  datenquelle) wtype q ;;                                # Kamera-Backup: Zahlen auto / nur Scorepad / nur Kamera
   foto)       wtype f ;;                                  # Kamera-Backup: Kamerabild als PNG in ~/Downloads
   ecken)      wtype s ;;                                  # Kalibrierung: Ziel -> Quelle -> Ecken
   kamera)     /home/nbo/kamera-einstellen.sh ;;           # Kamera fest einstellen (Belichtung, Fokus, 50 Hz)

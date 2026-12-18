@@ -13,6 +13,9 @@ per `taste.sh` an den Kiosk schickt.
 | `update-overlay.sh` | holt beim Start die neueste `overlay-roi.html` von GitHub; ersetzt die lokale Datei nur, wenn die neue heil ist, und behält 3 Sicherungen (`.bak1`–`.bak3`) | `/home/nbo/update-overlay.sh` |
 | `overlay-update.service` | systemd-Dienst, der bei jedem Start des Pi `overlay-roi.html` und `overlay-roi-2.html` (Kamera-Backup) aktualisiert (optional) | `/etc/systemd/system/overlay-update.service` |
 | `kamera-einstellen.sh` | stellt die USB-Kamera fürs Kamera-Backup fest ein (Belichtung, Fokus, 50 Hz), siehe unten | `/home/nbo/kamera-einstellen.sh` |
+| `scorepad-empfaenger.py` | empfängt die Basketball-Daten des Bodet Scorepad (Port 4001) und stellt sie als JSON bereit (`http://localhost:8090/status.json`), siehe unten | `/home/nbo/scorepad-empfaenger.py` |
+| `scorepad-empfaenger.service` | startet den Empfänger automatisch | `/etc/systemd/system/scorepad-empfaenger.service` |
+| `scorepad-test.py` | spielt einen Scorepad nach (zum Testen ohne Pult) | beliebig |
 | `github-sichern.sh` | lädt Dateien vom Pi direkt hierher nach `pi-scripts/` (über die GitHub-API, ohne git) | `/home/nbo/github-sichern.sh` |
 
 ## Dateien vom Pi hierher sichern
@@ -75,6 +78,7 @@ In Companion: Aktion „Generic: Run shell path“, Befehl
 | `neuladen` | F5 | Seite neu laden |
 | `update` | – | Overlay und Kamera-Backup von GitHub holen, dann F5 |
 | `umschalten` | u | HDMI-Grabber ↔ USB-Kamera (`overlay-roi.html` ↔ `overlay-roi-2.html`); holt die Kamera-Seite, falls sie fehlt |
+| `datenquelle` | q | Kamera-Backup: Zahlen automatisch / nur Scorepad / nur Kamera |
 | `foto` | f | Kamera-Backup: Kamerabild als PNG in `~/Downloads` |
 | `ecken` | s | wie `quelle`; im Kamera-Backup: Ziel → Quelle → Ecken der Tafel |
 | `kamera` | – | `kamera-einstellen.sh`: Belichtung/Fokus fest |
@@ -133,6 +137,54 @@ Belichtung), sonst die Seite mit `?halten=2` aufrufen. Taste **F** speichert ein
 Kamerabild (`~/Downloads/kamerabild-….png`); damit lassen sich die Ausschnitte auch
 am Laptop einstellen: `overlay-roi-2.html?bild=kamerabild-….png&debug=1` (über
 GitHub Pages oder einen lokalen Webserver öffnen, nicht als Datei).
+
+## Scorepad-Daten direkt (`scorepad-empfaenger.py`)
+
+Der Bodet Scorepad (nur das Haupt-Bedienpult) kann den Spielstand über seine
+Netzwerkbuchse senden (Bodet-Handbuch 608264A „Network output and protocols“).
+`scorepad-empfaenger.py` nimmt die Daten auf dem Pi an. `overlay-roi-2.html` zeigt die
+Zahlen dann als Text an. Kommen keine Daten, nimmt es automatisch wieder das Kamerabild.
+
+```
+Scorepad ──Kabel── Reiserouter (Repeater)  ))) Hallen-WLAN )))  Modem ──Kabel── Pi
+```
+
+**Pi einrichten** (einmalig):
+
+```bash
+cd /home/nbo
+for f in scorepad-empfaenger.py scorepad-test.py; do
+  curl -fsSLO https://raw.githubusercontent.com/Codeschnipsler/nbo-heimspielplan/main/pi-scripts/$f
+done
+chmod +x scorepad-empfaenger.py scorepad-test.py
+sudo curl -fsSL -o /etc/systemd/system/scorepad-empfaenger.service https://raw.githubusercontent.com/Codeschnipsler/nbo-heimspielplan/main/pi-scripts/scorepad-empfaenger.service
+sudo systemctl daemon-reload && sudo systemctl enable --now scorepad-empfaenger.service
+python3 scorepad-test.py --takt 3     # Test: simuliertes Spiel, Ergebnis unter http://localhost:8090/
+```
+
+Der Pi braucht im Hallennetz eine **feste IP-Adresse** (im Modem „immer dieselbe
+Adresse zuweisen“). Kontrollseite vom Handy aus: `http://<Pi-Adresse>:8090/`.
+
+**Scorepad einrichten** (Haupt-Bedienpult): Startbildschirm → Menü → *Technician menu*
+(Techniker-Code: Bodet-Handbuch, Seite 3) → *Communication protocols* → *+ Create*, Name z. B. „Overlay Pi“ →
+Protokolltyp wählen, **IP-Adresse des Pi** und **Port 4001** eintragen → Test: grünes
+Rechteck = verbunden, orange = keine Verbindung → speichern → Sportart starten.
+
+**Reiserouter** (z. B. GL.iNet „Mango“/„Opal“): Modus „Repeater“, mit dem Hallen-WLAN
+verbinden, Scorepad per Kabel an den LAN-Anschluss. Das Hallen-WLAN darf kein Gast-WLAN
+mit Client-Isolierung sein, sonst erreicht der Scorepad den Pi nicht (vorher prüfen:
+ein Handy im Hallen-WLAN muss `http://<Pi-Adresse>:8090/` öffnen können).
+
+**Fehlersuche:** `journalctl -u scorepad-empfaenger -f` zeigt Verbindungen. Mitschnitt für
+später: Dienst stoppen, `python3 scorepad-empfaenger.py --mitschnitt spiel.bin` starten;
+nachspielen mit `python3 scorepad-test.py --datei spiel.bin`. Im Overlay schaltet **Q**
+die Datenquelle um (auto → nur Scorepad → nur Kamera); die Hilfe (H) im Kalibrier-Modus
+zeigt den Scorepad-Status.
+
+Ausgewertet werden (Basketball): Spielzeit (in der letzten Minute mit Zehnteln), Periode,
+Punkte, Teamfouls, Auszeiten, Wurfuhr, Hupe, Mannschaftsnamen. Das Handbuch liegt als
+Kopie im Projekt [tomkohler/Panel2Net](https://github.com/tomkohler/Panel2Net); der Link
+bei Bodet ist nicht mehr erreichbar.
 
 ## Wiederherstellung (neue SD-Karte)
 
