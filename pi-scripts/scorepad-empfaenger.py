@@ -46,7 +46,8 @@ status = {
     "letztes_foul": None,       # {"team": "heim", "nummer": "10", "fouls": 3}
     "neues_spiel": False,
 }
-info = {"verbunden": False, "gegenstelle": "", "telegramme": 0, "fehler": 0, "letztes": 0.0, "start": time.time()}
+info = {"verbunden": False, "gegenstelle": "", "telegramme": 0, "fehler": 0, "letztes": 0.0, "start": time.time(),
+        "bytes": 0, "verbindungen": 0, "rohdaten": ""}
 
 
 def lrc(frame):
@@ -133,6 +134,13 @@ class Zerleger:
         self.mitschnitt = mitschnitt
 
     def daten(self, data):
+        # Rohdaten mitzählen und (für die Fehlersuche) mitschneiden, auch wenn sie nicht ins Format passen
+        with lock:
+            info["bytes"] += len(data)
+            info["rohdaten"] = (info["rohdaten"] + " " + data[-48:].hex(" ")).strip()[-200:]
+        if self.mitschnitt:
+            with open(self.mitschnitt, "ab") as f:
+                f.write(data)
         self.puffer += data
         ergebnisse = []
         while True:
@@ -157,9 +165,6 @@ class Zerleger:
         # Prüfsumme laut Handbuch über Adresse bis ETX. Die Beispiele zur Wurfuhr (Telegramm 50) im
         # Handbuch sind aber ohne ETX gerechnet - deshalb gilt auch diese Variante.
         ok = len(frame) >= 6 and frame[2] == STX and frame[-1] in (lrc(frame[1:-1]), lrc(frame[1:-2]))
-        if self.mitschnitt:
-            with open(self.mitschnitt, "ab") as f:
-                f.write(frame)
         with lock:
             if not ok:
                 info["fehler"] += 1
@@ -179,6 +184,7 @@ def verbindung(conn, addr, mitschnitt):
     with lock:
         info["verbunden"] = True
         info["gegenstelle"] = addr[0]
+        info["verbindungen"] += 1
     print("Scorepad verbunden:", addr[0], flush=True)
     try:
         while True:
@@ -216,7 +222,7 @@ KONTROLLE = """<!doctype html><meta charset="utf-8"><meta name="viewport" conten
 <pre id="j" style="background:#222;padding:8px"></pre><script>
 async function f(){try{const s=await (await fetch('status.json',{cache:'no-store'})).json();
 document.getElementById('k').innerHTML=(s.verbunden?'<b style="color:#5f5">verbunden</b> mit '+s.gegenstelle:'<b style="color:#f55">nicht verbunden</b>')+
-' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+'<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Wurfuhr '+(s.wurfuhr||'-');
+' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+' &middot; '+s.verbindungen+' Verbindungen, '+s.bytes+' Bytes empfangen<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Wurfuhr '+(s.wurfuhr||'-');
 document.getElementById('j').textContent=JSON.stringify(s,null,2);}catch(e){document.getElementById('k').textContent='Fehler: '+e;}}
 f();setInterval(f,500);</script>"""
 
@@ -231,6 +237,9 @@ class Http(BaseHTTPRequestHandler):
                 d["gegenstelle"] = info["gegenstelle"]
                 d["telegramme"] = info["telegramme"]
                 d["fehler"] = info["fehler"]
+                d["bytes"] = info["bytes"]
+                d["verbindungen"] = info["verbindungen"]
+                d["rohdaten"] = info["rohdaten"]
                 d["alter_s"] = round(time.time() - info["letztes"], 1) if info["letztes"] else None
             body, typ = json.dumps(d, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
         elif pfad == "/":
@@ -254,7 +263,7 @@ def main():
     ap = argparse.ArgumentParser(description="Bodet Scorepad (Basketball) -> JSON")
     ap.add_argument("--port", type=int, default=4001, help="TCP-Port, auf den sich der Scorepad verbindet (Standard 4001)")
     ap.add_argument("--http", type=int, default=8090, help="Port für status.json (Standard 8090)")
-    ap.add_argument("--mitschnitt", default="", help="alle Telegramme roh in diese Datei anhängen (zum Nachspielen)")
+    ap.add_argument("--mitschnitt", default="", help="alle empfangenen Daten roh in diese Datei anhängen (zum Nachspielen)")
     a = ap.parse_args()
     threading.Thread(target=tcp_server, args=(a.port, a.mitschnitt or None), daemon=True).start()
     print("Status unter http://<diese-adresse>:%d/" % a.http, flush=True)
