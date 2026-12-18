@@ -1,5 +1,5 @@
 [Unit]
-Description=overlay-roi.html von GitHub aktualisieren
+Description=overlay-roi.html und overlay-roi-2.html (Kamera-Backup) von GitHub aktualisieren
 After=network-online.target
 Wants=network-online.target
 
@@ -7,6 +7,8 @@ Wants=network-online.target
 Type=oneshot
 User=nbo
 ExecStart=/home/nbo/update-overlay.sh
+# Kamera-Backup (overlay-roi-2.html) gleich hinterher; das Netz steht dann schon, daher kurze Wartezeit
+ExecStart=/usr/bin/env OVERLAY_WARTEN=30 OVERLAY_URL=https://raw.githubusercontent.com/Codeschnipsler/nbo-heimspielplan/main/overlay-roi-2.html OVERLAY_ZIEL=/home/nbo/overlay-roi-2.html "OVERLAY_TITEL=Halle Overlay ROI Kamera" /home/nbo/update-overlay.sh
 TimeoutStartSec=240
 # Optional: Seite nach einem Update neu laden, falls der Browser schon läuft (nur eintragen, wenn dein taste.sh "neuladen" kann):
 #Environment=OVERLAY_NEULADEN=/home/nbo/taste.sh neuladen

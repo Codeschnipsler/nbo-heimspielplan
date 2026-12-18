@@ -11,7 +11,7 @@ per `taste.sh` an den Kiosk schickt.
 |---|---|---|
 | `taste.sh` | schickt Tastendrücke (per `wtype`) an das Overlay, aufgerufen von Companion | `/home/nbo/taste.sh` |
 | `update-overlay.sh` | holt beim Start die neueste `overlay-roi.html` von GitHub; ersetzt die lokale Datei nur, wenn die neue heil ist, und behält 3 Sicherungen (`.bak1`–`.bak3`) | `/home/nbo/update-overlay.sh` |
-| `overlay-update.service` | systemd-Dienst, der `update-overlay.sh` bei jedem Start des Pi ausführt (optional) | `/etc/systemd/system/overlay-update.service` |
+| `overlay-update.service` | systemd-Dienst, der bei jedem Start des Pi `overlay-roi.html` und `overlay-roi-2.html` (Kamera-Backup) aktualisiert (optional) | `/etc/systemd/system/overlay-update.service` |
 | `kamera-einstellen.sh` | stellt die USB-Kamera fürs Kamera-Backup fest ein (Belichtung, Fokus, 50 Hz), siehe unten | `/home/nbo/kamera-einstellen.sh` |
 | `github-sichern.sh` | lädt Dateien vom Pi direkt hierher nach `pi-scripts/` (über die GitHub-API, ohne git) | `/home/nbo/github-sichern.sh` |
 
