@@ -1,5 +1,5 @@
 {
- "erzeugt": "2026-12-14T22:16:58.130391+01:00",
+ "erzeugt": "2026-12-18T11:41:28.892718+01:00",
  "ligen": [
   {
    "team": "1. Damen",
@@ -170,7 +170,7 @@
    "team": "2. Damen",
    "liga": "Regionalliga Damen (RLD)",
    "ligaId": 54586,
-   "stand": "9. Spieltag",
+   "stand": "10. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -335,7 +335,7 @@
    "team": "3. Damen",
    "liga": "Landesliga 3 Damen (LL3D)",
    "ligaId": 54594,
-   "stand": "9. Spieltag",
+   "stand": "10. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -500,7 +500,7 @@
    "team": "U18",
    "liga": "Jugendoberliga 2 U18 weiblich (JOL2U18W)",
    "ligaId": 54888,
-   "stand": "9. Spieltag",
+   "stand": "10. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -652,7 +652,7 @@
    "team": "U16",
    "liga": "2. Regionalliga U16 weiblich (2JRLU16W)",
    "ligaId": 54893,
-   "stand": "9. Spieltag",
+   "stand": "10. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1217,7 +1217,7 @@
     },
     {
      "rang": 7,
-     "team": "Ruhrpott Baskets Herne e.V.",
+     "team": "Ruhrpott Baskets Herne 2",
      "spiele": 0,
      "siege": 0,
      "niederlagen": 0,
@@ -1234,7 +1234,7 @@
    "team": "U14 o",
    "liga": "U14o KL Essen",
    "ligaId": 55709,
-   "stand": "9. Spieltag",
+   "stand": "10. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1412,7 +1412,7 @@
    "team": "U12 I",
    "liga": "Jugendoberliga 2 U12 weiblich (JOL2U12W)",
    "ligaId": 54924,
-   "stand": "9. Spieltag",
+   "stand": "10. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1551,7 +1551,7 @@
    "team": "U12 II",
    "liga": "Jugendoberliga 3 U12 weiblich (JOL3U12W)",
    "ligaId": 54925,
-   "stand": "9. Spieltag",
+   "stand": "10. Spieltag",
    "berechnet": false,
    "tabelle": [
     {

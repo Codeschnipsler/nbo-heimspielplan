@@ -511,6 +511,13 @@
   "datetime": "2027-01-30T15:00:00+00:00"
  },
  {
+  "liga": "Kreisliga Gr. B",
+  "team": "U14 III",
+  "gegner": "SV DJK G-W Nottuln ak",
+  "ort": "St.-Amand-Montrond-Straße 1, 48301, Nottuln",
+  "datetime": "2027-01-31T23:00:00+00:00"
+ },
+ {
   "liga": "2. Bundesliga Nord",
   "team": "1. Damen",
   "gegner": "WINGS Leverkusen",
@@ -614,6 +621,13 @@
   "gegner": "VfvB Ruhrort/Laar",
   "ort": "Weststraße 40-42, 47139, Duisburg - Beeck",
   "datetime": "2027-02-28T15:00:00+00:00"
+ },
+ {
+  "liga": "Kreisliga Gr. B",
+  "team": "U14 III",
+  "gegner": "S.C. Union Lüdinghausen",
+  "ort": "Hunsrückstraße 55, 46047, Oberhausen",
+  "datetime": "2027-02-28T23:00:00+00:00"
  },
  {
   "liga": "2. Regionalliga",
