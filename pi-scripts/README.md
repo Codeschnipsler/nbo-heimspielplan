@@ -78,27 +78,28 @@ In Companion: Aktion „Generic: Run shell path“, Befehl
 | `neuladen` | F5 | Seite neu laden |
 | `update` | – | Overlay und Kamera-Backup von GitHub holen, dann F5 |
 | `umschalten` | u | Ausweichseite `overlay-roi-2.html` (nur Kamera/Scorepad) ↔ `overlay-roi.html`; holt sie, falls sie fehlt |
-| `datenquelle` | q | Zahlen automatisch / nur Scorepad / nur Kamera / nur HDMI |
+| `datenquelle` | q | Quelle der Zahlen wechseln: Scorepad → Kamera → HDMI (wird gemerkt) |
 | `foto` | f | Kamerabild als PNG in `~/Downloads` |
 | `ecken` | s | wie `quelle`: Ziel → Quelle HDMI → Quelle Kamera → Ecken der Tafel |
 | `kamera` | – | `kamera-einstellen.sh`: Belichtung/Fokus fest |
 | `heller` / `dunkler` | – | Belichtung der Kamera länger / kürzer |
 | `maus` | – | Mauszeiger kurz bewegen, damit Firefox ihn ausblendet (per `wlrctl`, auf der Stream-Taste) |
 
-## Datenquellen: Scorepad → USB-Kamera → HDMI-Grabber
+## Datenquellen: Scorepad, USB-Kamera, HDMI-Grabber
 
-`overlay-roi.html` holt die Zahlen (Punkte, Zeit, Periode, Wurfuhr, Fouls) aus drei Quellen
-und nimmt automatisch die beste, die gerade da ist:
+`overlay-roi.html` holt die Zahlen (Punkte, Zeit, Periode, Wurfuhr, Fouls) aus einer von
+drei Quellen. Gewechselt wird **nur von Hand** mit Taste **Q** (Companion: `datenquelle`):
 
-1. **Scorepad** – Daten direkt vom Bodet-Pult über `scorepad-empfaenger.py` (siehe unten).
-   Gilt als da, solange der Empfänger verbunden ist oder in den letzten 5 s Daten kamen.
+1. **Scorepad** – Daten direkt vom Bodet-Pult über `scorepad-empfaenger.py` (siehe unten). Standard.
 2. **USB-Kamera** auf die Anzeigetafel – das Bild wird entzerrt, die LED-Ziffern freigestellt.
+   Die Wurfuhr steht nicht auf der Tafel und bleibt bei dieser Quelle leer.
 3. **HDMI-Grabber** – Ausschnitte aus dem Bodet-Videobild (wie bisher, unverändert).
 
-Fällt eine Quelle aus (Empfänger weg, Kamera abgezogen), übernimmt sofort die nächste.
-Taste **Q** (Companion: `datenquelle`) legt die Quelle fest: auto → nur Scorepad → nur Kamera
-→ nur HDMI → auto. Im Kalibrier-Modus (D) zeigt die Hilfe, welche Quelle gerade läuft und
-welche Bild bzw. Daten haben. Andere Rangfolge per Adresse, z. B. `?reihenfolge=scorepad,hdmi,kamera`.
+Q wechselt Scorepad → Kamera → HDMI → Scorepad. Die Wahl wird gemerkt, auch über einen
+Neustart. Liefert die gewählte Quelle gerade nichts, steht das beim Umschalten dabei. Im
+Kalibrier-Modus (D) zeigt die Hilfe, welche Quelle aktiv ist und welche Bild bzw. Daten haben.
+Wer doch automatisch umschalten will: `overlay-roi.html?quelle=auto` (Scorepad, sonst Kamera,
+sonst HDMI).
 
 Kamera und Grabber laufen gleichzeitig. Die Seite erkennt den Grabber am Gerätenamen
 („USB3.0 HD Video Capture“ usw.) und nimmt als Kamera eine Webcam. Stimmt die Zuordnung
@@ -136,8 +137,7 @@ Praktisch außerdem `foto`, `heller`, `dunkler`.
 5. Die Ziffern werden automatisch freigestellt (Schwelle „auto“). Bleibt Rauschen
    stehen oder fehlen Segmente: **]** / **[** stellt die Schwelle des gewählten
    Elements fest ein. **K** wechselt das Freistellen (hell → Farbe → aus).
-6. Zum Prüfen **Q** auf „kamera“ (sonst zeigt das Overlay die Scorepad-Daten), danach
-   wieder auf „auto“.
+6. Zum Prüfen **Q** bis „USB-Kamera“, danach wieder bis „Scorepad“.
 7. **P** sichert die ganze Kalibrierung (Grabber und Kamera) als `kalibrierung.js` in
    `~/Downloads`; neben `overlay-roi.html` legen. **D** beendet die Kalibrierung.
 
@@ -160,8 +160,7 @@ Eine dort schon gemachte Kamera-Kalibrierung übernimmt `overlay-roi.html` beim 
 Der Bodet Scorepad (nur das Haupt-Bedienpult) kann den Spielstand über seine
 Netzwerkbuchse senden (Bodet-Handbuch 608264A „Network output and protocols“).
 `scorepad-empfaenger.py` nimmt die Daten auf dem Pi an. `overlay-roi.html` zeigt die
-Zahlen dann als Text an (erste Wahl). Kommen keine Daten, nimmt es automatisch die Kamera,
-sonst den HDMI-Grabber.
+Zahlen dann als Text an (Standardquelle; mit **Q** von Hand auf Kamera oder HDMI wechseln).
 
 ```
 Scorepad ──Kabel── Reiserouter (Repeater)  ))) Hallen-WLAN )))  Modem ──Kabel── Pi
@@ -199,9 +198,9 @@ ein Handy im Hallen-WLAN muss `http://<Pi-Adresse>:8090/` öffnen können).
 
 **Fehlersuche:** `journalctl -u scorepad-empfaenger -f` zeigt Verbindungen. Mitschnitt für
 später: Dienst stoppen, `python3 scorepad-empfaenger.py --mitschnitt spiel.bin` starten;
-nachspielen mit `python3 scorepad-test.py --datei spiel.bin`. Im Overlay schaltet **Q**
-die Datenquelle um (auto → nur Scorepad → nur Kamera → nur HDMI); die Hilfe (H) im
-Kalibrier-Modus zeigt den Scorepad-Status.
+nachspielen mit `python3 scorepad-test.py --datei spiel.bin`. Im Overlay wechselt **Q**
+die Datenquelle (Scorepad → Kamera → HDMI); die Hilfe (H) im Kalibrier-Modus zeigt den
+Scorepad-Status.
 
 Ausgewertet werden (Basketball): Spielzeit (in der letzten Minute mit Zehnteln), Periode,
 Punkte, Teamfouls, Auszeiten, Wurfuhr, Hupe, Mannschaftsnamen. Das Handbuch liegt als

@@ -30,11 +30,11 @@
 <script src="kalibrierung.js"></script><!-- optional: Sicherung der Kalibrierung (Taste P erzeugt sie) -->
 <script>
 /* =====================================================================
-   DATENQUELLEN für die Zahlen (Punkte, Zeit, Periode, Wurfuhr, Fouls), automatisch in dieser Reihenfolge:
-     1. Scorepad: Daten direkt vom Bodet-Pult (pi-scripts/scorepad-empfaenger.py, TV-Protokoll)
+   DATENQUELLEN für die Zahlen (Punkte, Zeit, Periode, Wurfuhr, Fouls), nur von Hand gewählt mit Taste Q:
+     1. Scorepad: Daten direkt vom Bodet-Pult (pi-scripts/scorepad-empfaenger.py, TV-Protokoll)  – Standard
      2. USB-Kamera auf die Anzeigetafel (Bild wird entzerrt, LED-Ziffern freigestellt)
      3. HDMI-Grabber (Ausschnitte aus dem Bodet-Videobild)
-   Fällt eine Quelle aus, übernimmt die nächste. Taste Q legt die Quelle fest (auto/scorepad/kamera/hdmi).
+   Die gewählte Quelle wird gemerkt. Mit ?quelle=auto wechselt die Seite selbst (Scorepad, sonst Kamera, sonst HDMI).
 
    Grundeinstellungen (auch per URL überschreibbar, z. B. ?url=...&dev=USB)
    ===================================================================== */
@@ -46,8 +46,8 @@ const DEFAULTS = {
   dev: '',                      // Teil des Gerätenamens des Grabbers
   w: 1280, h: 720, fps: 2,      // Aufnahme-Format und Zeichenrate (Bilder pro Sekunde)
 
-  // Datenquelle: 'auto' (Scorepad, sonst Kamera, sonst HDMI), oder fest 'scorepad', 'kamera', 'hdmi'
-  quelle: 'auto',
+  // Datenquelle: 'scorepad', 'kamera', 'hdmi' (Taste Q, wird gemerkt) oder 'auto' (Scorepad, sonst Kamera, sonst HDMI)
+  quelle: 'scorepad',
   reihenfolge: 'scorepad,kamera,hdmi',   // Rangfolge für 'auto'
 
   // Scorepad (pi-scripts/scorepad-empfaenger.py auf dem Pi)
@@ -61,10 +61,10 @@ const DEFAULTS = {
   kfps: 4,                      // Zeichenrate mit Kamera
   modus: 'hell',                // Freistellen: 'hell' (LED-Ziffern), 'key' (einfarbiger Hintergrund), 'off'
   hell: 'auto',                 // Helligkeitsschwelle 0-255 oder 'auto' (pro Ausschnitt berechnet; pro Element mit [ ] fest)
-  anteil: 45,                   // 'auto': Schwelle bei so viel % zwischen Tafel-Dunkel und LED-Hell
+  anteil: 65,                   // 'auto': Schwelle bei so viel % zwischen Tafel-Dunkel und LED-Hell
   kontrast: 35,                 // 'auto': darunter gilt der Ausschnitt als leer
   weich: 30,                    // weicher Übergang oberhalb der Schwelle
-  glatt: 4,                     // Weichzeichnen vor der Schwelle in % der Ausschnitthöhe (schließt LED-Punktlücken)
+  glatt: 2,                     // Weichzeichnen vor der Schwelle in % der Ausschnitthöhe (schließt LED-Punktlücken)
   halten: 1,                    // gegen flackernde LEDs: hellstes der letzten n Bilder (1 = aus)
   kkey: '#000000', ktol: 40, ksoft: 30,   // nur modus 'key'
 
@@ -135,18 +135,20 @@ const DEFAULT_ITEMS = [
   { name: 'Sponsor', bild: true, d: [2.92, 0.4, 94.39, 13.63] },
 
   // --- Ausschnitte aus dem Grabber-Bild ---
-  //     s  = Ausschnitt im HDMI-Grabber-Bild, ks = Ausschnitt in der entzerrten Tafel (USB-Kamera, Platzhalter)
+  //     s  = Ausschnitt im HDMI-Grabber-Bild, ks = Ausschnitt in der entzerrten Tafel (USB-Kamera; Wurfuhr ist nicht auf der Tafel)
   //     krecolor = Farbe bei Kamera und Scorepad (dort gibt es keine Originalfarben)
-  { name: 'Punkte Heim',  s: [25.5, 62.5, 14.6, 14.4], d: [31.57, 84.6, 4.6, 4.4], edge: 1.5,                     ks: [ 5.0, 55.0, 25.0, 35.0], krecolor: WHITE },
-  { name: 'Punkte Gast',  s: [60.4, 62.5, 14.3, 14.4], d: [31.57, 90.5, 4.6, 4.3], edge: 1.5,   recolor: WHITE,   ks: [70.0, 55.0, 25.0, 35.0], krecolor: WHITE },
-  { name: 'Periode',      s: [46.4, 21.1,  7.3,  6.5], d: [37.77, 84.6, 5.2, 4.4], edge: 1.5,                     ks: [45.0, 40.0, 10.0, 15.0], krecolor: WHITE },
-  { name: 'Zeit',         s: [41.6,  4.2, 21.7, 14.4], d: [37.77, 90.5, 5.2, 4.3], edge: 1.5,                     ks: [30.0,  5.0, 40.0, 30.0], krecolor: WHITE },
-  { name: 'Wurfuhr',      s: [46.9, 40.7,  6.3,  8.8], d: [44.87, 86.3, 4.0, 7.0], edge: 1.5,                     ks: [42.0, 60.0, 16.0, 25.0], krecolor: WHITE },
-  { name: 'Fouls Heim',   s: [25.8, 44.0,  3.7,  7.9], d: [23.27, 84.6, 5.1, 4.4], edge: 1.5, recolor: PETROL,    ks: [32.0, 60.0,  8.0, 15.0], krecolor: PETROL },
-  { name: 'Fouls Gast',   s: [70.6, 44.0,  3.7,  7.9], d: [23.27, 90.5, 5.1, 4.3], edge: 1.5, recolor: PETROL,    ks: [60.0, 60.0,  8.0, 15.0], krecolor: PETROL }
+  { name: 'Punkte Heim',  s: [25.5, 62.5, 14.6, 14.4], d: [31.57, 84.6, 4.6, 4.4], edge: 1.5,                     ks: [20.3, 50.7, 16.7, 28.5], krecolor: WHITE },
+  { name: 'Punkte Gast',  s: [60.4, 62.5, 14.3, 14.4], d: [31.57, 90.5, 4.6, 4.3], edge: 1.5,   recolor: WHITE,   ks: [58.5, 49.4, 16.0, 29.0], krecolor: WHITE },
+  { name: 'Periode',      s: [46.4, 21.1,  7.3,  6.5], d: [37.77, 84.6, 5.2, 4.4], edge: 1.5,                     ks: [48.6, 46.9,  6.8, 24.9], krecolor: WHITE },
+  { name: 'Zeit',         s: [41.6,  4.2, 21.7, 14.4], d: [37.77, 90.5, 5.2, 4.3], edge: 1.5,                     ks: [42.8,  0.0, 20.8, 30.0], krecolor: WHITE },
+  { name: 'Wurfuhr',      s: [46.9, 40.7,  6.3,  8.8], d: [44.87, 86.3, 4.0, 7.0], edge: 1.5,                     ks: null, krecolor: WHITE },
+  { name: 'Fouls Heim',   s: [25.8, 44.0,  3.7,  7.9], d: [23.27, 84.6, 5.1, 4.4], edge: 1.5, recolor: PETROL,    ks: [20.3,  0.9,  7.9, 23.9], krecolor: PETROL },
+  { name: 'Fouls Gast',   s: [70.6, 44.0,  3.7,  7.9], d: [23.27, 90.5, 5.1, 4.3], edge: 1.5, recolor: PETROL,    ks: [74.9,  0.0,  6.8, 24.5], krecolor: PETROL }
 ];
 // USB-Kamera: die vier Ecken der Anzeigetafel im Kamerabild in % (oben links, oben rechts, unten rechts, unten links)
-const ECKEN_DEFAULT = [[0, 0], [100, 0], [100, 100], [0, 100]];
+const ECKEN_DEFAULT = [[11.88, 19.86], [96.33, 23.61], [94.92, 84.03], [11.33, 83.33]];   // Halle, Kamera vom 18.12.2026
+// Wird KAMERA_STAND erhöht, übernimmt die Seite Ecken und Kamera-Ausschnitte von oben einmalig (auch über eine gespeicherte Kalibrierung).
+const KAMERA_STAND = 2;
 const ECKEN_NAMEN = ['oben links', 'oben rechts', 'unten rechts', 'unten links'];
 
 /* ===================================================================== */
@@ -157,6 +159,9 @@ for (const k in DEFAULTS) {
   cfg[k] = v === null ? DEFAULTS[k] : (typeof DEFAULTS[k] === 'number' ? Number(v) : v);
 }
 document.body.style.background = cfg.bg;
+// Datenquelle: von Hand gewählte (Taste Q) bleibt über Neuladen und Neustart erhalten, außer ?quelle=... steht in der Adresse
+const QUELLEN = ['scorepad', 'kamera', 'hdmi'];
+try { const gq = localStorage.getItem('halle-quelle'); if (q.get('quelle') === null && QUELLEN.includes(gq)) cfg.quelle = gq; } catch (e) {}
 
 const STORE = 'halle-roi-v4';
 if (q.get('reset')) { try { localStorage.removeItem(STORE); } catch (e) {} }
@@ -207,6 +212,18 @@ try {
     }
     localStorage.setItem(STORE + '-kamera', JSON.stringify({ ecken, geraete }));
     localStorage.setItem(STORE, JSON.stringify(items));
+  }
+} catch (e) {}
+try {
+  if (+(localStorage.getItem(STORE + '-kstand') || 0) < KAMERA_STAND) {
+    ecken = JSON.parse(JSON.stringify(ECKEN_DEFAULT));
+    for (const it of items) {
+      const d = DEFAULT_ITEMS.find(x => x.name === it.name);
+      if (d && 'ks' in d) { it.ks = d.ks ? d.ks.slice() : null; delete it.hell; }
+    }
+    localStorage.setItem(STORE + '-kstand', String(KAMERA_STAND));
+    localStorage.setItem(STORE, JSON.stringify(items));
+    localStorage.setItem(STORE + '-kamera', JSON.stringify({ ecken, geraete }));
   }
 } catch (e) {}
 function save() {
@@ -1214,7 +1231,7 @@ function help() {
     'G  nächstes Spiel am selben Tag (Shift: vorheriges)   A  Spiel neu nach Uhrzeit wählen   I  Spielinfo\n' +
     'P  Kalibrierung als Datei sichern (kalibrierung.js)   R  Werte zurücksetzen\n' +
     'C  nächstes Videogerät (für die bearbeitete Quelle, wird gemerkt)   F  Kamerabild speichern   H  diese Hilfe aus/an\n' +
-    'Q  Datenquelle: auto -> Scorepad -> Kamera -> HDMI   jetzt: ' + cfg.quelle + ' -> ' + QNAME[aktiveQuelle()] + '\n' +
+    'Q  Datenquelle wechseln: Scorepad -> Kamera -> HDMI   jetzt: ' + (cfg.quelle === 'auto' ? 'auto -> ' : '') + QNAME[aktiveQuelle()] + '\n' +
     '   Scorepad: ' + scorepadText() + '\n' +
     '   Kamera: ' + (quelleBereit('kamera') ? 'Bild da' : 'kein Bild') + ' (' + (quelle === bildEl ? 'Standbild ' + cfg.bild : (kamCurrent >= 0 && devices[kamCurrent] ? devices[kamCurrent].label : 'keine gefunden')) + ')' +
     '   HDMI: ' + (quelleBereit('hdmi') ? 'Bild da' : 'kein Bild') + ' (' + ((devices[current] && devices[current].label) || (cfg.datei ? 'Datei ' + cfg.datei : '-')) + ')\n\n' +
@@ -1246,8 +1263,10 @@ async function onKey(e) {
     help(); return;
   }
   if (k === 'q' || k === 'Q') {   // Datenquelle: auto -> Scorepad -> Kamera -> HDMI
-    cfg.quelle = { auto: 'scorepad', scorepad: 'kamera', kamera: 'hdmi', hdmi: 'auto' }[cfg.quelle] || 'auto';
-    say('Datenquelle: ' + cfg.quelle + ' -> ' + QNAME[aktiveQuelle()] + '\nScorepad: ' + scorepadText());
+    cfg.quelle = { scorepad: 'kamera', kamera: 'hdmi', hdmi: 'scorepad' }[cfg.quelle] || 'scorepad';
+    try { localStorage.setItem('halle-quelle', cfg.quelle); } catch (e) {}
+    say('Datenquelle: ' + QNAME[cfg.quelle] + (quelleBereit(cfg.quelle) ? '' : '  (liefert gerade nichts!)') +
+      (cfg.quelle === 'scorepad' ? '\nScorepad: ' + scorepadText() : ''));
     return;
   }
   if (k === 'f' || k === 'F') { foto(); return; }
