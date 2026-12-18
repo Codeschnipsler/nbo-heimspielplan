@@ -168,7 +168,11 @@ Adresse zuweisen“). Kontrollseite vom Handy aus: `http://<Pi-Adresse>:8090/`.
 **Scorepad einrichten** (Haupt-Bedienpult): Startbildschirm → Menü → *Technician menu*
 (Techniker-Code: Bodet-Handbuch, Seite 3) → *Communication protocols* → *+ Create*, Name z. B. „Overlay Pi“ →
 Protokolltyp wählen, **IP-Adresse des Pi** und **Port 4001** eintragen → Test: grünes
-Rechteck = verbunden, orange = keine Verbindung → speichern → Sportart starten.
+Rechteck = verbunden, orange = keine Verbindung → speichern → **Protokoll in der Liste
+aktivieren** (ohne Aktivierung sendet das Pult nichts) → Sportart starten. Die Adresse des
+Pultes unter *Local network* auf DHCP stellen (war ab Werk fest `192.168.0.100`).
+Getestet am 18.12.2026 mit dem Pult der Halle: Zeit, Periode, Punkte, Fouls und Wurfuhr
+kommen an. Bei stehender Uhr sendet das Pult nichts; die Verbindung bleibt aber offen.
 
 **Reiserouter** (z. B. GL.iNet „Mango“/„Opal“): Modus „Repeater“, mit dem Hallen-WLAN
 verbinden, Scorepad per Kabel an den LAN-Anschluss. Das Hallen-WLAN darf kein Gast-WLAN
