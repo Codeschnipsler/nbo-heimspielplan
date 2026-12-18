@@ -16,6 +16,7 @@ Webseite, Daten (JSON) und Poster bereitgestellt.
 **Tools**
 
 - [Halle-Overlay](https://codeschnipsler.github.io/nbo-heimspielplan/overlay-roi.html)
+- [Halle-Overlay Kamera-Backup](https://codeschnipsler.github.io/nbo-heimspielplan/overlay-roi-2.html) – Zahlen per USB-Kamera von der Anzeigetafel statt vom HDMI-Grabber (Taste U wechselt)
 - [Overlay-Simulation](https://codeschnipsler.github.io/nbo-heimspielplan/Simulation.html) – Spieltag vorbereiten: Overlay-Vorschau, YouTube-Titel, Zusatzspiele und Spiel-Intros (Heim + Auswärts)
 
 **Poster**
@@ -37,7 +38,8 @@ Let's go NBO
   poster.png           Poster Instagram-Format (automatisch erzeugt)
   poster_a3.png        Poster A3-Druck (automatisch erzeugt)
   overlay-roi.html,
-  Simulation.html      Tools (fest verlinkt, bleiben hier)
+  overlay-roi-2.html,
+  Simulation.html      Tools (fest verlinkt, bleiben hier); overlay-roi-2.html = Kamera-Backup
 
 data/                Daten als JSON (siehe unten), öffentlich unter
                      https://codeschnipsler.github.io/nbo-heimspielplan/data/<datei>.json

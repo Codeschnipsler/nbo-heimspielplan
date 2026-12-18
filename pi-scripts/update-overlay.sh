@@ -9,6 +9,7 @@ SICHERUNGEN="${OVERLAY_SICHERUNGEN:-3}"          # so viele ältere Versionen bl
 WARTEN="${OVERLAY_WARTEN:-120}"                   # so viele Sekunden auf Internet warten
 LOG="${OVERLAY_LOG:-/home/nbo/update-overlay.log}"
 NEULADEN="${OVERLAY_NEULADEN:-}"                  # optional: Befehl zum Neuladen der Seite, falls der Browser schon läuft
+TITEL="${OVERLAY_TITEL:-Halle Overlay ROI}"       # <title> der Seite; Kamera-Backup: OVERLAY_TITEL="Halle Overlay ROI Kamera"
 
 log() { echo "$(date '+%F %T') $*" | tee -a "$LOG" >&2; }
 # Log klein halten
@@ -29,7 +30,7 @@ done
 
 # 2. Plausibilitätsprüfung: keine Fehlerseite, nicht abgeschnitten
 groesse=$(stat -c %s "$TMP")
-if [ "$groesse" -lt 20000 ] || ! grep -q '<title>Halle Overlay ROI</title>' "$TMP" || ! tail -c 200 "$TMP" | grep -q '</html>'; then
+if [ "$groesse" -lt 20000 ] || ! grep -qF "<title>$TITEL</title>" "$TMP" || ! tail -c 200 "$TMP" | grep -q '</html>'; then
   log "Heruntergeladene Datei sieht nicht richtig aus ($groesse Bytes) – wird verworfen."; exit 0
 fi
 # Alte Adressen (Daten im Hauptordner statt data/) würden das Overlay ohne Spielplan lassen

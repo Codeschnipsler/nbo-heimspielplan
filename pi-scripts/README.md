@@ -12,6 +12,7 @@ per `taste.sh` an den Kiosk schickt.
 | `taste.sh` | schickt Tastendrücke (per `wtype`) an das Overlay, aufgerufen von Companion | `/home/nbo/taste.sh` |
 | `update-overlay.sh` | holt beim Start die neueste `overlay-roi.html` von GitHub; ersetzt die lokale Datei nur, wenn die neue heil ist, und behält 3 Sicherungen (`.bak1`–`.bak3`) | `/home/nbo/update-overlay.sh` |
 | `overlay-update.service` | systemd-Dienst, der `update-overlay.sh` bei jedem Start des Pi ausführt (optional) | `/etc/systemd/system/overlay-update.service` |
+| `kamera-einstellen.sh` | stellt die USB-Kamera fürs Kamera-Backup fest ein (Belichtung, Fokus, 50 Hz), siehe unten | `/home/nbo/kamera-einstellen.sh` |
 | `github-sichern.sh` | lädt Dateien vom Pi direkt hierher nach `pi-scripts/` (über die GitHub-API, ohne git) | `/home/nbo/github-sichern.sh` |
 
 ## Dateien vom Pi hierher sichern
@@ -72,18 +73,77 @@ In Companion: Aktion „Generic: Run shell path“, Befehl
 | `links` `rechts` `hoch` `runter` | Pfeile | verschieben (Kalibrierung) |
 | `breiter` / `schmaler` | Strg+→ / Strg+← | Breite (Kalibrierung) |
 | `neuladen` | F5 | Seite neu laden |
-| `update` | – | Overlay von GitHub holen, dann F5 |
+| `update` | – | Overlay und Kamera-Backup von GitHub holen, dann F5 |
+| `umschalten` | u | HDMI-Grabber ↔ USB-Kamera (`overlay-roi.html` ↔ `overlay-roi-2.html`); holt die Kamera-Seite, falls sie fehlt |
+| `foto` | f | Kamera-Backup: Kamerabild als PNG in `~/Downloads` |
+| `ecken` | s | wie `quelle`; im Kamera-Backup: Ziel → Quelle → Ecken der Tafel |
+| `kamera` | – | `kamera-einstellen.sh`: Belichtung/Fokus fest |
+| `heller` / `dunkler` | – | Belichtung der Kamera länger / kürzer |
 | `maus` | – | Mauszeiger kurz bewegen, damit Firefox ihn ausblendet (per `wlrctl`, auf der Stream-Taste) |
+
+## Kamera-Backup (`overlay-roi-2.html`)
+
+Fällt der HDMI-Grabber aus, liest `overlay-roi-2.html` die Zahlen mit einer USB-Kamera
+direkt von der Anzeigetafel in der Halle. Sonst funktioniert alles wie gewohnt (Namen,
+Banner, Musik, Tasten). Die Kamera-Seite hat eigene Einstellungen und eine eigene
+Kalibrierung (`kalibrierung-kamera.js`), `overlay-roi.html` bleibt unberührt.
+
+**Einmalig auf dem Pi** (Terminal oder SSH, als `nbo`):
+
+```bash
+cd /home/nbo
+for f in taste.sh update-overlay.sh kamera-einstellen.sh; do
+  curl -fsSLO https://raw.githubusercontent.com/Codeschnipsler/nbo-heimspielplan/main/pi-scripts/$f
+done
+chmod +x taste.sh update-overlay.sh kamera-einstellen.sh
+sudo apt install -y v4l-utils
+./update-overlay.sh
+OVERLAY_URL=https://raw.githubusercontent.com/Codeschnipsler/nbo-heimspielplan/main/overlay-roi-2.html \
+OVERLAY_ZIEL=/home/nbo/overlay-roi-2.html OVERLAY_TITEL="Halle Overlay ROI Kamera" ./update-overlay.sh
+```
+
+In Companion neue Tasten anlegen (Aktion „Generic: Run shell path“), mindestens:
+`sudo -n -u nbo /home/nbo/taste.sh umschalten` und `sudo -n -u nbo /home/nbo/taste.sh kamera`.
+Praktisch außerdem `foto`, `heller`, `dunkler`.
+
+**In der Halle einrichten:**
+
+1. USB-Kamera an den Pi, so aufstellen, dass sie die ganze Tafel möglichst gerade
+   und formatfüllend sieht. Nicht mehr bewegen.
+2. Taste **umschalten** (u). Die Seite wechselt zu `overlay-roi-2.html` und nimmt
+   automatisch eine Webcam, keinen HDMI-Grabber. Falsche Kamera: **C** (wird gemerkt).
+3. Taste **kamera**: Belichtung fest, Fokus unendlich, 50 Hz. Zu hell oder zu dunkel:
+   **heller** / **dunkler**.
+4. **D** (Kalibrier-Modus), dann **S** zweimal bis „ECKEN“: die vier Ecken der Tafel im
+   großen Kamerabild anklicken (oben links, oben rechts, unten rechts, unten links),
+   oder mit **N** und den Pfeiltasten setzen. Unten rechts erscheint die Tafel gerade.
+5. **S** auf „Quelle“: mit **N** das Element wählen, mit Pfeilen / Strg+Pfeilen / + / -
+   den gelben Rahmen auf die Ziffern der entzerrten Tafel legen.
+6. Die Ziffern werden automatisch freigestellt (Schwelle „auto“). Bleibt Rauschen
+   stehen oder fehlen Segmente: **]** / **[** stellt die Schwelle des gewählten
+   Elements fest ein (**R** setzt alles zurück).
+7. **P** sichert die Kalibrierung als `kalibrierung-kamera.js` in `~/Downloads`;
+   neben `overlay-roi-2.html` legen. **D** beendet die Kalibrierung.
+
+Zurück zum HDMI-Grabber: wieder **umschalten** (u). Nach einem Neustart des Pi läuft
+immer erst `overlay-roi.html`.
+
+Flackern die Ziffern (LED-Tafeln werden gemultiplext): erst **heller** (längere
+Belichtung), sonst die Seite mit `?halten=2` aufrufen. Taste **F** speichert ein
+Kamerabild (`~/Downloads/kamerabild-….png`); damit lassen sich die Ausschnitte auch
+am Laptop einstellen: `overlay-roi-2.html?bild=kamerabild-….png&debug=1` (über
+GitHub Pages oder einen lokalen Webserver öffnen, nicht als Datei).
 
 ## Wiederherstellung (neue SD-Karte)
 
 ```bash
 cd /home/nbo
-for f in taste.sh update-overlay.sh github-sichern.sh; do
+for f in taste.sh update-overlay.sh github-sichern.sh kamera-einstellen.sh; do
   curl -fsSLO https://raw.githubusercontent.com/Codeschnipsler/nbo-heimspielplan/main/pi-scripts/$f
 done
-chmod +x taste.sh update-overlay.sh github-sichern.sh
+chmod +x taste.sh update-overlay.sh github-sichern.sh kamera-einstellen.sh
 ./update-overlay.sh                     # overlay-roi.html holen
+./taste.sh update                       # holt auch overlay-roi-2.html (Kamera-Backup)
 ```
 
 Dann noch die sudoers-Regel, damit Companion `taste.sh` als `nbo` starten darf

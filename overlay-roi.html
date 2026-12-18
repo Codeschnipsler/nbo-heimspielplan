@@ -798,7 +798,8 @@ function help() {
     'M  Hintergrundmusik ein-/ausblenden (musik.mp3)\n' +
     'G  nächstes Spiel am selben Tag (Shift: vorheriges)   A  Spiel neu nach Uhrzeit wählen   I  Spielinfo\n' +
     'P  Kalibrierung als Datei sichern (kalibrierung.js)   R  Werte zurücksetzen\n' +
-    'C  nächstes Videogerät       H  diese Hilfe aus/an\n\n' +
+    'C  nächstes Videogerät       H  diese Hilfe aus/an\n' +
+    'U  Kamera-Backup: USB-Kamera statt HDMI-Grabber (overlay-roi-2.html)\n\n' +
     'Gewählt: ' + (sel + 1) + ' ' + r.name + (r.s ? '   Saum: ' + (r.edge || 0) + (autoKeys[r.name] ? '   Hintergrund: ' + autoKeys[r.name].c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').replace(/^/, '#') + (autoKeys[r.name].auto ? ' (automatisch)' : ' (eingestellt)') : '') : ''));
 }
 
@@ -837,6 +838,7 @@ async function onKey(e) {
   if (k === 'g' || k === 'G') { cycleGame(e.shiftKey ? -1 : 1); return; }
   if (k === 'a' || k === 'A') { lockGame = null; gameInfo('Spiel nach Uhrzeit neu gewählt und festgehalten'); return; }
   if (k === 'i' || k === 'I') { gameInfo(''); return; }
+  if (k === 'u' || k === 'U') { location.href = 'overlay-roi-2.html' + location.search; return; }   // Kamera-Backup (USB-Kamera statt HDMI-Grabber)
   if (k === 'c' || k === 'C') {
     if (devices.length) { current = (current + 1) % devices.length; await start(devices[current].deviceId);
       say('Gerät: ' + (devices[current].label || current)); }
