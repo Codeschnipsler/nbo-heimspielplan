@@ -53,8 +53,9 @@ poster/              Vorlagen und Bilder für die Poster
 
 pi-scripts/          Sicherungen vom Raspberry Pi in der Halle (taste.sh u. a.)
 
-heltec/              Sketch für den Heltec WiFi LoRa 32 (V3): Funk des
-                     Bodet-Scorepads finden und mitlesen (siehe heltec/README.md)
+hardware/            Programme für Geräte in der Halle
+  heltec/              Sketch für den Heltec WiFi LoRa 32 (V3): Funk des
+                       Bodet-Scorepads finden und mitlesen (siehe hardware/heltec/README.md)
 
 img/                 Bilder der Webseite und Spieltags-Banner fürs Overlay
   D1_Spieltag_ohne_Sponsor.png   Banner 1. Damen ohne Sponsor
