@@ -217,6 +217,11 @@ Daraus leitet der Empfänger in `status.json` ab: `phase` (`vor_spiel`, `spiel`,
 die Halbzeit ist die Pause, deren Countdown bei 5 Minuten oder mehr beginnt. Das Spielende ist
 Periode 4 (oder Verlängerung) bei 0,0 ohne folgende Pause und mit ungleichem Spielstand.
 
+**Im Overlay** (Quelle Scorepad) erscheint die Phase automatisch in der Zeit-Zelle, in Petrol statt
+der Periode: **PREGAME** mit dem Countdown zum Anpfiff, **TIMEOUT** mit den Sekunden der Auszeit,
+**PAUSE** und **HALFTIME** mit dem Pausen-Countdown, **END** nach dem Spiel. In den Pausen bleibt die
+Wurfuhr leer. Ausschalten: `overlay-roi.html?phasen=aus`.
+
 **Aufzeichnung:** Der Dienst schreibt alles, was der Scorepad sendet, nach
 `/home/nbo/scorepad-logs/` – pro Tag `scorepad-JJJJ-MM-TT.log` (lesbar: Uhrzeit, Telegrammnummer,
 Statusbits, Inhalt; nur Änderungen; unbekannte Telegramme mit „NEU“) und `scorepad-JJJJ-MM-TT.bin`

@@ -52,6 +52,7 @@ const DEFAULTS = {
 
   // Scorepad (pi-scripts/scorepad-empfaenger.py auf dem Pi)
   scorepad: 'http://localhost:8090/status.json',   // 'aus' = nicht benutzen
+  phasen: 'an',                // Scorepad: PREGAME / TIMEOUT / PAUSE / HALFTIME / END automatisch anzeigen ('aus' = nie)
   foulart: 'kaestchen',
   foulgroesse: 1,               // Foul-Kästchen: 1 = Größe wie in der Liga-Vorlage, 1.5 = anderthalbmal so groß        // Teamfouls bei Scorepad-Daten: 'kaestchen' (5 Kästchen wie in der Liga-Vorlage) oder 'zahl'
   maxalter: 5,                  // so viele Sekunden ohne Telegramm (und ohne Verbindung), dann nächste Quelle
@@ -636,6 +637,17 @@ function drawFoulKaestchen(r, W, H, n) {
   }
 }
 
+// Spielphase aus den Scorepad-Daten (Empfänger: phase, auszeit_laeuft). Liefert die Anzeige oben in der
+// Zeit-Zelle (statt der Periode) und unten (statt der Spielzeit), oder null im normalen Spiel.
+const PHASEN = { vor_spiel: 'PREGAME', pause: 'PAUSE', halbzeit: 'HALFTIME', ende: 'END' };
+function spielphase() {
+  if (cfg.phasen === 'aus' || !sp) return null;
+  if (sp.auszeit_laeuft) return { oben: 'TIMEOUT', unten: String(parseInt(sp.auszeit_rest, 10) || 0) };
+  const t = PHASEN[sp.phase];
+  if (!t) return null;
+  return { oben: t, unten: sp.phase === 'ende' ? '' : (sp.zeit || '') };   // Pausen: Countdown des Pultes
+}
+
 /* ---------- Welche Quelle liefert gerade die Zahlen? ---------- */
 // Ein Videogerät gilt als bereit, wenn sein Bild läuft (Kamera abgezogen = Spur beendet).
 function videoBereit(v) {
@@ -958,9 +970,20 @@ function draw() {
   const vw = video.videoWidth, vh = video.videoHeight;
   if ((qa === 'kamera' && !aus) || (debug && bearbeitet() === 'kamera')) holeFrame();
   if (qa === 'scorepad' && !aus) {
+    const ph = spielphase();
     for (const r of items) {
       if (r.plate || r.text || r.bild) continue;
       if (wurfAus && r.name === 'Wurfuhr') continue;
+      if (ph && r.name === 'Periode') {
+        // Phasen-Text in Petrol, darf die ganze Breite der Zeit-Zelle nutzen (HALFTIME ist länger als P1)
+        const k = items.find(x => x.name === 'Kasten Zeit');
+        let d = k ? [k.d[0] + k.d[2] * 0.06, r.d[1], k.d[2] * 0.88, r.d[3]] : r.d;
+        if (k && ph.unten === '') d = [d[0], k.d[1] + k.d[3] * 0.25, d[2], k.d[3] * 0.5];   // END allein: mittig über beide Zeilen
+        drawZahl(Object.assign({}, r, { d, recolor: PETROL }), W, H, ph.oben);
+        continue;
+      }
+      if (ph && r.name === 'Zeit') { drawZahl(Object.assign({}, r, { recolor: r.krecolor || r.recolor }), W, H, ph.unten); continue; }
+      if (ph && ph.oben !== 'TIMEOUT' && r.name === 'Wurfuhr') continue;   // in Pausen keine Wurfuhr-Zahl
       // Periode in der Akzentfarbe wie in der Liga-Vorlage (sb-viertel), alles andere wie eingestellt
       const rr = Object.assign({}, r, { recolor: r.name === 'Periode' ? PETROL : (r.krecolor || r.recolor) });
       if (cfg.foulart !== 'zahl' && (r.name === 'Fouls Heim' || r.name === 'Fouls Gast')) { const fw = scorepadWert(r.name); if (fw !== '') drawFoulKaestchen(rr, W, H, fw); }
