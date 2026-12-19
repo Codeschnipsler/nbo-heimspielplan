@@ -26,6 +26,7 @@ import argparse
 import os
 import json
 import socket
+import subprocess
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -333,6 +334,45 @@ document.getElementById('j').textContent=JSON.stringify(s,null,2);}catch(e){docu
 f();setInterval(f,500);</script>"""
 
 
+def auszeit_jetzt():
+    """Auszeit läuft: Countdown (Telegramm 19) kam in den letzten 2 s und ist nicht bei 0."""
+    return time.time() - _auszeit["zeit"] < 2 and zahl(status["auszeit_rest"].encode()) > 0
+
+
+# ---------------------------------------------------------------------------
+# Aktion bei Phasenwechsel (z. B. Hallenmikro): --aktion /home/nbo/taste.sh
+# Ruft "<aktion> mikro-aus" in PREGAME, TIMEOUT, PAUSE, HALFTIME und END, "<aktion> mikro-an" im Spiel.
+# Nur bei einem Wechsel, nie wiederholt. Liegt die Datei AUTOMATIK_AUS, passiert nichts.
+# ---------------------------------------------------------------------------
+AUTOMATIK_AUS = "/home/nbo/.mikro-automatik-aus"
+STILLE_PHASEN = ("vor_spiel", "timeout", "pause", "halbzeit", "ende")
+
+
+def aktion_schleife(aktion):
+    letzte = None
+    while True:
+        time.sleep(0.5)
+        with lock:
+            phase = "timeout" if auszeit_jetzt() else phase_jetzt()
+            verbunden = info["verbunden"] or (info["letztes"] and time.time() - info["letztes"] < 10)
+        if not phase or not verbunden:
+            continue
+        soll = "mikro-aus" if phase in STILLE_PHASEN else "mikro-an"
+        if soll == letzte:
+            continue
+        letzte = soll
+        if os.path.exists(AUTOMATIK_AUS):
+            print("Phase %s: Automatik aus, nichts geschaltet" % phase, flush=True)
+            continue
+        print("Phase %s: %s %s" % (phase, aktion, soll), flush=True)
+        if protokoll:
+            protokoll.zeile("--- Phase %s: %s" % (phase, soll))
+        try:
+            subprocess.run([aktion, soll], timeout=15)
+        except Exception as e:
+            print("Aktion fehlgeschlagen:", e, flush=True)
+
+
 def phase_jetzt():
     """Phase für status.json; das Pult sendet nach dem Spiel nichts mehr, deshalb hier mit der Uhr prüfen."""
     if status["phase"] == "spiel" and _ende["seit"] and time.time() - _ende["seit"] >= ENDE_NACH_S:
@@ -356,7 +396,7 @@ class Http(BaseHTTPRequestHandler):
                 d["phase"] = phase_jetzt()
                 d["alter_s"] = round(time.time() - info["letztes"], 1) if info["letztes"] else None
                 # Auszeit läuft: Countdown (Telegramm 19) kam in den letzten 2 s und ist nicht bei 0
-                d["auszeit_laeuft"] = time.time() - _auszeit["zeit"] < 2 and zahl(status["auszeit_rest"].encode()) > 0
+                d["auszeit_laeuft"] = auszeit_jetzt()
             body, typ = json.dumps(d, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
         elif pfad == "/":
             body, typ = KONTROLLE.encode("utf-8"), "text/html; charset=utf-8"
@@ -381,12 +421,16 @@ def main():
     ap.add_argument("--http", type=int, default=8090, help="Port für status.json (Standard 8090)")
     ap.add_argument("--mitschnitt", default="", help="alle empfangenen Daten roh in diese Datei anhängen (zum Nachspielen)")
     ap.add_argument("--protokoll", default="", help="Ordner: alles mit Uhrzeit mitschreiben, eine lesbare und eine Roh-Datei pro Tag")
+    ap.add_argument("--aktion", default="", help="Programm, das bei Phasenwechsel mit mikro-aus / mikro-an aufgerufen wird (z. B. /home/nbo/taste.sh)")
     a = ap.parse_args()
     global protokoll
     if a.protokoll:
         protokoll = Protokoll(a.protokoll)
         print("Protokoll in", a.protokoll, flush=True)
     threading.Thread(target=tcp_server, args=(a.port, a.mitschnitt or None), daemon=True).start()
+    if a.aktion:
+        threading.Thread(target=aktion_schleife, args=(a.aktion,), daemon=True).start()
+        print("Aktion bei Phasenwechsel:", a.aktion, flush=True)
     print("Status unter http://<diese-adresse>:%d/" % a.http, flush=True)
     ThreadingHTTPServer(("0.0.0.0", a.http), Http).serve_forever()
 

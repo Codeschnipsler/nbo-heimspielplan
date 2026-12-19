@@ -5,7 +5,8 @@ After=network.target
 [Service]
 User=nbo
 # --protokoll: alles, was der Scorepad sendet, mit Uhrzeit mitschreiben (eine Datei pro Tag)
-ExecStart=/usr/bin/python3 /home/nbo/scorepad-empfaenger.py --protokoll /home/nbo/scorepad-logs
+# --aktion: bei Pausen (PREGAME/TIMEOUT/PAUSE/HALFTIME/END) "taste.sh mikro-aus", im Spiel "taste.sh mikro-an"
+ExecStart=/usr/bin/python3 /home/nbo/scorepad-empfaenger.py --protokoll /home/nbo/scorepad-logs --aktion /home/nbo/taste.sh
 Restart=always
 RestartSec=3
 

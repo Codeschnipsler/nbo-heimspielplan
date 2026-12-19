@@ -224,6 +224,20 @@ der Periode: **PREGAME** mit dem Countdown zum Anpfiff, **TIMEOUT** mit den Seku
 **PAUSE** und **HALFTIME** mit dem Pausen-Countdown, **END** nach dem Spiel. In den Pausen bleibt die
 Wurfuhr leer. Ausschalten: `overlay-roi.html?phasen=aus`.
 
+**Hallenmikro automatisch:** Der Empfänger ruft bei jedem Phasenwechsel `taste.sh mikro-aus`
+(PREGAME, TIMEOUT, PAUSE, HALFTIME, END) bzw. `taste.sh mikro-an` (Spiel) auf – nur beim Wechsel,
+von Hand Umgeschaltetes bleibt also bis zum nächsten Wechsel so. `taste.sh` drückt dafür über die
+HTTP-Schnittstelle von Companion (auf dem Pi, Port 8000) zwei Tasten. Einmalig in Companion anlegen:
+
+| Taste | Ort (Seite/Zeile/Spalte) | Aktion |
+|---|---|---|
+| Mikro aus | 1/3/4 | ATEM: *Fairlight Audio: Mix option* – Eingang Mic 1 (1301) – **Off** (oder das Makro der Taste „Hallen Micro“, das ausschaltet) |
+| Mikro an | 1/4/4 | dasselbe mit **On** |
+
+Andere Orte: in `taste.sh` `MIKRO_AUS_TASTE` / `MIKRO_AN_TASTE` ändern. Prüfen:
+`/home/nbo/taste.sh mikro-aus` und `mikro-an`. Automatik aus/an: `taste.sh mikro-auto` (z. B. als
+Companion-Taste). In `journalctl -u scorepad-empfaenger` und im Log steht jeder Schaltvorgang.
+
 **Aufzeichnung:** Der Dienst schreibt alles, was der Scorepad sendet, nach
 `/home/nbo/scorepad-logs/` – pro Tag `scorepad-JJJJ-MM-TT.log` (lesbar: Uhrzeit, Telegrammnummer,
 Statusbits, Inhalt; nur Änderungen; unbekannte Telegramme mit „NEU“) und `scorepad-JJJJ-MM-TT.bin`

@@ -9,6 +9,14 @@ kamera_seite_holen() {
   OVERLAY_TITEL="Halle Overlay ROI Kamera" \
   /home/nbo/update-overlay.sh
 }
+# Hallenmikro: Companion-Tasten (Seite/Zeile/Spalte) "Mikro aus" und "Mikro an", gedrückt über die
+# HTTP-Schnittstelle von Companion auf diesem Pi. Automatisch vom Scorepad-Empfänger bei Pausen.
+COMPANION="${COMPANION:-http://127.0.0.1:8000}"
+MIKRO_AUS_TASTE="${MIKRO_AUS_TASTE:-1/3/4}"
+MIKRO_AN_TASTE="${MIKRO_AN_TASTE:-1/4/4}"
+companion_druecken() {
+  curl -fsS -m 5 -X POST "$COMPANION/api/location/$1/press" >/dev/null
+}
 case "$1" in
   overlay)    wtype b ;;
   alles)      wtype -M shift b -m shift ;;
@@ -52,5 +60,11 @@ case "$1" in
     wlrctl pointer move -1 0 ;;
   breiter)    wtype -M ctrl -k Right -m ctrl ;;
   schmaler)   wtype -M ctrl -k Left -m ctrl ;;
+  mikro-aus)  companion_druecken "$MIKRO_AUS_TASTE" ;;
+  mikro-an)   companion_druecken "$MIKRO_AN_TASTE" ;;
+  mikro-auto)
+    # Automatik beim Hallenmikro aus/an (Datei liest scorepad-empfaenger.py)
+    if [ -e /home/nbo/.mikro-automatik-aus ]; then rm -f /home/nbo/.mikro-automatik-aus; echo "Mikro-Automatik an"
+    else touch /home/nbo/.mikro-automatik-aus; echo "Mikro-Automatik aus"; fi ;;
   *) exit 1 ;;
 esac
