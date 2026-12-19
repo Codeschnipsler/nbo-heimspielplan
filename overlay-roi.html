@@ -53,6 +53,7 @@ const DEFAULTS = {
   // Scorepad (pi-scripts/scorepad-empfaenger.py auf dem Pi)
   scorepad: 'http://localhost:8090/status.json',   // 'aus' = nicht benutzen
   phasen: 'an',                // Scorepad: PREGAME / TIMEOUT / PAUSE / HALFTIME / END automatisch anzeigen ('aus' = nie)
+  foulbalken: 'an',             // Scorepad: nach jedem Foul Balken "FOUL <TEAM> #Nr" mit den Fouls des Spielers rechts neben dem Scoreboard ('aus' = nie)
   timeoutbalken: 'an',          // Scorepad: bei einer Auszeit animierter Balken "TIMEOUT <TEAM>" über dem Scoreboard wie bei der Liga ('aus' = nie)
   foulart: 'kaestchen',         // Teamfouls bei Scorepad-Daten: 'kaestchen' (5 Kästchen wie in der Liga-Vorlage) oder 'zahl'
   foulgroesse: 1,               // Foul-Kästchen: 1 = Größe wie in der Liga-Vorlage, 1.5 = anderthalbmal so groß
@@ -656,8 +657,87 @@ function spielphase() {
 // Empfänger an der blinkenden Auszeit-Ziffer im Telegramm 19 (auszeit_team).
 const TO_AUF = 600, TO_TEXT = 300, TO_ZU = 350;   // ms: Aufziehen, Text einblenden, Zuziehen
 const toBalken = { an: false, seit: 0, zu: 0 };
+// Foul-Balken: rechts neben dem Scoreboard, so hoch wie das Scoreboard und aufgebaut wie dessen linker Teil
+// (Petrol-Streifen + Kasten so breit wie der Namenskasten). Oben "FOUL" in Petrol (mit Lichtlauf) und die
+// Mannschaft, unten die Trikotnummer und die Fouls des Spielers als fünf Kästchen (5. Foul rot).
+// Daten: letztes_foul vom Empfänger (das Pult zeigt das letzte Foul etwa 6 s lang). Mindestens FOUL_MIN ms.
+const FOUL_MIN = 5000;
+const foulBalken = { an: false, seit: 0, zu: 0, foul: null, x0: 0, gezeigt: 0 };
+function letztesFoul() { return cfg.foulbalken !== 'aus' && sp && sp.letztes_foul && sp.letztes_foul.nummer ? sp.letztes_foul : null; }
+function drawFoulBalken(W, H, foul, wurfAus, erlaubt) {
+  const jetzt = performance.now(), b = foulBalken;
+  if (!erlaubt) { b.an = false; b.seit = 0; b.zu = 0; return; }   // Scoreboard aus oder andere Quelle: sofort weg
+  const li = items.find(x => x.name === 'Streifen links'), na = items.find(x => x.name === 'Kasten Namen');
+  const pu = items.find(x => x.name === 'Kasten Punkte'), ze = items.find(x => x.name === 'Kasten Zeit');
+  const wu = items.find(x => x.name === 'Kasten Wurfuhr'), nh = items.find(x => x.name === 'Name Heim');
+  if (!li || !na || !pu || !ze || !wu) return;
+  if (foul) { b.foul = foul; b.gezeigt = jetzt; }
+  const sichtbar = !!foul || (b.an && jetzt - b.seit < FOUL_MIN);
+  if (sichtbar && !b.an) {
+    b.an = true; b.seit = jetzt - (b.zu ? Math.max(0, TO_ZU - (jetzt - b.zu)) / TO_ZU * TO_AUF : 0); b.zu = 0;
+  }
+  // Position: direkt hinter dem Wurfuhr-Kasten (bzw. dem schmalen Streifen, wenn sie aus ist), Luft wie zwischen den Kästen
+  const luft = ze.d[0] - (pu.d[0] + pu.d[2]);
+  const wEnde = wurfAus ? ze.d[0] + ze.d[2] + Math.max(0, na.d[0] - (li.d[0] + li.d[2])) + li.d[2] : wu.d[0] + wu.d[2];
+  b.x0 = wEnde + luft;
+  if (!sichtbar && b.an) { b.an = false; b.zu = jetzt; }
+  if (!b.seit || !b.foul) return;
+  let auf;
+  if (b.an) auf = Math.min(1, (jetzt - b.seit) / TO_AUF);
+  else { auf = Math.max(0, 1 - (jetzt - b.zu) / TO_ZU) * Math.min(1, (b.zu - b.seit) / TO_AUF); if (auf <= 0) { b.seit = 0; b.zu = 0; return; } }
+  const f = b.foul;
+  const x0 = b.x0 / 100 * W, y0 = na.d[1] / 100 * H, h = na.d[3] / 100 * H;
+  const sw = li.d[2] / 100 * W, sl = Math.max(0, na.d[0] - (li.d[0] + li.d[2])) / 100 * W, kw = na.d[2] / 100 * W;
+  const x1 = x0 + sw + sl + kw, zeile = h / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, y0, (x1 - x0) * (1 - Math.pow(1 - auf, 3)), h); ctx.clip();
+  ctx.fillStyle = 'rgb(' + PETROL.join(',') + ')'; ctx.fillRect(x0, y0, sw, h);
+  ctx.fillStyle = cfg.plate; ctx.fillRect(x0 + sw + sl, y0, kw, h);
+  const ta = b.an ? Math.max(0, Math.min(1, (jetzt - b.seit - TO_AUF) / TO_TEXT)) : auf;
+  if (ta > 0) {
+    const size = (nh ? nh.d[3] : 4.4) / 100 * H * 0.82;
+    const tx0 = x0 + sw + sl + (nh ? (nh.d[0] - na.d[0]) / 100 * W : zeile * 24 / 64);
+    const rechts = x1 - zeile * 24 / 64;
+    const nhY = nh ? (nh.d[1] - na.d[1]) / 100 * H + nh.d[3] / 100 * H / 2 : zeile / 2;   // Mitte der oberen Zeile wie beim Namen
+    const ty1 = y0 + nhY + size * 0.04, ty2 = ty1 + zeile;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    // Zeile 1: FOUL (gesperrt, Lichtlauf) + Mannschaft
+    ctx.font = '500 ' + size + 'px ' + FONT;
+    const sperr = size * 0.16, wort = 'FOUL', t = jetzt / 1000;
+    let x = tx0;
+    for (let i = 0; i < wort.length; i++) {
+      const welle = 0.5 + 0.5 * Math.cos(2 * Math.PI * (t / 1.8 - i / 9));
+      ctx.globalAlpha = ta * (0.4 + 0.6 * welle);
+      ctx.fillStyle = 'rgb(' + PETROL.map(c => Math.round(c + (255 - c) * 0.25 * welle)).join(',') + ')';
+      ctx.fillText(wort[i], x, ty1);
+      x += ctx.measureText(wort[i]).width + sperr;
+    }
+    ctx.globalAlpha = ta;
+    const team = f.team === 'heim' ? heimLabel(currentGame()) : f.team === 'gast' ? gastLabel(currentGame()) : '';
+    if (team) {
+      ctx.font = '700 ' + size + 'px ' + FONT; ctx.fillStyle = '#ffffff';
+      let tt = team; const rest = rechts - (x + size * 0.3);
+      while (ctx.measureText(tt).width > rest && tt.length > 1) tt = tt.slice(0, -1);
+      if (tt !== team) tt = tt.slice(0, -1) + '…';
+      ctx.fillText(tt, x + size * 0.3, ty1);
+    }
+    // Zeile 2: Trikotnummer + Fouls des Spielers (fünf Kästchen wie bei den Teamfouls, 5. Foul rot)
+    ctx.font = '700 ' + size + 'px ' + FONT; ctx.fillStyle = '#ffffff';
+    ctx.fillText('#' + f.nummer, tx0, ty2);
+    const n = Math.max(0, Math.min(5, parseInt(f.fouls, 10) || 0));
+    const a = zeile * 16 / 64 * cfg.foulgroesse, g = a / 4, ka = Math.max(3, Math.round(a));
+    const kx0 = rechts - (5 * a + 4 * g), ky = Math.round(ty2 - size * 0.04 - a / 2);
+    const haar = Math.max(1, Math.round(H / 1080));
+    for (let i = 0; i < 5; i++) {
+      const kx = Math.round(kx0 + i * (a + g));
+      if (i < n) { ctx.fillStyle = (n >= 5 && i === 4) ? FOUL_STRAF : 'rgb(' + PETROL.join(',') + ')'; ctx.fillRect(kx, ky, ka, ka); }
+      else { ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = haar; ctx.strokeRect(kx + haar / 2, ky + haar / 2, ka - haar, ka - haar); }
+    }
+  }
+  ctx.restore();
+}
 function auszeitLaeuft() { return cfg.phasen !== 'aus' && !!sp && !!sp.auszeit_laeuft; }   // global: draw() hat ein eigenes sp
-function timeoutBalkenAktiv() { return !!toBalken.seit; }   // läuft gerade eine Animation bzw. steht der Balken?
+function timeoutBalkenAktiv() { return !!toBalken.seit || !!foulBalken.seit; }   // läuft gerade eine Animation bzw. steht der Balken?
 function drawTimeoutBalken(W, H, sichtbar) {
   const jetzt = performance.now();
   if (sichtbar && !toBalken.an) { toBalken.an = true; toBalken.seit = jetzt - (toBalken.zu ? Math.max(0, TO_ZU - (jetzt - toBalken.zu)) / TO_ZU * TO_AUF : 0); toBalken.zu = 0; }
@@ -1097,6 +1177,7 @@ function draw() {
   }
   // 2b. Timeout-Balken (nur mit Scorepad-Daten, die Auszeit kennt nur das Pult)
   drawTimeoutBalken(W, H, !aus && qa === 'scorepad' && cfg.timeoutbalken !== 'aus' && auszeitLaeuft());
+  drawFoulBalken(W, H, letztesFoul(), wurfAus, !aus && qa === 'scorepad');
   // 3. Banner oben: Standardbanner, darüber (falls auf GitHub vorhanden) das Sponsorbild. Nur am Spieltag, im Kalibrier-Modus immer.
   const sp = items.find(r => r.bild);
   if (sp && (debug || (sponsorAn && istSpieltag()))) {

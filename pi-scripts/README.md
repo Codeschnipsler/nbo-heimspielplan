@@ -229,6 +229,12 @@ linken Streifen bis zum Ende der Zeit-Zelle) mit **TIMEOUT** in Petrol (mit Lich
 Mannschaft, die die Auszeit genommen hat; nach der Auszeit fährt er wieder zu. Die Mannschaft erkennt der
 Empfänger an der blinkenden Auszeit-Ziffer (`auszeit_team` in status.json). Ausschalten: `?timeoutbalken=aus`.
 
+**Foul-Balken:** Nach jedem Foul fährt rechts neben dem Scoreboard ein Balken auf, so hoch wie das
+Scoreboard und aufgebaut wie dessen linker Teil: oben **FOUL** und die Mannschaft, unten die Trikotnummer
+und die Fouls des Spielers als fünf Kästchen (das 5. rot). Das Pult zeigt das letzte Foul im Telegramm 31
+etwa 6 s lang (`letztes_foul` in status.json), der Balken steht mindestens 5 s. Ausschalten: `?foulbalken=aus`.
+Wer einen Korb erzielt, sendet das Pult nicht (die Punkte werden nur pro Mannschaft erfasst).
+
 **Hallenmikro automatisch:** Der Empfänger ruft bei jedem Phasenwechsel `taste.sh mikro-aus`
 (PREGAME, TIMEOUT, PAUSE, HALFTIME, END) bzw. `taste.sh mikro-an` (Spiel) auf – nur beim Wechsel,
 von Hand Umgeschaltetes bleibt also bis zum nächsten Wechsel so. `taste.sh` nutzt dafür die vorhandene Companion-Taste **„Hallen Micro“** (Seite 1, Zeile 2, Spalte 4;

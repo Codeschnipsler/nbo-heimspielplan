@@ -211,9 +211,13 @@ def auswerten(msg):
     if nr == "31" and len(msg) >= 7:               # Teamfouls (+ letztes Einzelfoul)
         s["fouls"]["heim"] = zahl(msg[4:5])
         s["fouls"]["gast"] = zahl(msg[6:7])
+        # Letztes Foul: Das Pult zeigt es etwa 6 s lang (Nummer, Fouls des Spielers, Team 1/2), dann ist das
+        # Feld wieder leer. Solange es dasteht, blendet das Overlay den Foul-Balken ein.
         if len(msg) >= 11 and text(msg[7:9]).strip():
             team = {"1": "heim", "2": "gast"}.get(text(msg[10:11]))
             s["letztes_foul"] = {"team": team, "nummer": text(msg[7:9]).strip(), "fouls": zahl(msg[9:10])}
+        else:
+            s["letztes_foul"] = None
         return True
     if nr == "19" and len(msg) >= 7:               # Auszeit-Countdown
         s["auszeit_rest"] = text(msg[5:7]).strip()
