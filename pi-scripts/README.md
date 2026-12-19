@@ -226,19 +226,13 @@ Wurfuhr leer. Ausschalten: `overlay-roi.html?phasen=aus`.
 
 **Hallenmikro automatisch:** Der Empfänger ruft bei jedem Phasenwechsel `taste.sh mikro-aus`
 (PREGAME, TIMEOUT, PAUSE, HALFTIME, END) bzw. `taste.sh mikro-an` (Spiel) auf – nur beim Wechsel,
-von Hand Umgeschaltetes bleibt also bis zum nächsten Wechsel so. `taste.sh` drückt dafür über die
-HTTP-Schnittstelle von Companion (auf dem Pi, Port 8000) zwei Tasten. Einmalig in Companion anlegen:
+von Hand Umgeschaltetes bleibt also bis zum nächsten Wechsel so. `taste.sh` nutzt dafür die vorhandene Companion-Taste **„Hallen Micro“** (Seite 1, Zeile 2, Spalte 4;
+Schritt 1 = ATEM-Makro 2 „HallenMic ein“, Schritt 2 = Makro 4 „HallenMic aus“): Über die
+HTTP-Schnittstelle von Companion (auf dem Pi, Port 8000) setzt es erst den passenden Schritt und drückt
+dann. So schaltet es sicher in die richtige Richtung, und von Hand geht es mit derselben Taste weiter –
+der nächste Druck schaltet um.
 
-| Taste | Ort (Seite/Zeile/Spalte) | Aktion |
-|---|---|---|
-| Mikro aus | 1/3/4 | ATEM: *Run macro* – Makro **4** „HallenMic aus“ |
-| Mikro an | 1/4/4 | ATEM: *Run macro* – Makro **2** „HallenMic ein“ |
-
-(Companion zählt die Makros ab 1, ATEM Software Control ab 0: dort sind es 3 und 1. Beide Makros
-setzen am Eingang „ExternalMic“ (1301) die Fairlight-Mix-Option auf Off bzw. On, genau wie die
-Taste „Hallen Micro“.)
-
-Andere Orte: in `taste.sh` `MIKRO_AUS_TASTE` / `MIKRO_AN_TASTE` ändern. Prüfen:
+Anderer Ort oder vertauschte Schritte: in `taste.sh` `MIKRO_TASTE`, `MIKRO_AN_SCHRITT`, `MIKRO_AUS_SCHRITT`. Prüfen:
 `/home/nbo/taste.sh mikro-aus` und `mikro-an`. Automatik aus/an: `taste.sh mikro-auto` (z. B. als
 Companion-Taste). In `journalctl -u scorepad-empfaenger` und im Log steht jeder Schaltvorgang.
 
