@@ -1,5 +1,25 @@
 [
  {
+  "liga": "Landesliga 3",
+  "team": "3. Damen",
+  "gegner": "BG Kamp-Lintfort",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 48,
+  "gegnerPunkte": 61,
+  "sieg": false,
+  "datetime": "2026-12-19T14:30:00+00:00"
+ },
+ {
+  "liga": "Regionalliga",
+  "team": "2. Damen",
+  "gegner": "WINGS Leverkusen 2",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 41,
+  "gegnerPunkte": 78,
+  "sieg": false,
+  "datetime": "2026-12-19T14:00:00+00:00"
+ },
+ {
   "liga": "Jugendoberliga 1",
   "team": "U10",
   "gegner": "Herner TC",
@@ -318,16 +338,6 @@
   "gegnerPunkte": 97,
   "sieg": false,
   "datetime": "2026-11-21T15:00:00+00:00"
- },
- {
-  "liga": "Jugendoberliga 2",
-  "team": "U18",
-  "gegner": "TV Goch",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 118,
-  "gegnerPunkte": 27,
-  "sieg": true,
-  "datetime": "2026-11-19T17:30:00+00:00"
  },
  {
   "liga": "DBBL-Pokal",
