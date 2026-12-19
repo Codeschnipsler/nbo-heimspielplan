@@ -205,6 +205,7 @@ Scorepad-Status.
 Teamfouls zeigt das Overlay bei Scorepad-Daten wie die Liga-Vorlage als fünf Kästchen
 (pro Foul eins im Akzent, ab dem 5. Foul der fünfte in Signalrot); als Zahl mit
 `overlay-roi.html?foulart=zahl`. Die Wurfuhr wird bei 5 Sekunden und weniger orange (`#c94e0a`).
+Die Periode steht als P1, P2 … (auch die Achtel der U12), die Verlängerung als OT, in Petrol.
 
 Ausgewertet werden (Basketball): Spielzeit (in der letzten Minute mit Zehnteln), Periode,
 Punkte, Teamfouls, Auszeiten, Wurfuhr, Hupe, Mannschaftsnamen. Das Handbuch liegt als

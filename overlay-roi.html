@@ -590,7 +590,7 @@ function scorepadWert(name) {
   switch (name) {
     case 'Punkte Heim': return String(s.punkte.heim);
     case 'Punkte Gast': return String(s.punkte.gast);
-    case 'Periode':     return s.periode || '';
+    case 'Periode':     return /^\d+$/.test(String(s.periode || '')) ? 'P' + s.periode : (s.periode || '');   // P1, P2 ... (auch Achtel der U12), Verlängerung OT
     case 'Zeit':        return s.zeit || '';
     case 'Wurfuhr':     return s.wurfuhr || '';
     case 'Fouls Heim':  return String(s.fouls.heim);
@@ -959,7 +959,8 @@ function draw() {
     for (const r of items) {
       if (r.plate || r.text || r.bild) continue;
       if (wurfAus && r.name === 'Wurfuhr') continue;
-      const rr = Object.assign({}, r, { recolor: r.krecolor || r.recolor });
+      // Periode in der Akzentfarbe wie in der Liga-Vorlage (sb-viertel), alles andere wie eingestellt
+      const rr = Object.assign({}, r, { recolor: r.name === 'Periode' ? PETROL : (r.krecolor || r.recolor) });
       if (cfg.foulart !== 'zahl' && (r.name === 'Fouls Heim' || r.name === 'Fouls Gast')) { const fw = scorepadWert(r.name); if (fw !== '') drawFoulKaestchen(rr, W, H, fw); }
       else drawZahl(rr, W, H, scorepadWert(r.name));
     }
