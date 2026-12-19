@@ -615,6 +615,7 @@ function drawZahl(r, W, H, str) {
 // bei 1920 px Bildbreite 16 px groß mit 4 px Luft, rechtsbündig. Frei = nur Haarlinie (Weiß 18 %),
 // belegt = Akzentfarbe. Ab dem 5. Foul (Strafsituation) die ersten vier im Akzent, der fünfte in Signalrot.
 const FOUL_STRAF = '#d92b3f';
+const WURF_WARNUNG = '#c94e0a';   // Wurfuhr bei 5 Sekunden und weniger (Liga-Vorlage: sb-shot--warnung)
 function drawFoulKaestchen(r, W, H, n) {
   n = Math.max(0, Math.min(5, parseInt(n, 10) || 0));
   const x = r.d[0] / 100 * W, y = r.d[1] / 100 * H, w = r.d[2] / 100 * W, h = r.d[3] / 100 * H;
@@ -930,11 +931,15 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
   // Wurfuhr aus: mit Taste W, und immer bei der Kamera (die 24-Sek-Uhr steht nicht auf der Tafel)
   const wurfAus = wurfAusTaste || aktiveQuelle() === 'kamera';
+  // Wurfuhr-Warnung (nur mit Scorepad-Daten, da ist der Wert bekannt): bei 5 s und weniger Kasten in Orange.
+  // Leerer Wert (Uhr dunkel, zwischen den Vierteln) = keine Warnung.
+  const wurfWert = aktiveQuelle() === 'scorepad' ? scorepadWert('Wurfuhr') : '';
+  const wurfWarnung = wurfWert !== '' && isFinite(Number(wurfWert)) && Number(wurfWert) <= 5;
   // 1. Kästen
   for (const r of items) {
     if (aus) break;   // Scoreboard aus: nur der Banner bleibt stehen
     if (!r.plate) continue;
-    ctx.fillStyle = r.color || cfg.plate;
+    ctx.fillStyle = (wurfWarnung && !wurfAus && r.name === 'Kasten Wurfuhr') ? WURF_WARNUNG : (r.color || cfg.plate);
     // Wurfuhr aus: Kasten wird zum schmalen Balken (wie der Streifen links), wie im Original der Liga
     const bw = (wurfAus && r.name === 'Kasten Wurfuhr') ? 0.31 : r.d[2];
     ctx.fillRect(r.d[0] / 100 * W, r.d[1] / 100 * H, bw / 100 * W, r.d[3] / 100 * H);
