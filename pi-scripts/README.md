@@ -202,6 +202,9 @@ nachspielen mit `python3 scorepad-test.py --datei spiel.bin`. Im Overlay wechsel
 die Datenquelle (Scorepad → Kamera → HDMI); die Hilfe (H) im Kalibrier-Modus zeigt den
 Scorepad-Status.
 
+Teamfouls zeigt das Overlay bei Scorepad-Daten wie die Liga-Vorlage als fünf Kästchen
+(pro Foul eins gefüllt); als Zahl mit `overlay-roi.html?foulart=zahl`.
+
 Ausgewertet werden (Basketball): Spielzeit (in der letzten Minute mit Zehnteln), Periode,
 Punkte, Teamfouls, Auszeiten, Wurfuhr, Hupe, Mannschaftsnamen. Das Handbuch liegt als
 Kopie im Projekt [tomkohler/Panel2Net](https://github.com/tomkohler/Panel2Net); der Link

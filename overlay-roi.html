@@ -52,6 +52,7 @@ const DEFAULTS = {
 
   // Scorepad (pi-scripts/scorepad-empfaenger.py auf dem Pi)
   scorepad: 'http://localhost:8090/status.json',   // 'aus' = nicht benutzen
+  foulart: 'kaestchen',        // Teamfouls bei Scorepad-Daten: 'kaestchen' (5 Kästchen wie in der Liga-Vorlage) oder 'zahl'
   maxalter: 5,                  // so viele Sekunden ohne Telegramm (und ohne Verbindung), dann nächste Quelle
 
   // USB-Kamera (Kalibrierung: D, dann S bis "KAMERA" bzw. "ECKEN")
@@ -610,6 +611,23 @@ function drawZahl(r, W, H, str) {
   ctx.fillText(str, x + w / 2, y + h / 2 + size * 0.04);
 }
 
+// Teamfouls wie in der Liga-Vorlage: fünf quadratische Kästchen nebeneinander, pro Foul eins gefüllt (ab 5 alle).
+function drawFoulKaestchen(r, W, H, n) {
+  n = Math.max(0, Math.min(5, parseInt(n, 10) || 0));
+  const x = r.d[0] / 100 * W, y = r.d[1] / 100 * H, w = r.d[2] / 100 * W, h = r.d[3] / 100 * H;
+  const abst = 0.35;                                         // Abstand zwischen den Kästchen, im Verhältnis zur Kästchenbreite
+  const a = Math.max(3, Math.min(h * 0.55, w / (5 + 4 * abst)));
+  const g = a * abst, gesamt = 5 * a + 4 * g;
+  const x0 = Math.round(x + (w - gesamt) / 2), y0 = Math.round(y + (h - a) / 2);
+  const farbe = 'rgb(' + (r.recolor || PETROL).join(',') + ')';
+  const lw = Math.max(1, Math.round(a * 0.14));
+  for (let i = 0; i < 5; i++) {
+    const kx = Math.round(x0 + i * (a + g)), ka = Math.round(a);
+    if (i < n) { ctx.fillStyle = farbe; ctx.fillRect(kx, y0, ka, ka); }
+    else { ctx.strokeStyle = farbe; ctx.lineWidth = lw; ctx.strokeRect(kx + lw / 2, y0 + lw / 2, ka - lw, ka - lw); }
+  }
+}
+
 /* ---------- Welche Quelle liefert gerade die Zahlen? ---------- */
 // Ein Videogerät gilt als bereit, wenn sein Bild läuft (Kamera abgezogen = Spur beendet).
 function videoBereit(v) {
@@ -931,7 +949,9 @@ function draw() {
     for (const r of items) {
       if (r.plate || r.text || r.bild) continue;
       if (wurfAus && r.name === 'Wurfuhr') continue;
-      drawZahl(Object.assign({}, r, { recolor: r.krecolor || r.recolor }), W, H, scorepadWert(r.name));
+      const rr = Object.assign({}, r, { recolor: r.krecolor || r.recolor });
+      if (cfg.foulart !== 'zahl' && (r.name === 'Fouls Heim' || r.name === 'Fouls Gast')) { const fw = scorepadWert(r.name); if (fw !== '') drawFoulKaestchen(rr, W, H, fw); }
+      else drawZahl(rr, W, H, scorepadWert(r.name));
     }
   } else if (qa === 'kamera' && frame && !aus) {
     const T = tafel();
