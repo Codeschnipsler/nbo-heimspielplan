@@ -956,8 +956,15 @@ function draw() {
     if (!r.plate) continue;
     ctx.fillStyle = (wurfWarnung && !wurfAus && r.name === 'Kasten Wurfuhr') ? WURF_WARNUNG : (r.color || cfg.plate);
     // Wurfuhr aus: Kasten wird zum schmalen Balken (wie der Streifen links), wie im Original der Liga
-    const bw = (wurfAus && r.name === 'Kasten Wurfuhr') ? 0.31 : r.d[2];
-    ctx.fillRect(r.d[0] / 100 * W, r.d[1] / 100 * H, bw / 100 * W, r.d[3] / 100 * H);
+    let bx = r.d[0], bw = r.d[2];
+    if (wurfAus && r.name === 'Kasten Wurfuhr') {
+      // Streifen so breit und mit so wenig Abstand zur Zeit-Zelle wie der linke Streifen zum Namenskasten
+      const li = items.find(x => x.name === 'Streifen links'), na = items.find(x => x.name === 'Kasten Namen');
+      const ze = items.find(x => x.name === 'Kasten Zeit');
+      bw = li ? li.d[2] : 0.31;
+      if (li && na && ze) bx = ze.d[0] + ze.d[2] + Math.max(0, na.d[0] - (li.d[0] + li.d[2]));
+    }
+    ctx.fillRect(bx / 100 * W, r.d[1] / 100 * H, bw / 100 * W, r.d[3] / 100 * H);
   }
   // 1b. Mannschaftsnamen
   const gm = currentGame();
