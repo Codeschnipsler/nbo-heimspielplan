@@ -792,7 +792,7 @@ async function start(deviceId) {
 }
 
 // Welche Kamera? 1. ?kam=..., 2. die zuletzt mit C gewählte, 3. eine Webcam, 4. irgendein Gerät, das kein HDMI-Grabber ist
-const GRABBER = /capture|hdmi|grabber|ms2109|ms2130|macrosilicon|cam link|usb3\.0 hd video|av to usb/i;
+const GRABBER = /capture|hdmi|grabber|ms2109|ms2130|macrosilicon|cam link|usb3\.0 hd video|av to usb|345f:2109|usb vid/i;
 function waehleKamera() {
   const lab = d => String(d.label || '');
   const istGrabber = d => GRABBER.test(lab(d)) || (cfg.dev && lab(d).toLowerCase().includes(cfg.dev.toLowerCase()));

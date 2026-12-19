@@ -16,7 +16,7 @@
 
 STAND="${KAMERA_STAND:-/home/nbo/.kamera-belichtung}"   # merkt sich die zuletzt gesetzte Belichtung
 START=200                                           # 20 ms = 1/50 s: passt zum 50-Hz-Licht und zu gemultiplexten LEDs
-GRABBER='capture|hdmi|grabber|ms2109|ms2130|macrosilicon|cam link|usb3.0 hd video|av to usb'
+GRABBER='capture|hdmi|grabber|ms2109|ms2130|macrosilicon|cam link|usb3.0 hd video|av to usb|345f:2109|usb vid'
 
 command -v v4l2-ctl >/dev/null || { echo "v4l2-ctl fehlt: sudo apt install v4l-utils"; exit 1; }
 

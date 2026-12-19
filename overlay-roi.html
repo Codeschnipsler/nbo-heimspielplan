@@ -1105,8 +1105,8 @@ setTimeout(zeichne, 200);
 
 /* ---------- Videogeräte: HDMI-Grabber und USB-Kamera ---------- */
 let devices = [], current = 0, kamCurrent = -1;
-const GRABBER = /capture|hdmi|grabber|ms2109|ms2130|macrosilicon|cam link|usb3\.0 hd video|av to usb/i;
-const WEBCAM = /webcam|camera|kamera|c9[0-9][0-9]|brio|logitech|razer|facecam/i;
+const GRABBER = /capture|hdmi|grabber|ms2109|ms2130|macrosilicon|cam link|usb3\.0 hd video|av to usb|345f:2109|usb vid/i;
+const WEBCAM = /webcam|redeagle|2k usb|camera|kamera|c9[0-9][0-9]|brio|logitech|razer|facecam/i;
 
 async function oeffne(el, deviceId) {
   if (el.srcObject) el.srcObject.getTracks().forEach(t => t.stop());
