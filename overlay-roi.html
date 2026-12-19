@@ -612,17 +612,16 @@ function drawZahl(r, W, H, str) {
 }
 
 // Teamfouls wie in der Liga-Vorlage (DBBL scoreboard.css, "Teamfouls"): fünf quadratische Kästen,
-// bei 1920 px Bildbreite 16 px groß mit 4 px Luft, rechtsbündig. Frei = nur Haarlinie (Weiß 18 %),
+// Kasten 16 : Luft 4 (wie in der Vorlage), rechtsbündig. Frei = nur Haarlinie (Weiß 18 %),
 // belegt = Akzentfarbe. Ab dem 5. Foul (Strafsituation) die ersten vier im Akzent, der fünfte in Signalrot.
 const FOUL_STRAF = '#d92b3f';
 const WURF_WARNUNG = '#c94e0a';   // Wurfuhr bei 5 Sekunden und weniger (Liga-Vorlage: sb-shot--warnung)
 function drawFoulKaestchen(r, W, H, n) {
   n = Math.max(0, Math.min(5, parseInt(n, 10) || 0));
   const x = r.d[0] / 100 * W, y = r.d[1] / 100 * H, w = r.d[2] / 100 * W, h = r.d[3] / 100 * H;
-  const k = W / 1920;
-  let a = 16 * k, g = 4 * k;
-  const passt = Math.min(1, h / a, w / (5 * a + 4 * g));   // falls das Feld kleiner ist
-  a *= passt; g *= passt;
+  // Größe folgt dem Ziel-Feld (Kalibrier-Modus: Element wählen, + / - oder Strg+Pfeile):
+  // die fünf Kästen füllen die Feldbreite (Verhältnis Kasten 16 : Luft 4 wie in der Vorlage), höchstens die Feldhöhe.
+  let a = Math.min(h, w / (5 + 4 * 0.25)), g = a * 0.25;
   const x0 = x + w - (5 * a + 4 * g), y0 = Math.round(y + (h - a) / 2);
   const akzent = 'rgb(' + (r.recolor || PETROL).join(',') + ')';
   const haar = Math.max(1, Math.round(H / 1080));
