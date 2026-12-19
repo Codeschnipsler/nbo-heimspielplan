@@ -52,9 +52,23 @@ status = {
     "namen": {"heim": "", "gast": ""},
     "letztes_foul": None,       # {"team": "heim", "nummer": "10", "fouls": 3}
     "neues_spiel": False,
+    # Spielphase aus Telegramm 18 (Statusbit 0 = Pausen-Countdown, siehe Mitschnitt vom 19.12.2026):
+    #   "vor_spiel"  Countdown bis zum Anpfiff (noch keine Periode)
+    #   "pause"      kurze Pause zwischen den Perioden (am Pult 2:00)
+    #   "halbzeit"   lange Pause (Countdown startet bei 5 Minuten oder mehr, am Pult 15:00)
+    #   "spiel"      Spielzeit
+    #   "ende"       Periode 4 oder Verlängerung abgelaufen, Uhr steht, Punkte ungleich
+    "phase": "",
+    "pause": False,
+    "uhrzeit": "",              # Uhrzeit des Pultes aus Telegramm 20, z. B. "19:30"
+    "auszeit_laeuft": False,    # wird bei status.json aus dem letzten Telegramm 19 berechnet
 }
+_pause_start = {"min": 0}
+_auszeit = {"zeit": 0.0}
 BEKANNT = {"18": "Zeit/Periode", "36": "Zehntel", "50": "Wurfuhr", "30": "Punkte", "31": "Fouls",
-           "19": "Auszeit", "98": "Name Heim", "99": "Name Gast"}
+           "19": "Auszeit", "98": "Name Heim", "99": "Name Gast", "20": "Uhrzeit",
+           "37": "Nummern Heim", "38": "Nummern Gast", "33": "Spielerfouls H", "34": "Spielerfouls G",
+           "32": "Spieler", "56": "Spieler", "60": "?"}
 
 
 class Protokoll:
@@ -112,7 +126,8 @@ def lrc(frame):
 
 
 def zeichen(b):
-    return chr(b) if 0x20 <= b < 0x7F else " "
+    # ASCII und Latin-1 (Umlaute: das Pult sendet z. B. EIMSB\xdcTTEL)
+    return chr(b) if 0x20 <= b < 0x7F or 0xA0 <= b <= 0xFF else " "
 
 
 def text(bs):
@@ -143,6 +158,21 @@ def auswerten(msg):
         s["auszeiten"]["gast"] = zahl(msg[9:10])
         p = text(msg[12:13]).strip()
         s["periode"] = "OT" if p == "E" else p
+        pause = bool(st & 0x01)
+        if pause and not s["pause"]:
+            _pause_start["min"] = zahl(msg[4:6]) if zeichen(msg[6]) != "D" else 0
+        s["pause"] = pause
+        if pause:
+            s["phase"] = "vor_spiel" if not s["periode"] else ("halbzeit" if _pause_start["min"] >= 5 else "pause")
+        else:
+            abgelaufen = s["zeit"] in ("0.0", "0:00") and not s["uhr_laeuft"]
+            spaet = s["periode"] == "OT" or (s["periode"].isdigit() and int(s["periode"]) >= 4)
+            s["phase"] = "ende" if abgelaufen and spaet and s["punkte"]["heim"] != s["punkte"]["gast"] else "spiel"
+        return True
+    if nr == "20" and len(msg) >= 6:               # Uhrzeit des Pultes: HHMM (ab dem Statusbyte)
+        hm = text(msg[2:6])
+        if hm.strip().isdigit():
+            s["uhrzeit"] = "%d:%s" % (zahl(msg[2:4]), hm[2:4])
         return True
     if nr == "36" and len(msg) >= 5:               # Zehntel in der letzten Minute
         s["zeit"] = "%d.%s" % (zahl(msg[2:4]), text(msg[4:5]).strip() or "0")
@@ -171,6 +201,7 @@ def auswerten(msg):
         return True
     if nr == "19" and len(msg) >= 7:               # Auszeit-Countdown
         s["auszeit_rest"] = text(msg[5:7]).strip()
+        _auszeit["zeit"] = time.time()
         return True
     if nr in ("98", "99") and len(msg) >= 3:       # Mannschaftsnamen
         s["namen"]["heim" if nr == "98" else "gast"] = text(msg[2:20]).strip()
@@ -285,7 +316,7 @@ KONTROLLE = """<!doctype html><meta charset="utf-8"><meta name="viewport" conten
 <pre id="j" style="background:#222;padding:8px"></pre><script>
 async function f(){try{const s=await (await fetch('status.json',{cache:'no-store'})).json();
 document.getElementById('k').innerHTML=(s.verbunden?'<b style="color:#5f5">verbunden</b> mit '+s.gegenstelle:'<b style="color:#f55">nicht verbunden</b>')+
-' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+' &middot; '+s.verbindungen+' Verbindungen, '+s.bytes+' Bytes empfangen<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Wurfuhr '+(s.wurfuhr||'-');
+' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+' &middot; '+s.verbindungen+' Verbindungen, '+s.bytes+' Bytes empfangen<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Phase '+(s.phase||'-')+(s.auszeit_laeuft?' &middot; AUSZEIT '+s.auszeit_rest:'')+' &middot; Wurfuhr '+(s.wurfuhr||'-');
 document.getElementById('j').textContent=JSON.stringify(s,null,2);}catch(e){document.getElementById('k').textContent='Fehler: '+e;}}
 f();setInterval(f,500);</script>"""
 
@@ -304,6 +335,8 @@ class Http(BaseHTTPRequestHandler):
                 d["verbindungen"] = info["verbindungen"]
                 d["rohdaten"] = info["rohdaten"]
                 d["alter_s"] = round(time.time() - info["letztes"], 1) if info["letztes"] else None
+                # Auszeit läuft: Countdown (Telegramm 19) kam in den letzten 2 s und ist nicht bei 0
+                d["auszeit_laeuft"] = time.time() - _auszeit["zeit"] < 2 and zahl(status["auszeit_rest"].encode()) > 0
             body, typ = json.dumps(d, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
         elif pfad == "/":
             body, typ = KONTROLLE.encode("utf-8"), "text/html; charset=utf-8"

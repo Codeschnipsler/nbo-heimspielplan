@@ -196,6 +196,27 @@ verbinden, Scorepad per Kabel an den LAN-Anschluss. Das Hallen-WLAN darf kein Ga
 mit Client-Isolierung sein, sonst erreicht der Scorepad den Pi nicht (vorher prüfen:
 ein Handy im Hallen-WLAN muss `http://<Pi-Adresse>:8090/` öffnen können).
 
+**Was das Pult sendet** (ausgewertet am Mitschnitt vom 19.12.2026, NBO – Eimsbüttel, 0 Fehler):
+
+| Telegramm | Inhalt |
+|---|---|
+| 18 | Spielzeit, Periode, Auszeiten. Statusbits: 0 = **Pausen-Countdown** (vor dem Spiel, 2:00 zwischen den Perioden, 15:00 Halbzeit), 1 = Uhr steht, 2 = Hupe, 4 = letzte Minute mit Zehnteln |
+| 36 | Zehntel in der letzten Minute |
+| 50 | Wurfuhr |
+| 30 | Punkte |
+| 31 | Teamfouls und letztes Einzelfoul (Nummer, Anzahl) |
+| 19 | Auszeit-Countdown 60 → 0 |
+| 20 | Uhrzeit des Pultes (jede Minute) |
+| 98 / 99 | Mannschaftsnamen (Latin-1, mit Umlauten) |
+| 37 / 38 | Trikotnummern auf dem Spielberichtsbogen, Heim / Gast |
+| 33 / 34 | Fouls je Spieler, Heim / Gast (12 Plätze) |
+| 32, 56, 60 | Spielerlisten bzw. unklar, noch nicht ausgewertet |
+
+Daraus leitet der Empfänger in `status.json` ab: `phase` (`vor_spiel`, `spiel`, `pause`, `halbzeit`,
+`ende`), `pause`, `uhrzeit` und `auszeit_laeuft`. Ein eigenes Signal „Halbzeit“ sendet das Pult nicht;
+die Halbzeit ist die Pause, deren Countdown bei 5 Minuten oder mehr beginnt. Das Spielende ist
+Periode 4 (oder Verlängerung) bei 0,0 ohne folgende Pause und mit ungleichem Spielstand.
+
 **Aufzeichnung:** Der Dienst schreibt alles, was der Scorepad sendet, nach
 `/home/nbo/scorepad-logs/` – pro Tag `scorepad-JJJJ-MM-TT.log` (lesbar: Uhrzeit, Telegrammnummer,
 Statusbits, Inhalt; nur Änderungen; unbekannte Telegramme mit „NEU“) und `scorepad-JJJJ-MM-TT.bin`
