@@ -18,6 +18,11 @@ Aufruf:
                               (nur wenn sich ein Telegramm gegenüber seinem letzten Stand ändert;
                               unbekannte Nummern sind mit "NEU" markiert), dazu Verbindungen
     scorepad-JJJJ-MM-TT.bin   alle Rohdaten, zum Nachspielen mit scorepad-test.py --datei
+    liga-JJJJ-MM-TT.jsonl     der Datenstrom der Liga-Grafikseite (live.dbbl-data.de), eine JSON-Zeile
+                              pro Änderung (siehe --liga). Zum Auswerten, welche Werte die Liga liefert.
+
+--liga TOKEN | auto | aus   Token der Liga-Grafikseite. "auto" (Standard): aus /home/nbo/liga-token,
+                            sonst aus der url in /home/nbo/overlay-roi.html. Nur mit --protokoll.
 
 Nur Python-Standardbibliothek. Protokoll: Bodet 608264A "Network output and protocols",
 Kapitel 5 (Basketball).
@@ -25,6 +30,8 @@ Kapitel 5 (Basketball).
 import argparse
 import os
 import json
+import re
+import urllib.request
 import socket
 import subprocess
 import threading
@@ -119,6 +126,66 @@ class Protokoll:
             st, rest = format(msg[2] if len(msg) > 2 else 0, "08b"), msg[3:]
         inhalt = "".join(chr(b) if 0x20 <= b < 0x7f else "\\x%02x" % b for b in rest)
         self.zeile("%-2s %-12s status %s  |%s|  %s" % (nr, name, st, inhalt, msg.hex(" ")))
+
+
+# ---------------------------------------------------------------------------
+# Liga-Datenstrom mitschreiben (live.dbbl-data.de/stage.php, wie ihn die Grafikseite der Liga abfragt):
+#   ?json=1  schneller Poll (Scoreboard, Uhr, welche Grafik läuft)   - hier jede Sekunde
+#   ?data=1  alle Felder der Grafiken (Teamstatistik, Spielerin, ...) - hier alle 3 Sekunden
+# Geschrieben wird nur, was sich geändert hat. Ohne gewähltes Spiel wird nur alle 15 s gefragt.
+# ---------------------------------------------------------------------------
+LIGA_URL = "https://live.dbbl-data.de/stage.php"
+LIGA_FLUECHTIG = ("now", "now_ms")       # ändern sich bei jeder Antwort: für den Vergleich weglassen
+liga_info = {"an": False, "ok": False, "spiel": False, "zeilen": 0, "fehler": "", "letztes": 0.0}
+
+
+def liga_token(wert):
+    if wert and wert not in ("auto", "aus"):
+        return wert
+    try:
+        with open("/home/nbo/liga-token", encoding="utf-8") as f:
+            t = f.read().strip()
+            if t:
+                return t
+    except OSError:
+        pass
+    try:
+        with open("/home/nbo/overlay-roi.html", encoding="utf-8") as f:
+            m = re.search(r"live\.dbbl-data\.de/stage\.php\?token=([0-9a-fA-F]+)", f.read())
+            return m.group(1) if m else ""
+    except OSError:
+        return ""
+
+
+def liga_schleife(token, ordner):
+    liga_info["an"] = True
+    letzte = {}
+    naechste = {"json": 0.0, "data": 0.0}
+    while True:
+        jetzt = time.time()
+        for art, takt in (("json", 1), ("data", 3)):
+            if jetzt < naechste[art]:
+                continue
+            try:
+                url = "%s?%s=1&token=%s&_=%d" % (LIGA_URL, art, token, int(jetzt * 1000))
+                with urllib.request.urlopen(url, timeout=5) as r:
+                    d = json.loads(r.read().decode("utf-8"))
+                liga_info["ok"], liga_info["fehler"], liga_info["letztes"] = True, "", time.time()
+                if art == "data":
+                    liga_info["spiel"] = d.get("ok") is not False
+                vergleich = json.dumps({k: v for k, v in d.items() if k not in LIGA_FLUECHTIG}, sort_keys=True, ensure_ascii=False)
+                if letzte.get(art) != vergleich:
+                    letzte[art] = vergleich
+                    t = time.time()
+                    zeile = json.dumps({"zeit": time.strftime("%H:%M:%S", time.localtime(t)) + ".%03d" % int(t % 1 * 1000),
+                                        "art": art, "daten": d}, ensure_ascii=False)
+                    with open(os.path.join(ordner, time.strftime("liga-%Y-%m-%d.jsonl")), "a", encoding="utf-8") as f:
+                        f.write(zeile + "\n")
+                    liga_info["zeilen"] += 1
+            except Exception as e:           # Netz weg, Server aus: weiter versuchen, der Empfang läuft davon unberührt
+                liga_info["ok"], liga_info["fehler"] = False, str(e)[:120]
+            naechste[art] = time.time() + (takt if liga_info["spiel"] else 15)
+        time.sleep(0.2)
 
 
 protokoll = None
@@ -345,7 +412,8 @@ KONTROLLE = """<!doctype html><meta charset="utf-8"><meta name="viewport" conten
 <pre id="j" style="background:#222;padding:8px"></pre><script>
 async function f(){try{const s=await (await fetch('status.json',{cache:'no-store'})).json();
 document.getElementById('k').innerHTML=(s.verbunden?'<b style="color:#5f5">verbunden</b> mit '+s.gegenstelle:'<b style="color:#f55">nicht verbunden</b>')+
-' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+' &middot; '+s.verbindungen+' Verbindungen, '+s.bytes+' Bytes empfangen<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Phase '+(s.phase||'-')+(s.auszeit_laeuft?' &middot; AUSZEIT '+(s.auszeit_team||'')+' '+s.auszeit_rest:'')+' &middot; Wurfuhr '+(s.wurfuhr||'-');
+' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+' &middot; '+s.verbindungen+' Verbindungen, '+s.bytes+' Bytes empfangen<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Phase '+(s.phase||'-')+(s.auszeit_laeuft?' &middot; AUSZEIT '+(s.auszeit_team||'')+' '+s.auszeit_rest:'')+' &middot; Wurfuhr '+(s.wurfuhr||'-')+
+'<br>Liga-Daten: '+(!s.liga||!s.liga.an?'aus':(s.liga.ok?'<b style="color:#5f5">erreichbar</b>':'<b style="color:#f55">nicht erreichbar</b> '+s.liga.fehler)+(s.liga.ok?(s.liga.spiel?' &middot; Spiel gewählt':' &middot; kein Spiel gewählt'):'')+' &middot; '+s.liga.zeilen+' Zeilen mitgeschrieben');
 document.getElementById('j').textContent=JSON.stringify(s,null,2);}catch(e){document.getElementById('k').textContent='Fehler: '+e;}}
 f();setInterval(f,500);</script>"""
 
@@ -413,6 +481,7 @@ class Http(BaseHTTPRequestHandler):
                 d["alter_s"] = round(time.time() - info["letztes"], 1) if info["letztes"] else None
                 # Auszeit läuft: Countdown (Telegramm 19) kam in den letzten 2 s und ist nicht bei 0
                 d["auszeit_laeuft"] = auszeit_jetzt()
+                d["liga"] = dict(liga_info)
             body, typ = json.dumps(d, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
         elif pfad == "/":
             body, typ = KONTROLLE.encode("utf-8"), "text/html; charset=utf-8"
@@ -437,12 +506,20 @@ def main():
     ap.add_argument("--http", type=int, default=8090, help="Port für status.json (Standard 8090)")
     ap.add_argument("--mitschnitt", default="", help="alle empfangenen Daten roh in diese Datei anhängen (zum Nachspielen)")
     ap.add_argument("--protokoll", default="", help="Ordner: alles mit Uhrzeit mitschreiben, eine lesbare und eine Roh-Datei pro Tag")
+    ap.add_argument("--liga", default="auto", help="Token der Liga-Grafikseite zum Mitschreiben ihres Datenstroms (auto/aus/TOKEN, nur mit --protokoll)")
     ap.add_argument("--aktion", default="", help="Programm, das bei Phasenwechsel mit mikro-aus / mikro-an aufgerufen wird (z. B. /home/nbo/taste.sh)")
     a = ap.parse_args()
     global protokoll
     if a.protokoll:
         protokoll = Protokoll(a.protokoll)
         print("Protokoll in", a.protokoll, flush=True)
+    if a.protokoll and a.liga != "aus":
+        token = liga_token(a.liga)
+        if token:
+            threading.Thread(target=liga_schleife, args=(token, a.protokoll), daemon=True).start()
+            print("Liga-Datenstrom wird mitgeschrieben", flush=True)
+        else:
+            print("Liga-Datenstrom: kein Token gefunden (/home/nbo/liga-token oder overlay-roi.html)", flush=True)
     threading.Thread(target=tcp_server, args=(a.port, a.mitschnitt or None), daemon=True).start()
     if a.aktion:
         threading.Thread(target=aktion_schleife, args=(a.aktion,), daemon=True).start()

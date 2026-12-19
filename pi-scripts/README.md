@@ -252,6 +252,12 @@ Companion-Taste). In `journalctl -u scorepad-empfaenger` und im Log steht jeder 
 Statusbits, Inhalt; nur Änderungen; unbekannte Telegramme mit „NEU“) und `scorepad-JJJJ-MM-TT.bin`
 (roh, zum Nachspielen mit `scorepad-test.py --datei`). Ein Spiel sind wenige MB.
 
+Dazu schreibt er den **Datenstrom der Liga-Grafikseite** (live.dbbl-data.de) mit:
+`liga-JJJJ-MM-TT.jsonl`, eine JSON-Zeile pro Änderung (schneller Poll jede Sekunde, Grafik-Felder wie
+Teamstatistik und Spielerin alle 3 s; ohne gewähltes Spiel nur alle 15 s). Den Token liest er aus
+`/home/nbo/liga-token` oder, wenn es die Datei nicht gibt, aus der `url` in `overlay-roi.html`.
+Abschalten: `--liga aus`. Die Kontrollseite zeigt „Liga-Daten: erreichbar · Spiel gewählt · n Zeilen“.
+
 **Fehlersuche:** `journalctl -u scorepad-empfaenger -f` zeigt Verbindungen. Mitschnitt für
 später: Dienst stoppen, `python3 scorepad-empfaenger.py --mitschnitt spiel.bin` starten;
 nachspielen mit `python3 scorepad-test.py --datei spiel.bin`. Im Overlay wechselt **Q**
