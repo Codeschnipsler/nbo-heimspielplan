@@ -214,8 +214,10 @@ ein Handy im Hallen-WLAN muss `http://<Pi-Adresse>:8090/` öffnen können).
 
 Daraus leitet der Empfänger in `status.json` ab: `phase` (`vor_spiel`, `spiel`, `pause`, `halbzeit`,
 `ende`), `pause`, `uhrzeit` und `auszeit_laeuft`. Ein eigenes Signal „Halbzeit“ sendet das Pult nicht;
-die Halbzeit ist die Pause, deren Countdown bei 5 Minuten oder mehr beginnt. Das Spielende ist
-Periode 4 (oder Verlängerung) bei 0,0 ohne folgende Pause und mit ungleichem Spielstand.
+die Halbzeit ist die Pause, deren Countdown bei 5 Minuten oder mehr beginnt. Das Spielende sendet das Pult
+ebenfalls nicht eigens: Am Ende jeder Periode steht 0,0 mit Hupe; folgt noch eine Periode, startet
+etwa 2 s später der Pausen-Countdown. Als Ende gilt deshalb: ab Periode 4 (oder Verlängerung) 0,0,
+ungleicher Spielstand und 5 s lang keine Pause – so passt es auch für die U12 mit Achteln.
 
 **Im Overlay** (Quelle Scorepad) erscheint die Phase automatisch in der Zeit-Zelle, in Petrol statt
 der Periode: **PREGAME** mit dem Countdown zum Anpfiff, **TIMEOUT** mit den Sekunden der Auszeit,

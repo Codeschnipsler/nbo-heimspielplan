@@ -57,13 +57,19 @@ status = {
     #   "pause"      kurze Pause zwischen den Perioden (am Pult 2:00)
     #   "halbzeit"   lange Pause (Countdown startet bei 5 Minuten oder mehr, am Pult 15:00)
     #   "spiel"      Spielzeit
-    #   "ende"       Periode 4 oder Verlängerung abgelaufen, Uhr steht, Punkte ungleich
+    #   "ende"       ab Periode 4 bei 0,0, Punkte ungleich, und 5 s lang keine Pause (siehe ENDE_NACH_S)
     "phase": "",
     "pause": False,
     "uhrzeit": "",              # Uhrzeit des Pultes aus Telegramm 20, z. B. "19:30"
     "auszeit_laeuft": False,    # wird bei status.json aus dem letzten Telegramm 19 berechnet
 }
 _pause_start = {"min": 0}
+# Spielende: Am Ende JEDER Periode steht die Uhr auf 0,0 mit Hupe. Nach einer Periode, auf die noch eine
+# folgt, startet das Pult etwa 2 s später den Pausen-Countdown (Mitschnitt 19.12.: 19:49:43 -> 19:49:45).
+# Nach dem Spiel kommt nichts mehr. Deshalb gilt erst als Ende, was 5 s lang so bleibt (U12: kein END
+# nach dem 4. Achtel, weil dort die Pause beginnt).
+ENDE_NACH_S = 5
+_ende = {"seit": 0.0}
 _auszeit = {"zeit": 0.0}
 BEKANNT = {"18": "Zeit/Periode", "36": "Zehntel", "50": "Wurfuhr", "30": "Punkte", "31": "Fouls",
            "19": "Auszeit", "98": "Name Heim", "99": "Name Gast", "20": "Uhrzeit",
@@ -163,11 +169,17 @@ def auswerten(msg):
             _pause_start["min"] = zahl(msg[4:6]) if zeichen(msg[6]) != "D" else 0
         s["pause"] = pause
         if pause:
+            _ende["seit"] = 0.0
             s["phase"] = "vor_spiel" if not s["periode"] else ("halbzeit" if _pause_start["min"] >= 5 else "pause")
         else:
             abgelaufen = s["zeit"] in ("0.0", "0:00") and not s["uhr_laeuft"]
             spaet = s["periode"] == "OT" or (s["periode"].isdigit() and int(s["periode"]) >= 4)
-            s["phase"] = "ende" if abgelaufen and spaet and s["punkte"]["heim"] != s["punkte"]["gast"] else "spiel"
+            kandidat = abgelaufen and spaet and s["punkte"]["heim"] != s["punkte"]["gast"]
+            if not kandidat:
+                _ende["seit"] = 0.0
+            elif not _ende["seit"]:
+                _ende["seit"] = time.time()
+            s["phase"] = "spiel"           # "ende" setzt phase_jetzt() nach ENDE_NACH_S
         return True
     if nr == "20" and len(msg) >= 6:               # Uhrzeit des Pultes: HHMM (ab dem Statusbyte)
         hm = text(msg[2:6])
@@ -321,6 +333,13 @@ document.getElementById('j').textContent=JSON.stringify(s,null,2);}catch(e){docu
 f();setInterval(f,500);</script>"""
 
 
+def phase_jetzt():
+    """Phase für status.json; das Pult sendet nach dem Spiel nichts mehr, deshalb hier mit der Uhr prüfen."""
+    if status["phase"] == "spiel" and _ende["seit"] and time.time() - _ende["seit"] >= ENDE_NACH_S:
+        return "ende"
+    return status["phase"]
+
+
 class Http(BaseHTTPRequestHandler):
     def do_GET(self):
         pfad = self.path.split("?")[0]
@@ -334,6 +353,7 @@ class Http(BaseHTTPRequestHandler):
                 d["bytes"] = info["bytes"]
                 d["verbindungen"] = info["verbindungen"]
                 d["rohdaten"] = info["rohdaten"]
+                d["phase"] = phase_jetzt()
                 d["alter_s"] = round(time.time() - info["letztes"], 1) if info["letztes"] else None
                 # Auszeit läuft: Countdown (Telegramm 19) kam in den letzten 2 s und ist nicht bei 0
                 d["auszeit_laeuft"] = time.time() - _auszeit["zeit"] < 2 and zahl(status["auszeit_rest"].encode()) > 0
