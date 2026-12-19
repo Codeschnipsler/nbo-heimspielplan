@@ -4,7 +4,8 @@ After=network.target
 
 [Service]
 User=nbo
-ExecStart=/usr/bin/python3 /home/nbo/scorepad-empfaenger.py
+# --protokoll: alles, was der Scorepad sendet, mit Uhrzeit mitschreiben (eine Datei pro Tag)
+ExecStart=/usr/bin/python3 /home/nbo/scorepad-empfaenger.py --protokoll /home/nbo/scorepad-logs
 Restart=always
 RestartSec=3
 

@@ -11,12 +11,19 @@ nimmt die Telegramme an, prüft sie (LRC) und wertet sie aus.
     http://<pi>:8090/              Kontrollseite (z. B. vom Handy aus)
 
 Aufruf:
-    python3 scorepad-empfaenger.py [--port 4001] [--http 8090] [--mitschnitt datei.bin]
+    python3 scorepad-empfaenger.py [--port 4001] [--http 8090] [--mitschnitt datei.bin] [--protokoll ordner]
+
+--protokoll schreibt pro Tag zwei Dateien in den Ordner:
+    scorepad-JJJJ-MM-TT.log   lesbar: jedes Telegramm mit Uhrzeit, Nummer, Statusbits und Inhalt
+                              (nur wenn sich ein Telegramm gegenüber seinem letzten Stand ändert;
+                              unbekannte Nummern sind mit "NEU" markiert), dazu Verbindungen
+    scorepad-JJJJ-MM-TT.bin   alle Rohdaten, zum Nachspielen mit scorepad-test.py --datei
 
 Nur Python-Standardbibliothek. Protokoll: Bodet 608264A "Network output and protocols",
 Kapitel 5 (Basketball).
 """
 import argparse
+import os
 import json
 import socket
 import threading
@@ -46,6 +53,51 @@ status = {
     "letztes_foul": None,       # {"team": "heim", "nummer": "10", "fouls": 3}
     "neues_spiel": False,
 }
+BEKANNT = {"18": "Zeit/Periode", "36": "Zehntel", "50": "Wurfuhr", "30": "Punkte", "31": "Fouls",
+           "19": "Auszeit", "98": "Name Heim", "99": "Name Gast"}
+
+
+class Protokoll:
+    """Schreibt alles, was der Scorepad sendet, mit Uhrzeit mit (lesbar + roh), eine Datei pro Tag."""
+
+    def __init__(self, ordner):
+        self.ordner = ordner
+        self.letzte = {}                     # Telegrammnummer -> letzter Inhalt (nur Änderungen schreiben)
+        self.plock = threading.Lock()
+        os.makedirs(ordner, exist_ok=True)
+
+    def _datei(self, endung):
+        return os.path.join(self.ordner, time.strftime("scorepad-%Y-%m-%d") + endung)
+
+    def zeile(self, text):
+        t = time.time()
+        stempel = time.strftime("%H:%M:%S", time.localtime(t)) + ".%03d" % int(t % 1 * 1000)
+        with self.plock, open(self._datei(".log"), "a", encoding="utf-8") as f:
+            f.write(stempel + "  " + text + "\n")
+
+    def roh(self, data):
+        with self.plock, open(self._datei(".bin"), "ab") as f:
+            f.write(data)
+
+    def telegramm(self, frame, ok):
+        msg = frame[4:-2]
+        if not ok:
+            self.zeile("FEHLER   " + frame.hex(" "))
+            return
+        nr = text(msg[:2]) if len(msg) >= 2 else "??"
+        if self.letzte.get(nr) == msg:
+            return
+        self.letzte[nr] = msg
+        name = BEKANNT.get(nr, "NEU")
+        if nr in ("98", "99"):                # Namen: kein Statusbyte, alles ist Text
+            st, rest = "--------", msg[2:]
+        else:
+            st, rest = format(msg[2] if len(msg) > 2 else 0, "08b"), msg[3:]
+        inhalt = "".join(chr(b) if 0x20 <= b < 0x7f else "\\x%02x" % b for b in rest)
+        self.zeile("%-2s %-12s status %s  |%s|  %s" % (nr, name, st, inhalt, msg.hex(" ")))
+
+
+protokoll = None
 info = {"verbunden": False, "gegenstelle": "", "telegramme": 0, "fehler": 0, "letztes": 0.0, "start": time.time(),
         "bytes": 0, "verbindungen": 0, "rohdaten": ""}
 
@@ -141,6 +193,8 @@ class Zerleger:
         if self.mitschnitt:
             with open(self.mitschnitt, "ab") as f:
                 f.write(data)
+        if protokoll:
+            protokoll.roh(data)
         self.puffer += data
         ergebnisse = []
         while True:
@@ -165,6 +219,11 @@ class Zerleger:
         # Prüfsumme laut Handbuch über Adresse bis ETX. Die Beispiele zur Wurfuhr (Telegramm 50) im
         # Handbuch sind aber ohne ETX gerechnet - deshalb gilt auch diese Variante.
         ok = len(frame) >= 6 and frame[2] == STX and frame[-1] in (lrc(frame[1:-1]), lrc(frame[1:-2]))
+        if protokoll:
+            try:
+                protokoll.telegramm(frame, ok)
+            except Exception as e:           # Mitschreiben darf den Empfang nie stören
+                print("Protokoll:", e, flush=True)
         with lock:
             if not ok:
                 info["fehler"] += 1
@@ -186,6 +245,8 @@ def verbindung(conn, addr, mitschnitt):
         info["gegenstelle"] = addr[0]
         info["verbindungen"] += 1
     print("Scorepad verbunden:", addr[0], flush=True)
+    if protokoll:
+        protokoll.zeile("--- verbunden mit " + addr[0])
     try:
         while True:
             data = conn.recv(1024)
@@ -199,6 +260,8 @@ def verbindung(conn, addr, mitschnitt):
         with lock:
             info["verbunden"] = False
         print("Scorepad getrennt:", addr[0], flush=True)
+        if protokoll:
+            protokoll.zeile("--- getrennt")
 
 
 def tcp_server(port, mitschnitt):
@@ -264,7 +327,12 @@ def main():
     ap.add_argument("--port", type=int, default=4001, help="TCP-Port, auf den sich der Scorepad verbindet (Standard 4001)")
     ap.add_argument("--http", type=int, default=8090, help="Port für status.json (Standard 8090)")
     ap.add_argument("--mitschnitt", default="", help="alle empfangenen Daten roh in diese Datei anhängen (zum Nachspielen)")
+    ap.add_argument("--protokoll", default="", help="Ordner: alles mit Uhrzeit mitschreiben, eine lesbare und eine Roh-Datei pro Tag")
     a = ap.parse_args()
+    global protokoll
+    if a.protokoll:
+        protokoll = Protokoll(a.protokoll)
+        print("Protokoll in", a.protokoll, flush=True)
     threading.Thread(target=tcp_server, args=(a.port, a.mitschnitt or None), daemon=True).start()
     print("Status unter http://<diese-adresse>:%d/" % a.http, flush=True)
     ThreadingHTTPServer(("0.0.0.0", a.http), Http).serve_forever()

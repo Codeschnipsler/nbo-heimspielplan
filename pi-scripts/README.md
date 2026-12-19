@@ -196,6 +196,11 @@ verbinden, Scorepad per Kabel an den LAN-Anschluss. Das Hallen-WLAN darf kein Ga
 mit Client-Isolierung sein, sonst erreicht der Scorepad den Pi nicht (vorher prüfen:
 ein Handy im Hallen-WLAN muss `http://<Pi-Adresse>:8090/` öffnen können).
 
+**Aufzeichnung:** Der Dienst schreibt alles, was der Scorepad sendet, nach
+`/home/nbo/scorepad-logs/` – pro Tag `scorepad-JJJJ-MM-TT.log` (lesbar: Uhrzeit, Telegrammnummer,
+Statusbits, Inhalt; nur Änderungen; unbekannte Telegramme mit „NEU“) und `scorepad-JJJJ-MM-TT.bin`
+(roh, zum Nachspielen mit `scorepad-test.py --datei`). Ein Spiel sind wenige MB.
+
 **Fehlersuche:** `journalctl -u scorepad-empfaenger -f` zeigt Verbindungen. Mitschnitt für
 später: Dienst stoppen, `python3 scorepad-empfaenger.py --mitschnitt spiel.bin` starten;
 nachspielen mit `python3 scorepad-test.py --datei spiel.bin`. Im Overlay wechselt **Q**
