@@ -63,6 +63,7 @@ status = {
     "pause": False,
     "uhrzeit": "",              # Uhrzeit des Pultes aus Telegramm 20, z. B. "19:30"
     "auszeit_laeuft": False,    # wird bei status.json aus dem letzten Telegramm 19 berechnet
+    "auszeit_team": "",         # "heim"/"gast": wer die laufende Auszeit genommen hat ("" = noch unklar)
 }
 _pause_start = {"min": 0}
 # Spielende: Am Ende JEDER Periode steht die Uhr auf 0,0 mit Hupe. Nach einer Periode, auf die noch eine
@@ -71,7 +72,9 @@ _pause_start = {"min": 0}
 # nach dem 4. Achtel, weil dort die Pause beginnt).
 ENDE_NACH_S = 5
 _ende = {"seit": 0.0}
-_auszeit = {"zeit": 0.0}
+# Telegramm 19: msg[3] = Auszeiten Heim, msg[4] = Auszeiten Gast. Die Ziffer der Mannschaft, die die
+# Auszeit nimmt, blinkt (alter/neuer Stand im Wechsel). Daran erkennen wir das Team.
+_auszeit = {"zeit": 0.0, "heim": set(), "gast": set()}
 BEKANNT = {"18": "Zeit/Periode", "36": "Zehntel", "50": "Wurfuhr", "30": "Punkte", "31": "Fouls",
            "19": "Auszeit", "98": "Name Heim", "99": "Name Gast", "20": "Uhrzeit",
            "37": "Nummern Heim", "38": "Nummern Gast", "33": "Spielerfouls H", "34": "Spielerfouls G",
@@ -214,7 +217,16 @@ def auswerten(msg):
         return True
     if nr == "19" and len(msg) >= 7:               # Auszeit-Countdown
         s["auszeit_rest"] = text(msg[5:7]).strip()
-        _auszeit["zeit"] = time.time()
+        jetzt = time.time()
+        if jetzt - _auszeit["zeit"] > 3:              # neue Auszeit
+            _auszeit["heim"], _auszeit["gast"] = set(), set()
+            s["auszeit_team"] = ""
+        _auszeit["zeit"] = jetzt
+        _auszeit["heim"].add(msg[3])
+        _auszeit["gast"].add(msg[4])
+        h, g = len(_auszeit["heim"]) > 1, len(_auszeit["gast"]) > 1
+        if h != g:
+            s["auszeit_team"] = "heim" if h else "gast"
         return True
     if nr in ("98", "99") and len(msg) >= 3:       # Mannschaftsnamen
         s["namen"]["heim" if nr == "98" else "gast"] = text(msg[2:20]).strip()
@@ -329,7 +341,7 @@ KONTROLLE = """<!doctype html><meta charset="utf-8"><meta name="viewport" conten
 <pre id="j" style="background:#222;padding:8px"></pre><script>
 async function f(){try{const s=await (await fetch('status.json',{cache:'no-store'})).json();
 document.getElementById('k').innerHTML=(s.verbunden?'<b style="color:#5f5">verbunden</b> mit '+s.gegenstelle:'<b style="color:#f55">nicht verbunden</b>')+
-' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+' &middot; '+s.verbindungen+' Verbindungen, '+s.bytes+' Bytes empfangen<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Phase '+(s.phase||'-')+(s.auszeit_laeuft?' &middot; AUSZEIT '+s.auszeit_rest:'')+' &middot; Wurfuhr '+(s.wurfuhr||'-');
+' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+' &middot; '+s.verbindungen+' Verbindungen, '+s.bytes+' Bytes empfangen<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Phase '+(s.phase||'-')+(s.auszeit_laeuft?' &middot; AUSZEIT '+(s.auszeit_team||'')+' '+s.auszeit_rest:'')+' &middot; Wurfuhr '+(s.wurfuhr||'-');
 document.getElementById('j').textContent=JSON.stringify(s,null,2);}catch(e){document.getElementById('k').textContent='Fehler: '+e;}}
 f();setInterval(f,500);</script>"""
 

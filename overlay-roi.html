@@ -53,8 +53,9 @@ const DEFAULTS = {
   // Scorepad (pi-scripts/scorepad-empfaenger.py auf dem Pi)
   scorepad: 'http://localhost:8090/status.json',   // 'aus' = nicht benutzen
   phasen: 'an',                // Scorepad: PREGAME / TIMEOUT / PAUSE / HALFTIME / END automatisch anzeigen ('aus' = nie)
-  foulart: 'kaestchen',
-  foulgroesse: 1,               // Foul-Kästchen: 1 = Größe wie in der Liga-Vorlage, 1.5 = anderthalbmal so groß        // Teamfouls bei Scorepad-Daten: 'kaestchen' (5 Kästchen wie in der Liga-Vorlage) oder 'zahl'
+  timeoutbalken: 'an',          // Scorepad: bei einer Auszeit animierter Balken "TIMEOUT <TEAM>" über dem Scoreboard wie bei der Liga ('aus' = nie)
+  foulart: 'kaestchen',         // Teamfouls bei Scorepad-Daten: 'kaestchen' (5 Kästchen wie in der Liga-Vorlage) oder 'zahl'
+  foulgroesse: 1,               // Foul-Kästchen: 1 = Größe wie in der Liga-Vorlage, 1.5 = anderthalbmal so groß
   maxalter: 5,                  // so viele Sekunden ohne Telegramm (und ohne Verbindung), dann nächste Quelle
 
   // USB-Kamera (Kalibrierung: D, dann S bis "KAMERA" bzw. "ECKEN")
@@ -648,6 +649,65 @@ function spielphase() {
   return { oben: t, unten: sp.phase === 'ende' ? '' : (sp.zeit || '') };   // Pausen: Countdown des Pultes
 }
 
+// Timeout-Balken wie in der Liga-Grafik (Mitschnitt des Liga-Streams): bei einer Auszeit fährt über dem
+// Scoreboard ein Balken in Kastenfarbe von links nach rechts auf (eine Zeile hoch, vom linken Streifen bis
+// zum Ende der Zeit-Zelle), dann erscheint "TIMEOUT" in Petrol (gesperrt, mit Lichtlauf über die Buchstaben)
+// und der Name der Mannschaft in Weiß. Am Ende der Auszeit fährt er wieder zu. Die Mannschaft erkennt der
+// Empfänger an der blinkenden Auszeit-Ziffer im Telegramm 19 (auszeit_team).
+const TO_AUF = 600, TO_TEXT = 300, TO_ZU = 350;   // ms: Aufziehen, Text einblenden, Zuziehen
+const toBalken = { an: false, seit: 0, zu: 0 };
+function auszeitLaeuft() { return cfg.phasen !== 'aus' && !!sp && !!sp.auszeit_laeuft; }   // global: draw() hat ein eigenes sp
+function timeoutBalkenAktiv() { return !!toBalken.seit; }   // läuft gerade eine Animation bzw. steht der Balken?
+function drawTimeoutBalken(W, H, sichtbar) {
+  const jetzt = performance.now();
+  if (sichtbar && !toBalken.an) { toBalken.an = true; toBalken.seit = jetzt - (toBalken.zu ? Math.max(0, TO_ZU - (jetzt - toBalken.zu)) / TO_ZU * TO_AUF : 0); toBalken.zu = 0; }
+  if (!sichtbar && toBalken.an) { toBalken.an = false; toBalken.zu = jetzt; }
+  if (!toBalken.seit) return;
+  let auf;   // 0..1: wie weit der Balken offen ist
+  if (toBalken.an) auf = Math.min(1, (jetzt - toBalken.seit) / TO_AUF);
+  else { auf = Math.max(0, 1 - (jetzt - toBalken.zu) / TO_ZU) * Math.min(1, (toBalken.zu - toBalken.seit) / TO_AUF); if (auf <= 0) { toBalken.seit = 0; toBalken.zu = 0; return; } }
+  const li = items.find(x => x.name === 'Streifen links'), na = items.find(x => x.name === 'Kasten Namen');
+  const ze = items.find(x => x.name === 'Kasten Zeit'), nh = items.find(x => x.name === 'Name Heim');
+  if (!li || !na || !ze) return;
+  const zeile = na.d[3] / 100 * H / 2;                 // eine Zeile des Scoreboards
+  const x0 = li.d[0] / 100 * W, x1 = (ze.d[0] + ze.d[2]) / 100 * W;
+  const h = Math.round(zeile), y0 = Math.round(na.d[1] / 100 * H - zeile * 8 / 64 - h);   // Luft wie zwischen den Kästen der Vorlage
+  const w = (x1 - x0) * (1 - Math.pow(1 - auf, 3));     // weich auslaufend
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  ctx.fillStyle = cfg.plate; ctx.fillRect(x0, y0, x1 - x0, h);
+  const haar = Math.max(1, Math.round(H / 1080));
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = haar; ctx.strokeRect(x0 + haar / 2, y0 + haar / 2, x1 - x0 - haar, h - haar);
+  // Text erst, wenn der Balken offen ist
+  const ta = toBalken.an ? Math.max(0, Math.min(1, (jetzt - toBalken.seit - TO_AUF) / TO_TEXT)) : auf;
+  if (ta > 0) {
+    const size = (nh ? nh.d[3] : 4.4) / 100 * H * 0.82;
+    const tx0 = nh ? nh.d[0] / 100 * W : x0 + zeile * 24 / 64, ty = y0 + h / 2 + size * 0.04;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    // TIMEOUT: gesperrt (wie in der Liga-Grafik), Lichtlauf von links nach rechts über die Buchstaben
+    ctx.font = '500 ' + size + 'px ' + FONT;
+    const sperr = size * 0.16, wort = 'TIMEOUT', t = jetzt / 1000;
+    let x = tx0;
+    for (let i = 0; i < wort.length; i++) {
+      const welle = 0.5 + 0.5 * Math.cos(2 * Math.PI * (t / 1.8 - i / 9));
+      ctx.globalAlpha = ta * (0.4 + 0.6 * welle);
+      ctx.fillStyle = 'rgb(' + PETROL.map(c => Math.round(c + (255 - c) * 0.25 * welle)).join(',') + ')';
+      ctx.fillText(wort[i], x, ty);
+      x += ctx.measureText(wort[i]).width + sperr;
+    }
+    const team = sp && sp.auszeit_team === 'heim' ? heimLabel(currentGame()) : sp && sp.auszeit_team === 'gast' ? gastLabel(currentGame()) : '';
+    if (team) {
+      ctx.globalAlpha = ta;
+      ctx.font = '700 ' + size + 'px ' + FONT; ctx.fillStyle = '#ffffff';
+      let tt = team; const rest = x1 - zeile * 24 / 64 - (x + size * 0.3);
+      while (ctx.measureText(tt).width > rest && tt.length > 1) tt = tt.slice(0, -1);
+      if (tt !== team) tt = tt.slice(0, -1) + '…';
+      ctx.fillText(tt, x + size * 0.3, ty);
+    }
+  }
+  ctx.restore();
+}
+
 /* ---------- Welche Quelle liefert gerade die Zahlen? ---------- */
 // Ein Videogerät gilt als bereit, wenn sein Bild läuft (Kamera abgezogen = Spur beendet).
 function videoBereit(v) {
@@ -1035,6 +1095,8 @@ function draw() {
       }
     }
   }
+  // 2b. Timeout-Balken (nur mit Scorepad-Daten, die Auszeit kennt nur das Pult)
+  drawTimeoutBalken(W, H, !aus && qa === 'scorepad' && cfg.timeoutbalken !== 'aus' && auszeitLaeuft());
   // 3. Banner oben: Standardbanner, darüber (falls auf GitHub vorhanden) das Sponsorbild. Nur am Spieltag, im Kalibrier-Modus immer.
   const sp = items.find(r => r.bild);
   if (sp && (debug || (sponsorAn && istSpieltag()))) {
@@ -1129,7 +1191,7 @@ function drawDebugKamera(W, H) {
 function zeichne() {
   try { draw(); } catch (e) { console.error(e); }
   const qa = aktiveQuelle();
-  setTimeout(zeichne, qa === 'scorepad' ? 100 : qa === 'kamera' ? 1000 / cfg.kfps : 1000 / cfg.fps);
+  setTimeout(zeichne, timeoutBalkenAktiv() ? 40 : qa === 'scorepad' ? 100 : qa === 'kamera' ? 1000 / cfg.kfps : 1000 / cfg.fps);
 }
 setTimeout(zeichne, 200);
 

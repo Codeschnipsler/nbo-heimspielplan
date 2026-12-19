@@ -205,7 +205,7 @@ ein Handy im Hallen-WLAN muss `http://<Pi-Adresse>:8090/` öffnen können).
 | 50 | Wurfuhr |
 | 30 | Punkte |
 | 31 | Teamfouls und letztes Einzelfoul (Nummer, Anzahl) |
-| 19 | Auszeit-Countdown 60 → 0 |
+| 19 | Auszeit-Countdown 60 → 0; Zeichen 3/4 = Auszeiten Heim/Gast, die Ziffer der Mannschaft mit der Auszeit blinkt |
 | 20 | Uhrzeit des Pultes (jede Minute) |
 | 98 / 99 | Mannschaftsnamen (Latin-1, mit Umlauten) |
 | 37 / 38 | Trikotnummern auf dem Spielberichtsbogen, Heim / Gast |
@@ -223,6 +223,11 @@ ungleicher Spielstand und 5 s lang keine Pause – so passt es auch für die U12
 der Periode: **PREGAME** mit dem Countdown zum Anpfiff, **TIMEOUT** mit den Sekunden der Auszeit,
 **PAUSE** und **HALFTIME** mit dem Pausen-Countdown, **END** nach dem Spiel. In allen diesen Phasen ist
 die Wurfuhr ausgeblendet (ihr Kasten wird zum schmalen Petrol-Streifen wie links, wie mit Taste W). Ausschalten: `overlay-roi.html?phasen=aus`.
+
+**Timeout-Balken wie bei der Liga:** Bei einer Auszeit fährt über dem Scoreboard ein Balken auf (vom
+linken Streifen bis zum Ende der Zeit-Zelle) mit **TIMEOUT** in Petrol (mit Lichtlauf) und dem Namen der
+Mannschaft, die die Auszeit genommen hat; nach der Auszeit fährt er wieder zu. Die Mannschaft erkennt der
+Empfänger an der blinkenden Auszeit-Ziffer (`auszeit_team` in status.json). Ausschalten: `?timeoutbalken=aus`.
 
 **Hallenmikro automatisch:** Der Empfänger ruft bei jedem Phasenwechsel `taste.sh mikro-aus`
 (PREGAME, TIMEOUT, PAUSE, HALFTIME, END) bzw. `taste.sh mikro-an` (Spiel) auf – nur beim Wechsel,
