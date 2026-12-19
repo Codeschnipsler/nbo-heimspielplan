@@ -657,12 +657,13 @@ function spielphase() {
 // Empfänger an der blinkenden Auszeit-Ziffer im Telegramm 19 (auszeit_team).
 const TO_AUF = 600, TO_TEXT = 300, TO_ZU = 350;   // ms: Aufziehen, Text einblenden, Zuziehen
 const toBalken = { an: false, seit: 0, zu: 0 };
-// Foul-Balken: rechts neben dem Scoreboard, so hoch wie das Scoreboard und aufgebaut wie dessen linker Teil
-// (Petrol-Streifen + Kasten so breit wie der Namenskasten). Oben "FOUL" in Petrol (mit Lichtlauf) und die
+// Foul-Balken: rechtsbündig (rechter Rand wie beim Banner oben), so hoch wie das Scoreboard und aufgebaut wie
+// dessen linker Teil, nur gespiegelt (Kasten so breit wie der Namenskasten + Petrol-Streifen rechts außen).
+// Fährt von rechts nach links auf. Oben "FOUL" in Petrol (mit Lichtlauf) und die
 // Mannschaft, unten die Trikotnummer und die Fouls des Spielers als fünf Kästchen (5. Foul rot).
 // Daten: letztes_foul vom Empfänger (das Pult zeigt das letzte Foul etwa 6 s lang). Mindestens FOUL_MIN ms.
 const FOUL_MIN = 5000;
-const foulBalken = { an: false, seit: 0, zu: 0, foul: null, x0: 0, gezeigt: 0 };
+const foulBalken = { an: false, seit: 0, zu: 0, foul: null, gezeigt: 0 };
 function letztesFoul() { return cfg.foulbalken !== 'aus' && sp && sp.letztes_foul && sp.letztes_foul.nummer ? sp.letztes_foul : null; }
 function drawFoulBalken(W, H, foul, wurfAus, erlaubt) {
   const jetzt = performance.now(), b = foulBalken;
@@ -676,27 +677,26 @@ function drawFoulBalken(W, H, foul, wurfAus, erlaubt) {
   if (sichtbar && !b.an) {
     b.an = true; b.seit = jetzt - (b.zu ? Math.max(0, TO_ZU - (jetzt - b.zu)) / TO_ZU * TO_AUF : 0); b.zu = 0;
   }
-  // Position: direkt hinter dem Wurfuhr-Kasten (bzw. dem schmalen Streifen, wenn sie aus ist), Luft wie zwischen den Kästen
-  const luft = ze.d[0] - (pu.d[0] + pu.d[2]);
-  const wEnde = wurfAus ? ze.d[0] + ze.d[2] + Math.max(0, na.d[0] - (li.d[0] + li.d[2])) + li.d[2] : wu.d[0] + wu.d[2];
-  b.x0 = wEnde + luft;
   if (!sichtbar && b.an) { b.an = false; b.zu = jetzt; }
   if (!b.seit || !b.foul) return;
   let auf;
   if (b.an) auf = Math.min(1, (jetzt - b.seit) / TO_AUF);
   else { auf = Math.max(0, 1 - (jetzt - b.zu) / TO_ZU) * Math.min(1, (b.zu - b.seit) / TO_AUF); if (auf <= 0) { b.seit = 0; b.zu = 0; return; } }
   const f = b.foul;
-  const x0 = b.x0 / 100 * W, y0 = na.d[1] / 100 * H, h = na.d[3] / 100 * H;
+  // Rechter Rand: wie der Banner oben (sonst spiegelbildlich zum linken Rand des Scoreboards)
+  const bn = items.find(x => x.bild);
+  const xr = (bn ? bn.d[0] + bn.d[2] : 100 - li.d[0]) / 100 * W, y0 = na.d[1] / 100 * H, h = na.d[3] / 100 * H;
   const sw = li.d[2] / 100 * W, sl = Math.max(0, na.d[0] - (li.d[0] + li.d[2])) / 100 * W, kw = na.d[2] / 100 * W;
-  const x1 = x0 + sw + sl + kw, zeile = h / 2;
+  const x0 = xr - sw - sl - kw, x1 = x0 + kw, zeile = h / 2;   // x0..x1 = Kasten, rechts davon der Streifen
+  const ww = (xr - x0) * (1 - Math.pow(1 - auf, 3));
   ctx.save();
-  ctx.beginPath(); ctx.rect(x0, y0, (x1 - x0) * (1 - Math.pow(1 - auf, 3)), h); ctx.clip();
-  ctx.fillStyle = 'rgb(' + PETROL.join(',') + ')'; ctx.fillRect(x0, y0, sw, h);
-  ctx.fillStyle = cfg.plate; ctx.fillRect(x0 + sw + sl, y0, kw, h);
+  ctx.beginPath(); ctx.rect(xr - ww, y0, ww, h); ctx.clip();
+  ctx.fillStyle = cfg.plate; ctx.fillRect(x0, y0, kw, h);
+  ctx.fillStyle = 'rgb(' + PETROL.join(',') + ')'; ctx.fillRect(xr - sw, y0, sw, h);
   const ta = b.an ? Math.max(0, Math.min(1, (jetzt - b.seit - TO_AUF) / TO_TEXT)) : auf;
   if (ta > 0) {
     const size = (nh ? nh.d[3] : 4.4) / 100 * H * 0.82;
-    const tx0 = x0 + sw + sl + (nh ? (nh.d[0] - na.d[0]) / 100 * W : zeile * 24 / 64);
+    const tx0 = x0 + (nh ? (nh.d[0] - na.d[0]) / 100 * W : zeile * 24 / 64);
     const rechts = x1 - zeile * 24 / 64;
     const nhY = nh ? (nh.d[1] - na.d[1]) / 100 * H + nh.d[3] / 100 * H / 2 : zeile / 2;   // Mitte der oberen Zeile wie beim Namen
     const ty1 = y0 + nhY + size * 0.04, ty2 = ty1 + zeile;

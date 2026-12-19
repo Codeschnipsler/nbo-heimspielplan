@@ -229,8 +229,8 @@ linken Streifen bis zum Ende der Zeit-Zelle) mit **TIMEOUT** in Petrol (mit Lich
 Mannschaft, die die Auszeit genommen hat; nach der Auszeit fährt er wieder zu. Die Mannschaft erkennt der
 Empfänger an der blinkenden Auszeit-Ziffer (`auszeit_team` in status.json). Ausschalten: `?timeoutbalken=aus`.
 
-**Foul-Balken:** Nach jedem Foul fährt rechts neben dem Scoreboard ein Balken auf, so hoch wie das
-Scoreboard und aufgebaut wie dessen linker Teil: oben **FOUL** und die Mannschaft, unten die Trikotnummer
+**Foul-Balken:** Nach jedem Foul fährt am rechten Bildrand (bündig mit dem Banner oben) ein Balken von
+rechts auf, so hoch wie das Scoreboard und aufgebaut wie dessen linker Teil, nur gespiegelt: oben **FOUL** und die Mannschaft, unten die Trikotnummer
 und die Fouls des Spielers als fünf Kästchen (das 5. rot). Das Pult zeigt das letzte Foul im Telegramm 31
 etwa 6 s lang (`letztes_foul` in status.json), der Balken steht mindestens 5 s. Ausschalten: `?foulbalken=aus`.
 Wer einen Korb erzielt, sendet das Pult nicht (die Punkte werden nur pro Mannschaft erfasst).
