@@ -231,8 +231,12 @@ HTTP-Schnittstelle von Companion (auf dem Pi, Port 8000) zwei Tasten. Einmalig i
 
 | Taste | Ort (Seite/Zeile/Spalte) | Aktion |
 |---|---|---|
-| Mikro aus | 1/3/4 | ATEM: *Fairlight Audio: Mix option* – Eingang Mic 1 (1301) – **Off** (oder das Makro der Taste „Hallen Micro“, das ausschaltet) |
-| Mikro an | 1/4/4 | dasselbe mit **On** |
+| Mikro aus | 1/3/4 | ATEM: *Run macro* – Makro **4** „HallenMic aus“ |
+| Mikro an | 1/4/4 | ATEM: *Run macro* – Makro **2** „HallenMic ein“ |
+
+(Companion zählt die Makros ab 1, ATEM Software Control ab 0: dort sind es 3 und 1. Beide Makros
+setzen am Eingang „ExternalMic“ (1301) die Fairlight-Mix-Option auf Off bzw. On, genau wie die
+Taste „Hallen Micro“.)
 
 Andere Orte: in `taste.sh` `MIKRO_AUS_TASTE` / `MIKRO_AN_TASTE` ändern. Prüfen:
 `/home/nbo/taste.sh mikro-aus` und `mikro-an`. Automatik aus/an: `taste.sh mikro-auto` (z. B. als
