@@ -258,6 +258,10 @@ Teamstatistik und Spielerin alle 3 s; ohne gewähltes Spiel nur alle 15 s). Den 
 `/home/nbo/liga-token` oder, wenn es die Datei nicht gibt, aus der `url` in `overlay-roi.html`.
 Abschalten: `--liga aus`. Die Kontrollseite zeigt „Liga-Daten: erreichbar · Spiel gewählt · n Zeilen“.
 
+**Grundsatz:** Alles im Overlay muss mit den Daten des Scorepads allein funktionieren. Den Liga-Datenstrom
+gibt es nur bei Spielen der 2. DBBL; er darf Einblendungen nur ergänzen (z. B. den Namen zur
+Trikotnummer), nie Voraussetzung sein. Ohne Liga-Daten wird nur alle 15 s nachgefragt, sonst ändert sich nichts.
+
 **Fehlersuche:** `journalctl -u scorepad-empfaenger -f` zeigt Verbindungen. Mitschnitt für
 später: Dienst stoppen, `python3 scorepad-empfaenger.py --mitschnitt spiel.bin` starten;
 nachspielen mit `python3 scorepad-test.py --datei spiel.bin`. Im Overlay wechselt **Q**
