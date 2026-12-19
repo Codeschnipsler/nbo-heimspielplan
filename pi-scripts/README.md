@@ -221,8 +221,8 @@ ungleicher Spielstand und 5 s lang keine Pause – so passt es auch für die U12
 
 **Im Overlay** (Quelle Scorepad) erscheint die Phase automatisch in der Zeit-Zelle, in Petrol statt
 der Periode: **PREGAME** mit dem Countdown zum Anpfiff, **TIMEOUT** mit den Sekunden der Auszeit,
-**PAUSE** und **HALFTIME** mit dem Pausen-Countdown, **END** nach dem Spiel. In den Pausen bleibt die
-Wurfuhr leer. Ausschalten: `overlay-roi.html?phasen=aus`.
+**PAUSE** und **HALFTIME** mit dem Pausen-Countdown, **END** nach dem Spiel. In allen diesen Phasen ist
+die Wurfuhr ausgeblendet (ihr Kasten wird zum schmalen Petrol-Streifen wie links, wie mit Taste W). Ausschalten: `overlay-roi.html?phasen=aus`.
 
 **Hallenmikro automatisch:** Der Empfänger ruft bei jedem Phasenwechsel `taste.sh mikro-aus`
 (PREGAME, TIMEOUT, PAUSE, HALFTIME, END) bzw. `taste.sh mikro-an` (Spiel) auf – nur beim Wechsel,

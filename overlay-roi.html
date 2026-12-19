@@ -943,8 +943,9 @@ function drawText(r, W, H, str) {
 function draw() {
   const W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
-  // Wurfuhr aus: mit Taste W, und immer bei der Kamera (die 24-Sek-Uhr steht nicht auf der Tafel)
-  const wurfAus = wurfAusTaste || aktiveQuelle() === 'kamera';
+  // Wurfuhr aus (Kasten wird zum schmalen Petrol-Streifen wie links): mit Taste W, immer bei der Kamera
+  // (die 24-Sek-Uhr steht nicht auf der Tafel) und mit Scorepad in allen Pausen (PREGAME, TIMEOUT, PAUSE, HALFTIME, END)
+  const wurfAus = wurfAusTaste || aktiveQuelle() === 'kamera' || (aktiveQuelle() === 'scorepad' && !!spielphase());
   // Wurfuhr-Warnung (nur mit Scorepad-Daten, da ist der Wert bekannt): bei 5 s und weniger Kasten in Orange.
   // Leerer Wert (Uhr dunkel, zwischen den Vierteln) = keine Warnung.
   const wurfWert = aktiveQuelle() === 'scorepad' ? scorepadWert('Wurfuhr') : '';
@@ -983,7 +984,6 @@ function draw() {
         continue;
       }
       if (ph && r.name === 'Zeit') { drawZahl(Object.assign({}, r, { recolor: r.krecolor || r.recolor }), W, H, ph.unten); continue; }
-      if (ph && ph.oben !== 'TIMEOUT' && r.name === 'Wurfuhr') continue;   // in Pausen keine Wurfuhr-Zahl
       // Periode in der Akzentfarbe wie in der Liga-Vorlage (sb-viertel), alles andere wie eingestellt
       const rr = Object.assign({}, r, { recolor: r.name === 'Periode' ? PETROL : (r.krecolor || r.recolor) });
       if (cfg.foulart !== 'zahl' && (r.name === 'Fouls Heim' || r.name === 'Fouls Gast')) { const fw = scorepadWert(r.name); if (fw !== '') drawFoulKaestchen(rr, W, H, fw); }
