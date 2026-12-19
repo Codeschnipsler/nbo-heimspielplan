@@ -1010,10 +1010,9 @@ function draw() {
     const gg = currentGame(), jug = istJugend(gg);
     for (const img of [defaultImg, jug ? jugendImg : sponsorImg]) {
       if (!img) continue;
-      const refH = Math.min(img.height, img.width * 195 / 2400);   // Bannerhöhe; was darunter liegt (z. B. großes Logo), ragt transparent über das Banner hinaus
-      const k = Math.min(bw2 / img.width, bh2 / refH);
+      const k = Math.min(bw2 / img.width, bh2 / img.height);
       const iw = img.width * k, ih = img.height * k;
-      const ox = bx + (bw2 - iw) / 2, oy = by + (bh2 - refH * k) / 2;
+      const ox = bx + (bw2 - iw) / 2, oy = by + (bh2 - ih) / 2;
       ctx.drawImage(img, ox, oy, iw, ih);
       if (jug && img === jugendImg) jugendText(gg, ox, oy, k);
     }
