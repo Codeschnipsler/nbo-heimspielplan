@@ -203,7 +203,8 @@ die Datenquelle (Scorepad → Kamera → HDMI); die Hilfe (H) im Kalibrier-Modus
 Scorepad-Status.
 
 Teamfouls zeigt das Overlay bei Scorepad-Daten wie die Liga-Vorlage als fünf Kästchen
-(pro Foul eins gefüllt); als Zahl mit `overlay-roi.html?foulart=zahl`.
+(pro Foul eins im Akzent, ab dem 5. Foul der fünfte in Signalrot); als Zahl mit
+`overlay-roi.html?foulart=zahl`.
 
 Ausgewertet werden (Basketball): Spielzeit (in der letzten Minute mit Zehnteln), Periode,
 Punkte, Teamfouls, Auszeiten, Wurfuhr, Hupe, Mannschaftsnamen. Das Handbuch liegt als

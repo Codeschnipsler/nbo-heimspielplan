@@ -611,20 +611,25 @@ function drawZahl(r, W, H, str) {
   ctx.fillText(str, x + w / 2, y + h / 2 + size * 0.04);
 }
 
-// Teamfouls wie in der Liga-Vorlage: fünf quadratische Kästchen nebeneinander, pro Foul eins gefüllt (ab 5 alle).
+// Teamfouls wie in der Liga-Vorlage (DBBL scoreboard.css, "Teamfouls"): fünf quadratische Kästen,
+// bei 1920 px Bildbreite 16 px groß mit 4 px Luft, rechtsbündig. Frei = nur Haarlinie (Weiß 18 %),
+// belegt = Akzentfarbe. Ab dem 5. Foul (Strafsituation) die ersten vier im Akzent, der fünfte in Signalrot.
+const FOUL_STRAF = '#d92b3f';
 function drawFoulKaestchen(r, W, H, n) {
   n = Math.max(0, Math.min(5, parseInt(n, 10) || 0));
   const x = r.d[0] / 100 * W, y = r.d[1] / 100 * H, w = r.d[2] / 100 * W, h = r.d[3] / 100 * H;
-  const abst = 0.35;                                         // Abstand zwischen den Kästchen, im Verhältnis zur Kästchenbreite
-  const a = Math.max(3, Math.min(h * 0.55, w / (5 + 4 * abst)));
-  const g = a * abst, gesamt = 5 * a + 4 * g;
-  const x0 = Math.round(x + (w - gesamt) / 2), y0 = Math.round(y + (h - a) / 2);
-  const farbe = 'rgb(' + (r.recolor || PETROL).join(',') + ')';
-  const lw = Math.max(1, Math.round(a * 0.14));
+  const k = W / 1920;
+  let a = 16 * k, g = 4 * k;
+  const passt = Math.min(1, h / a, w / (5 * a + 4 * g));   // falls das Feld kleiner ist
+  a *= passt; g *= passt;
+  const x0 = x + w - (5 * a + 4 * g), y0 = Math.round(y + (h - a) / 2);
+  const akzent = 'rgb(' + (r.recolor || PETROL).join(',') + ')';
+  const haar = Math.max(1, Math.round(H / 1080));
+  const ka = Math.max(3, Math.round(a));
   for (let i = 0; i < 5; i++) {
-    const kx = Math.round(x0 + i * (a + g)), ka = Math.round(a);
-    if (i < n) { ctx.fillStyle = farbe; ctx.fillRect(kx, y0, ka, ka); }
-    else { ctx.strokeStyle = farbe; ctx.lineWidth = lw; ctx.strokeRect(kx + lw / 2, y0 + lw / 2, ka - lw, ka - lw); }
+    const kx = Math.round(x0 + i * (a + g));
+    if (i < n) { ctx.fillStyle = (n >= 5 && i === 4) ? FOUL_STRAF : akzent; ctx.fillRect(kx, y0, ka, ka); }
+    else { ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = haar; ctx.strokeRect(kx + haar / 2, y0 + haar / 2, ka - haar, ka - haar); }
   }
 }
 
