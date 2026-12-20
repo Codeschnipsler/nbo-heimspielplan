@@ -1,5 +1,5 @@
 {
- "erzeugt": "2026-12-20T15:32:31.854762+01:00",
+ "erzeugt": "2026-12-20T21:35:53.515134+01:00",
  "ligen": [
   {
    "team": "1. Damen",
@@ -11,13 +11,13 @@
     {
      "rang": 1,
      "team": "VfL VIACTIV-AstroLadies Bochum",
-     "spiele": 10,
-     "siege": 9,
+     "spiele": 11,
+     "siege": 10,
      "niederlagen": 1,
-     "koerbe": 655,
-     "gegenKoerbe": 519,
-     "korbdiff": 136,
-     "gewinnpunkte": 18,
+     "koerbe": 761,
+     "gegenKoerbe": 557,
+     "korbdiff": 204,
+     "gewinnpunkte": 20,
      "verlustpunkte": 2,
      "eigenes": false
     },
@@ -154,14 +154,14 @@
     {
      "rang": 12,
      "team": "SCALA Hamburg",
-     "spiele": 9,
+     "spiele": 10,
      "siege": 0,
-     "niederlagen": 9,
-     "koerbe": 347,
-     "gegenKoerbe": 835,
-     "korbdiff": -488,
+     "niederlagen": 10,
+     "koerbe": 385,
+     "gegenKoerbe": 941,
+     "korbdiff": -556,
      "gewinnpunkte": -1,
-     "verlustpunkte": 18,
+     "verlustpunkte": 20,
      "eigenes": false
     }
    ]
@@ -341,13 +341,13 @@
     {
      "rang": 1,
      "team": "FC Schalke 04",
-     "spiele": 9,
-     "siege": 8,
+     "spiele": 10,
+     "siege": 9,
      "niederlagen": 1,
-     "koerbe": 562,
-     "gegenKoerbe": 424,
-     "korbdiff": 138,
-     "gewinnpunkte": 16,
+     "koerbe": 608,
+     "gegenKoerbe": 457,
+     "korbdiff": 151,
+     "gewinnpunkte": 18,
      "verlustpunkte": 2,
      "eigenes": false
     },
@@ -379,19 +379,6 @@
     },
     {
      "rang": 4,
-     "team": "CroBaskets Essen",
-     "spiele": 9,
-     "siege": 7,
-     "niederlagen": 2,
-     "koerbe": 525,
-     "gegenKoerbe": 394,
-     "korbdiff": 131,
-     "gewinnpunkte": 14,
-     "verlustpunkte": 4,
-     "eigenes": false
-    },
-    {
-     "rang": 5,
      "team": "SV Eintracht Erle",
      "spiele": 10,
      "siege": 7,
@@ -399,6 +386,19 @@
      "koerbe": 485,
      "gegenKoerbe": 449,
      "korbdiff": 36,
+     "gewinnpunkte": 14,
+     "verlustpunkte": 6,
+     "eigenes": false
+    },
+    {
+     "rang": 5,
+     "team": "CroBaskets Essen",
+     "spiele": 10,
+     "siege": 7,
+     "niederlagen": 3,
+     "koerbe": 558,
+     "gegenKoerbe": 440,
+     "korbdiff": 118,
      "gewinnpunkte": 14,
      "verlustpunkte": 6,
      "eigenes": false
@@ -432,40 +432,40 @@
     {
      "rang": 8,
      "team": "Citybasket Recklinghausen 3",
-     "spiele": 9,
-     "siege": 3,
+     "spiele": 10,
+     "siege": 4,
      "niederlagen": 6,
-     "koerbe": 419,
-     "gegenKoerbe": 515,
-     "korbdiff": -96,
-     "gewinnpunkte": 6,
+     "koerbe": 494,
+     "gegenKoerbe": 565,
+     "korbdiff": -71,
+     "gewinnpunkte": 8,
      "verlustpunkte": 12,
      "eigenes": false
     },
     {
      "rang": 9,
      "team": "Ruhrbaskets Oberhausen",
-     "spiele": 8,
-     "siege": 2,
+     "spiele": 9,
+     "siege": 3,
      "niederlagen": 6,
-     "koerbe": 451,
-     "gegenKoerbe": 406,
-     "korbdiff": 45,
-     "gewinnpunkte": 4,
+     "koerbe": 511,
+     "gegenKoerbe": 448,
+     "korbdiff": 63,
+     "gewinnpunkte": 6,
      "verlustpunkte": 12,
      "eigenes": false
     },
     {
      "rang": 10,
      "team": "BG Dorsten",
-     "spiele": 9,
+     "spiele": 10,
      "siege": 2,
-     "niederlagen": 7,
-     "koerbe": 417,
-     "gegenKoerbe": 583,
-     "korbdiff": -166,
+     "niederlagen": 8,
+     "koerbe": 467,
+     "gegenKoerbe": 658,
+     "korbdiff": -191,
      "gewinnpunkte": 4,
-     "verlustpunkte": 14,
+     "verlustpunkte": 16,
      "eigenes": false
     },
     {
@@ -484,14 +484,14 @@
     {
      "rang": 12,
      "team": "VfvB Ruhrort/Laar",
-     "spiele": 9,
+     "spiele": 10,
      "siege": 0,
-     "niederlagen": 9,
-     "koerbe": 240,
-     "gegenKoerbe": 557,
-     "korbdiff": -317,
+     "niederlagen": 10,
+     "koerbe": 282,
+     "gegenKoerbe": 617,
+     "korbdiff": -335,
      "gewinnpunkte": -1,
-     "verlustpunkte": 18,
+     "verlustpunkte": 20,
      "eigenes": false
     }
    ]
@@ -736,31 +736,18 @@
     {
      "rang": 7,
      "team": "Sportclub Krefeld",
-     "spiele": 9,
-     "siege": 4,
+     "spiele": 10,
+     "siege": 5,
      "niederlagen": 5,
-     "koerbe": 578,
-     "gegenKoerbe": 563,
-     "korbdiff": 15,
-     "gewinnpunkte": 8,
+     "koerbe": 623,
+     "gegenKoerbe": 603,
+     "korbdiff": 20,
+     "gewinnpunkte": 10,
      "verlustpunkte": 10,
      "eigenes": false
     },
     {
      "rang": 8,
-     "team": "Ruhrpott Baskets Herne",
-     "spiele": 9,
-     "siege": 3,
-     "niederlagen": 6,
-     "koerbe": 464,
-     "gegenKoerbe": 437,
-     "korbdiff": 27,
-     "gewinnpunkte": 6,
-     "verlustpunkte": 12,
-     "eigenes": false
-    },
-    {
-     "rang": 9,
      "team": "Osterather TV",
      "spiele": 9,
      "siege": 3,
@@ -770,6 +757,19 @@
      "korbdiff": -163,
      "gewinnpunkte": 6,
      "verlustpunkte": 12,
+     "eigenes": false
+    },
+    {
+     "rang": 9,
+     "team": "Ruhrpott Baskets Herne",
+     "spiele": 10,
+     "siege": 3,
+     "niederlagen": 7,
+     "koerbe": 504,
+     "gegenKoerbe": 482,
+     "korbdiff": 22,
+     "gewinnpunkte": 6,
+     "verlustpunkte": 14,
      "eigenes": false
     },
     {
@@ -823,13 +823,13 @@
     {
      "rang": 1,
      "team": "New Basket Oberhausen",
-     "spiele": 9,
-     "siege": 9,
+     "spiele": 10,
+     "siege": 10,
      "niederlagen": 0,
-     "koerbe": 818,
-     "gegenKoerbe": 430,
-     "korbdiff": 388,
-     "gewinnpunkte": 18,
+     "koerbe": 923,
+     "gegenKoerbe": 488,
+     "korbdiff": 435,
+     "gewinnpunkte": 20,
      "verlustpunkte": 0,
      "eigenes": true
     },
@@ -848,6 +848,19 @@
     },
     {
      "rang": 3,
+     "team": "SG Bergische Löwen",
+     "spiele": 10,
+     "siege": 8,
+     "niederlagen": 2,
+     "koerbe": 758,
+     "gegenKoerbe": 561,
+     "korbdiff": 197,
+     "gewinnpunkte": 16,
+     "verlustpunkte": 4,
+     "eigenes": false
+    },
+    {
+     "rang": 4,
      "team": "Osterather TV",
      "spiele": 10,
      "siege": 8,
@@ -856,19 +869,6 @@
      "gegenKoerbe": 527,
      "korbdiff": 236,
      "gewinnpunkte": 16,
-     "verlustpunkte": 4,
-     "eigenes": false
-    },
-    {
-     "rang": 4,
-     "team": "SG Bergische Löwen",
-     "spiele": 9,
-     "siege": 7,
-     "niederlagen": 2,
-     "koerbe": 658,
-     "gegenKoerbe": 521,
-     "korbdiff": 137,
-     "gewinnpunkte": 14,
      "verlustpunkte": 4,
      "eigenes": false
     },
@@ -927,14 +927,14 @@
     {
      "rang": 9,
      "team": "Bonner SV Roleber",
-     "spiele": 9,
+     "spiele": 10,
      "siege": 3,
-     "niederlagen": 6,
-     "koerbe": 433,
-     "gegenKoerbe": 633,
-     "korbdiff": -200,
+     "niederlagen": 7,
+     "koerbe": 473,
+     "gegenKoerbe": 733,
+     "korbdiff": -260,
      "gewinnpunkte": 6,
-     "verlustpunkte": 12,
+     "verlustpunkte": 14,
      "eigenes": false
     },
     {
@@ -953,14 +953,14 @@
     {
      "rang": 11,
      "team": "Hürther BC",
-     "spiele": 8,
+     "spiele": 9,
      "siege": 0,
-     "niederlagen": 8,
-     "koerbe": 379,
-     "gegenKoerbe": 632,
-     "korbdiff": -253,
+     "niederlagen": 9,
+     "koerbe": 437,
+     "gegenKoerbe": 737,
+     "korbdiff": -300,
      "gewinnpunkte": -1,
-     "verlustpunkte": 16,
+     "verlustpunkte": 18,
      "eigenes": false
     },
     {
@@ -1000,6 +1000,19 @@
     },
     {
      "rang": 2,
+     "team": "Ruhrbaskets Oberhausen",
+     "spiele": 9,
+     "siege": 8,
+     "niederlagen": 1,
+     "koerbe": 564,
+     "gegenKoerbe": 301,
+     "korbdiff": 263,
+     "gewinnpunkte": 16,
+     "verlustpunkte": 2,
+     "eigenes": false
+    },
+    {
+     "rang": 3,
      "team": "TV Germania Kaiserau",
      "spiele": 8,
      "siege": 7,
@@ -1012,33 +1025,7 @@
      "eigenes": false
     },
     {
-     "rang": 3,
-     "team": "Ruhrbaskets Oberhausen",
-     "spiele": 8,
-     "siege": 7,
-     "niederlagen": 1,
-     "koerbe": 482,
-     "gegenKoerbe": 264,
-     "korbdiff": 218,
-     "gewinnpunkte": 14,
-     "verlustpunkte": 2,
-     "eigenes": false
-    },
-    {
      "rang": 4,
-     "team": "New Basket Oberhausen 2",
-     "spiele": 8,
-     "siege": 6,
-     "niederlagen": 2,
-     "koerbe": 566,
-     "gegenKoerbe": 417,
-     "korbdiff": 149,
-     "gewinnpunkte": 12,
-     "verlustpunkte": 4,
-     "eigenes": true
-    },
-    {
-     "rang": 5,
      "team": "TV Gerthe 2",
      "spiele": 8,
      "siege": 6,
@@ -1049,6 +1036,19 @@
      "gewinnpunkte": 12,
      "verlustpunkte": 4,
      "eigenes": false
+    },
+    {
+     "rang": 5,
+     "team": "New Basket Oberhausen 2",
+     "spiele": 9,
+     "siege": 6,
+     "niederlagen": 3,
+     "koerbe": 603,
+     "gegenKoerbe": 499,
+     "korbdiff": 104,
+     "gewinnpunkte": 12,
+     "verlustpunkte": 6,
+     "eigenes": true
     },
     {
      "rang": 6,
@@ -1066,14 +1066,14 @@
     {
      "rang": 7,
      "team": "Hilden 96ers",
-     "spiele": 8,
+     "spiele": 9,
      "siege": 3,
-     "niederlagen": 5,
-     "koerbe": 321,
-     "gegenKoerbe": 441,
-     "korbdiff": -120,
+     "niederlagen": 6,
+     "koerbe": 353,
+     "gegenKoerbe": 490,
+     "korbdiff": -137,
      "gewinnpunkte": 6,
-     "verlustpunkte": 10,
+     "verlustpunkte": 12,
      "eigenes": false
     },
     {
@@ -1091,6 +1091,19 @@
     },
     {
      "rang": 9,
+     "team": "VfL AstroStars Bochum",
+     "spiele": 7,
+     "siege": 2,
+     "niederlagen": 5,
+     "koerbe": 359,
+     "gegenKoerbe": 430,
+     "korbdiff": -71,
+     "gewinnpunkte": 3,
+     "verlustpunkte": 10,
+     "eigenes": false
+    },
+    {
+     "rang": 10,
      "team": "TVE Dortmund Barop",
      "spiele": 9,
      "siege": 1,
@@ -1100,19 +1113,6 @@
      "korbdiff": -273,
      "gewinnpunkte": 2,
      "verlustpunkte": 16,
-     "eigenes": false
-    },
-    {
-     "rang": 10,
-     "team": "VfL AstroStars Bochum",
-     "spiele": 6,
-     "siege": 1,
-     "niederlagen": 5,
-     "koerbe": 310,
-     "gegenKoerbe": 398,
-     "korbdiff": -88,
-     "gewinnpunkte": 1,
-     "verlustpunkte": 10,
      "eigenes": false
     },
     {
@@ -1179,27 +1179,27 @@
     {
      "rang": 4,
      "team": "TV Emsdetten",
-     "spiele": 7,
-     "siege": 2,
+     "spiele": 8,
+     "siege": 3,
      "niederlagen": 5,
-     "koerbe": 339,
-     "gegenKoerbe": 489,
-     "korbdiff": -150,
-     "gewinnpunkte": 4,
+     "koerbe": 390,
+     "gegenKoerbe": 522,
+     "korbdiff": -132,
+     "gewinnpunkte": 6,
      "verlustpunkte": 10,
      "eigenes": false
     },
     {
      "rang": 5,
      "team": "New Basket 92 Oberhausen 3",
-     "spiele": 6,
+     "spiele": 7,
      "siege": 1,
-     "niederlagen": 5,
-     "koerbe": 202,
-     "gegenKoerbe": 465,
-     "korbdiff": -263,
+     "niederlagen": 6,
+     "koerbe": 235,
+     "gegenKoerbe": 516,
+     "korbdiff": -281,
      "gewinnpunkte": 2,
-     "verlustpunkte": 10,
+     "verlustpunkte": 12,
      "eigenes": true
     },
     {
@@ -1252,28 +1252,28 @@
     },
     {
      "rang": 2,
-     "team": "ETB Miners Essen 2",
+     "team": "TSV Viktoria Mülheim",
      "spiele": 8,
      "siege": 7,
      "niederlagen": 1,
-     "koerbe": 636,
-     "gegenKoerbe": 322,
-     "korbdiff": 314,
+     "koerbe": 696,
+     "gegenKoerbe": 323,
+     "korbdiff": 373,
      "gewinnpunkte": 14,
      "verlustpunkte": 2,
      "eigenes": false
     },
     {
      "rang": 3,
-     "team": "TSV Viktoria Mülheim",
-     "spiele": 7,
-     "siege": 6,
-     "niederlagen": 1,
-     "koerbe": 627,
-     "gegenKoerbe": 260,
-     "korbdiff": 367,
-     "gewinnpunkte": 12,
-     "verlustpunkte": 2,
+     "team": "ETB Miners Essen 2",
+     "spiele": 9,
+     "siege": 7,
+     "niederlagen": 2,
+     "koerbe": 699,
+     "gegenKoerbe": 391,
+     "korbdiff": 308,
+     "gewinnpunkte": 14,
+     "verlustpunkte": 4,
      "eigenes": false
     },
     {
@@ -1772,6 +1772,19 @@
      "rang": 6
     },
     {
+     "team": "Paderborn Baskets",
+     "spiele": 1,
+     "siege": 1,
+     "niederlagen": 0,
+     "koerbe": 128,
+     "gegenKoerbe": 20,
+     "korbdiff": 108,
+     "gewinnpunkte": 2,
+     "verlustpunkte": 0,
+     "eigenes": false,
+     "rang": 7
+    },
+    {
      "team": "Osterather TV",
      "spiele": 2,
      "siege": 1,
@@ -1782,7 +1795,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 7
+     "rang": 8
     },
     {
      "team": "TG Neuss",
@@ -1795,7 +1808,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 0,
      "eigenes": false,
-     "rang": 8
+     "rang": 9
     },
     {
      "team": "RheinStars Köln",
@@ -1808,7 +1821,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 9
+     "rang": 10
     },
     {
      "team": "LippeBaskets Werne e. V.",
@@ -1821,7 +1834,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 10
+     "rang": 11
     },
     {
      "team": "TSV Hagen",
@@ -1834,7 +1847,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 11
+     "rang": 12
     },
     {
      "team": "CroBaskets Essen",
@@ -1847,7 +1860,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 12
+     "rang": 13
     },
     {
      "team": "New Basket Oberhausen",
@@ -1860,7 +1873,7 @@
      "gewinnpunkte": 2,
      "verlustpunkte": 2,
      "eigenes": true,
-     "rang": 13
+     "rang": 14
     },
     {
      "team": "BG Dorsten",
@@ -1873,23 +1886,10 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 0,
      "eigenes": false,
-     "rang": 14
-    },
-    {
-     "team": "Basket Duisburg",
-     "spiele": 0,
-     "siege": 0,
-     "niederlagen": 0,
-     "koerbe": 0,
-     "gegenKoerbe": 0,
-     "korbdiff": 0,
-     "gewinnpunkte": 0,
-     "verlustpunkte": 0,
-     "eigenes": false,
      "rang": 15
     },
     {
-     "team": "Citybasket Recklinghausen 2",
+     "team": "Basket Duisburg",
      "spiele": 0,
      "siege": 0,
      "niederlagen": 0,
@@ -1967,7 +1967,7 @@
      "rang": 21
     },
     {
-     "team": "Paderborn Baskets",
+     "team": "Ruhrbaskets Oberhausen",
      "spiele": 0,
      "siege": 0,
      "niederlagen": 0,
@@ -1980,7 +1980,7 @@
      "rang": 22
     },
     {
-     "team": "Ruhrbaskets Oberhausen",
+     "team": "Ruhrpott Baskets Herne",
      "spiele": 0,
      "siege": 0,
      "niederlagen": 0,
@@ -1993,7 +1993,7 @@
      "rang": 23
     },
     {
-     "team": "Ruhrpott Baskets Herne",
+     "team": "SC G-W 1920 Paderborn e. V.",
      "spiele": 0,
      "siege": 0,
      "niederlagen": 0,
@@ -2006,7 +2006,7 @@
      "rang": 24
     },
     {
-     "team": "TSVE 1890 Bielefeld",
+     "team": "TSV Hagen 2",
      "spiele": 0,
      "siege": 0,
      "niederlagen": 0,
@@ -2019,7 +2019,7 @@
      "rang": 25
     },
     {
-     "team": "Talents BonnRhöndorf",
+     "team": "TSVE 1890 Bielefeld",
      "spiele": 0,
      "siege": 0,
      "niederlagen": 0,
@@ -2032,7 +2032,7 @@
      "rang": 26
     },
     {
-     "team": "Talents BonnRhöndorf 3",
+     "team": "Talents BonnRhöndorf",
      "spiele": 0,
      "siege": 0,
      "niederlagen": 0,
@@ -2045,6 +2045,19 @@
      "rang": 27
     },
     {
+     "team": "Talents BonnRhöndorf 3",
+     "spiele": 0,
+     "siege": 0,
+     "niederlagen": 0,
+     "koerbe": 0,
+     "gegenKoerbe": 0,
+     "korbdiff": 0,
+     "gewinnpunkte": 0,
+     "verlustpunkte": 0,
+     "eigenes": false,
+     "rang": 28
+    },
+    {
      "team": "SV Eintracht Erle 69 e. V.",
      "spiele": 1,
      "siege": 0,
@@ -2055,7 +2068,7 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 2,
      "eigenes": false,
-     "rang": 28
+     "rang": 29
     },
     {
      "team": "Barmer TV",
@@ -2068,7 +2081,7 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 29
+     "rang": 30
     },
     {
      "team": "Herner TC",
@@ -2081,7 +2094,7 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 30
+     "rang": 31
     },
     {
      "team": "Gymnastikverein Waltrop 2",
@@ -2094,7 +2107,7 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 31
+     "rang": 32
     },
     {
      "team": "BC 1970 Soest",
@@ -2107,7 +2120,20 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 32
+     "rang": 33
+    },
+    {
+     "team": "Citybasket Recklinghausen 2",
+     "spiele": 1,
+     "siege": 0,
+     "niederlagen": 1,
+     "koerbe": 20,
+     "gegenKoerbe": 128,
+     "korbdiff": -108,
+     "gewinnpunkte": 0,
+     "verlustpunkte": 2,
+     "eigenes": false,
+     "rang": 34
     },
     {
      "team": "Ruhrpott Baskets Herne 2",
@@ -2120,7 +2146,7 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 33
+     "rang": 35
     },
     {
      "team": "Talents BonnRhöndorf 2",
@@ -2133,7 +2159,7 @@
      "gewinnpunkte": 0,
      "verlustpunkte": 4,
      "eigenes": false,
-     "rang": 34
+     "rang": 36
     }
    ]
   }

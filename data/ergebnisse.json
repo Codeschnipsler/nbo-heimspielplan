@@ -1,11 +1,41 @@
 [
  {
+  "liga": "2. Regionalliga",
+  "team": "U14 I",
+  "gegner": "Hürther BC",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 105,
+  "gegnerPunkte": 58,
+  "sieg": true,
+  "datetime": "2026-12-20T15:00:00+00:00"
+ },
+ {
   "liga": "Jugendoberliga 2",
   "team": "U18",
   "gegner": "ISD Sportverein",
   "heimAuswaerts": "Heim",
   "eigenePunkte": 63,
   "gegnerPunkte": 67,
+  "sieg": false,
+  "datetime": "2026-12-20T13:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 3",
+  "team": "U14 II",
+  "gegner": "Ruhrbaskets Oberhausen",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 37,
+  "gegnerPunkte": 82,
+  "sieg": false,
+  "datetime": "2026-12-20T13:00:00+00:00"
+ },
+ {
+  "liga": "Kreisliga Gr. B",
+  "team": "U14 III",
+  "gegner": "TV Emsdetten",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 33,
+  "gegnerPunkte": 51,
   "sieg": false,
   "datetime": "2026-12-20T13:00:00+00:00"
  },
