@@ -1,5 +1,35 @@
 [
  {
+  "liga": "Jugendoberliga 2",
+  "team": "U18",
+  "gegner": "ISD Sportverein",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 63,
+  "gegnerPunkte": 67,
+  "sieg": false,
+  "datetime": "2026-12-20T13:00:00+00:00"
+ },
+ {
+  "liga": "2. Regionalliga",
+  "team": "U16",
+  "gegner": "Capitol Bascats Düsseldorf",
+  "heimAuswaerts": "Heim",
+  "eigenePunkte": 77,
+  "gegnerPunkte": 73,
+  "sieg": true,
+  "datetime": "2026-12-20T11:00:00+00:00"
+ },
+ {
+  "liga": "Jugendoberliga 2",
+  "team": "U12 I",
+  "gegner": "Capitol Bascats Düsseldorf",
+  "heimAuswaerts": "Auswärts",
+  "eigenePunkte": 30,
+  "gegnerPunkte": 113,
+  "sieg": false,
+  "datetime": "2026-12-20T09:00:00+00:00"
+ },
+ {
   "liga": "2. Bundesliga Nord",
   "team": "1. Damen",
   "gegner": "Eimsbütteler Turnverband",
@@ -338,15 +368,5 @@
   "gegnerPunkte": 109,
   "sieg": false,
   "datetime": "2026-11-28T09:00:00+00:00"
- },
- {
-  "liga": "Kreisliga Gr. B",
-  "team": "U14 III",
-  "gegner": "TV Jahn 1911 Königshardt e.V.",
-  "heimAuswaerts": "Heim",
-  "eigenePunkte": 27,
-  "gegnerPunkte": 97,
-  "sieg": false,
-  "datetime": "2026-11-21T15:00:00+00:00"
  }
 ]
