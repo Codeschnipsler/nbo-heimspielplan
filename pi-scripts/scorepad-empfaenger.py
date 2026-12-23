@@ -31,6 +31,7 @@ import argparse
 import os
 import json
 import re
+import urllib.parse
 import urllib.request
 import socket
 import subprocess
@@ -413,7 +414,8 @@ KONTROLLE = """<!doctype html><meta charset="utf-8"><meta name="viewport" conten
 async function f(){try{const s=await (await fetch('status.json',{cache:'no-store'})).json();
 document.getElementById('k').innerHTML=(s.verbunden?'<b style="color:#5f5">verbunden</b> mit '+s.gegenstelle:'<b style="color:#f55">nicht verbunden</b>')+
 ' &middot; letztes Telegramm vor '+(s.alter_s===null?'-':s.alter_s+' s')+' &middot; '+s.verbindungen+' Verbindungen, '+s.bytes+' Bytes empfangen<br>'+s.punkte.heim+' : '+s.punkte.gast+' &middot; '+s.zeit+' &middot; Periode '+s.periode+' &middot; Phase '+(s.phase||'-')+(s.auszeit_laeuft?' &middot; AUSZEIT '+(s.auszeit_team||'')+' '+s.auszeit_rest:'')+' &middot; Wurfuhr '+(s.wurfuhr||'-')+
-'<br>Liga-Daten: '+(!s.liga||!s.liga.an?'aus':(s.liga.ok?'<b style="color:#5f5">erreichbar</b>':'<b style="color:#f55">nicht erreichbar</b> '+s.liga.fehler)+(s.liga.ok?(s.liga.spiel?' &middot; Spiel gewählt':' &middot; kein Spiel gewählt'):'')+' &middot; '+s.liga.zeilen+' Zeilen mitgeschrieben');
+'<br>Liga-Daten: '+(!s.liga||!s.liga.an?'aus':(s.liga.ok?'<b style="color:#5f5">erreichbar</b>':'<b style="color:#f55">nicht erreichbar</b> '+s.liga.fehler)+(s.liga.ok?(s.liga.spiel?' &middot; Spiel gewählt':' &middot; kein Spiel gewählt'):'')+' &middot; '+s.liga.zeilen+' Zeilen mitgeschrieben')+
+'<br>YouTube-Kanal: '+(s.spiel&&s.spiel.d1!==null?(s.spiel.d1?'D1-Spiel':'anderes Spiel')+' ('+s.spiel.team+')':'noch keine Meldung vom Overlay')+(s.kanal&&s.kanal.gesetzt?' &middot; '+(s.kanal.gesetzt==='kanal-d1'?'DBB-Kanal':'Harrys Kanal'):'')+(s.kanal&&s.kanal.meldung?' &middot; '+s.kanal.meldung:'');
 document.getElementById('j').textContent=JSON.stringify(s,null,2);}catch(e){document.getElementById('k').textContent='Fehler: '+e;}}
 f();setInterval(f,500);</script>"""
 
@@ -457,6 +459,51 @@ def aktion_schleife(aktion):
             print("Aktion fehlgeschlagen:", e, flush=True)
 
 
+# ---------------------------------------------------------------------------
+# YouTube-Kanal automatisch: Das Overlay meldet jede paar Sekunden sein gewähltes Spiel (/spiel?d1=1&team=..).
+# Ändert sich, ob es ein D1-Spiel ist, ruft der Empfänger "<aktion> kanal-d1" bzw. "<aktion> kanal-harry"
+# (taste.sh drückt dann die Companion-Taste, aber nur ohne laufenden Stream). Klappt es nicht (Stream läuft,
+# Companion nicht erreichbar), wird es alle 30 s wieder versucht. Von Hand umschalten geht jederzeit über die
+# Tasten; die Automatik drückt erst wieder, wenn das Overlay ein Spiel der anderen Art wählt.
+# Liegt die Datei KANAL_AUS, passiert nichts.
+# ---------------------------------------------------------------------------
+KANAL_AUS = "/home/nbo/.kanal-automatik-aus"
+spiel = {"d1": None, "team": "", "gegner": "", "zeit": 0.0}
+kanal_info = {"gesetzt": "", "meldung": ""}
+
+
+def kanal_schleife(aktion):
+    naechster_versuch = 0.0
+    while True:
+        time.sleep(1)
+        with lock:
+            d1, gemeldet = spiel["d1"], spiel["zeit"]
+        if d1 is None or not gemeldet:
+            continue
+        soll = "kanal-d1" if d1 else "kanal-harry"
+        if soll == kanal_info["gesetzt"] or time.time() < naechster_versuch:
+            continue
+        if os.path.exists(KANAL_AUS):
+            kanal_info["meldung"] = "Automatik aus"
+            naechster_versuch = time.time() + 30
+            continue
+        try:
+            r = subprocess.run([aktion, soll], timeout=20, capture_output=True, text=True)
+            ok = r.returncode == 0
+            fehler = (r.stderr or r.stdout or "").strip()[:160]
+        except Exception as e:
+            ok, fehler = False, str(e)[:160]
+        if ok:
+            kanal_info["gesetzt"], kanal_info["meldung"] = soll, "umgeschaltet " + time.strftime("%H:%M:%S")
+            print("Kanal: %s (Spiel %s)" % (soll, spiel["team"]), flush=True)
+            if protokoll:
+                protokoll.zeile("--- Kanal: %s (Spiel %s vs %s)" % (soll, spiel["team"], spiel["gegner"]))
+        else:
+            kanal_info["meldung"] = "nicht umgeschaltet: " + fehler
+            naechster_versuch = time.time() + 30
+            print("Kanal %s nicht umgeschaltet: %s" % (soll, fehler), flush=True)
+
+
 def phase_jetzt():
     """Phase für status.json; das Pult sendet nach dem Spiel nichts mehr, deshalb hier mit der Uhr prüfen."""
     if status["phase"] == "spiel" and _ende["seit"] and time.time() - _ende["seit"] >= ENDE_NACH_S:
@@ -467,6 +514,21 @@ def phase_jetzt():
 class Http(BaseHTTPRequestHandler):
     def do_GET(self):
         pfad = self.path.split("?")[0]
+        if pfad == "/spiel":                          # Meldung des Overlays: welches Spiel ist gewählt?
+            q = urllib.parse.parse_qs(self.path.partition("?")[2])
+            with lock:
+                spiel["d1"] = q.get("d1", [""])[0] == "1"
+                spiel["team"] = q.get("team", [""])[0][:60]
+                spiel["gegner"] = q.get("gegner", [""])[0][:80]
+                spiel["zeit"] = time.time()
+            body = b"ok"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if pfad == "/status.json":
             with lock:
                 d = json.loads(json.dumps(status))
@@ -482,6 +544,8 @@ class Http(BaseHTTPRequestHandler):
                 # Auszeit läuft: Countdown (Telegramm 19) kam in den letzten 2 s und ist nicht bei 0
                 d["auszeit_laeuft"] = auszeit_jetzt()
                 d["liga"] = dict(liga_info)
+                d["spiel"] = dict(spiel)
+                d["kanal"] = dict(kanal_info)
             body, typ = json.dumps(d, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8"
         elif pfad == "/":
             body, typ = KONTROLLE.encode("utf-8"), "text/html; charset=utf-8"
@@ -523,6 +587,7 @@ def main():
     threading.Thread(target=tcp_server, args=(a.port, a.mitschnitt or None), daemon=True).start()
     if a.aktion:
         threading.Thread(target=aktion_schleife, args=(a.aktion,), daemon=True).start()
+        threading.Thread(target=kanal_schleife, args=(a.aktion,), daemon=True).start()
         print("Aktion bei Phasenwechsel:", a.aktion, flush=True)
     print("Status unter http://<diese-adresse>:%d/" % a.http, flush=True)
     ThreadingHTTPServer(("0.0.0.0", a.http), Http).serve_forever()

@@ -18,6 +18,21 @@ COMPANION="${COMPANION:-http://127.0.0.1:8000}"
 MIKRO_TASTE="${MIKRO_TASTE:-1/2/4}"
 MIKRO_AN_SCHRITT="${MIKRO_AN_SCHRITT:-1}"
 MIKRO_AUS_SCHRITT="${MIKRO_AUS_SCHRITT:-2}"
+# YouTube-Kanal: die Companion-Tasten "NBO (Harrys Kanal)" (oben links) und "D1 Liga" (oben Mitte) führen
+# die ATEM-Makros "Youtube_Harry" bzw. "Youtube_DBB" aus. Der Scorepad-Empfänger drückt die passende Taste,
+# wenn das Overlay ein anderes Spiel wählt - aber nur, wenn Companion meldet, dass KEIN Stream läuft
+# (Variable stream_active der ATEM-Verbindung). Kommt keine klare Antwort, wird nicht gedrückt.
+KANAL_HARRY_TASTE="${KANAL_HARRY_TASTE:-1/0/0}"
+KANAL_D1_TASTE="${KANAL_D1_TASTE:-1/0/2}"
+ATEM_VERBINDUNG="${ATEM_VERBINDUNG:-Atem_Pro_Mini}"
+kanal() {
+  aktiv="$(curl -fsS -m 5 "$COMPANION/api/variable/$ATEM_VERBINDUNG/stream_active/value" 2>/dev/null)"
+  if [ "$aktiv" != "false" ]; then
+    echo "Stream läuft oder Zustand unbekannt (stream_active='$aktiv')" >&2
+    return 2
+  fi
+  curl -fsS -m 5 -X POST "$COMPANION/api/location/$1/press" >/dev/null
+}
 mikro() {
   curl -fsS -m 5 -X POST "$COMPANION/api/location/$MIKRO_TASTE/step?step=$1" >/dev/null &&
   curl -fsS -m 5 -X POST "$COMPANION/api/location/$MIKRO_TASTE/press" >/dev/null
@@ -67,6 +82,12 @@ case "$1" in
   schmaler)   wtype -M ctrl -k Left -m ctrl ;;
   mikro-aus)  mikro "$MIKRO_AUS_SCHRITT" ;;
   mikro-an)   mikro "$MIKRO_AN_SCHRITT" ;;
+  kanal-d1)    kanal "$KANAL_D1_TASTE" ;;
+  kanal-harry) kanal "$KANAL_HARRY_TASTE" ;;
+  kanal-auto)
+    # Automatik bei der YouTube-Kanalwahl aus/an (Datei liest scorepad-empfaenger.py)
+    if [ -e /home/nbo/.kanal-automatik-aus ]; then rm -f /home/nbo/.kanal-automatik-aus; echo "Kanal-Automatik an"
+    else touch /home/nbo/.kanal-automatik-aus; echo "Kanal-Automatik aus"; fi ;;
   mikro-auto)
     # Automatik beim Hallenmikro aus/an (Datei liest scorepad-empfaenger.py)
     if [ -e /home/nbo/.mikro-automatik-aus ]; then rm -f /home/nbo/.mikro-automatik-aus; echo "Mikro-Automatik an"

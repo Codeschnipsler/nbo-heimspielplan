@@ -243,6 +243,18 @@ HTTP-Schnittstelle von Companion (auf dem Pi, Port 8000) setzt es erst den passe
 dann. So schaltet es sicher in die richtige Richtung, und von Hand geht es mit derselben Taste weiter –
 der nächste Druck schaltet um.
 
+**YouTube-Kanal automatisch:** Das Overlay meldet alle 5 s sein gewähltes Spiel an den Empfänger
+(`/spiel`). Spiele der 1. Damen (D1) gehen auf den DBB-Kanal, alle anderen auf Harrys Kanal. Ändert
+sich das, ruft der Empfänger `taste.sh kanal-d1` bzw. `taste.sh kanal-harry`; die drücken die
+Companion-Taste „D1 Liga“ (1/0/2, oben Mitte) bzw. „NBO (Harrys Kanal)“ (1/0/0, oben links), die die
+ATEM-Makros „Youtube_DBB“ bzw. „Youtube_Harry“ ausführen. **Nur ohne laufenden Stream:** vorher fragt
+taste.sh bei Companion die Variable `stream_active` der ATEM-Verbindung (`Atem_Pro_Mini`) ab; nur bei
+„false“ wird gedrückt, sonst alle 30 s erneut versucht (also auch nach Stream-Ende). Fehlt die Variable
+(älteres ATEM-Modul) oder ist Companion nicht erreichbar, wird nie gedrückt. Von Hand umschalten geht
+jederzeit mit den Tasten; die Automatik drückt erst wieder, wenn ein Spiel der anderen Art gewählt
+wird (oder nach einem Neustart des Empfängers). Abschalten: `taste.sh kanal-auto` (noch einmal = wieder
+an). Die Kontrollseite zeigt „YouTube-Kanal: …“.
+
 Anderer Ort oder vertauschte Schritte: in `taste.sh` `MIKRO_TASTE`, `MIKRO_AN_SCHRITT`, `MIKRO_AUS_SCHRITT`. Prüfen:
 `/home/nbo/taste.sh mikro-aus` und `mikro-an`. Automatik aus/an: `taste.sh mikro-auto` (z. B. als
 Companion-Taste). In `journalctl -u scorepad-empfaenger` und im Log steht jeder Schaltvorgang.

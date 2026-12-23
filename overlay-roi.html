@@ -1276,6 +1276,20 @@ function zeichne() {
 }
 setTimeout(zeichne, 200);
 
+// Gewähltes Spiel alle 5 s an den Scorepad-Empfänger melden (für die automatische YouTube-Kanalwahl:
+// D1-Spiel -> DBB-Kanal, sonst Harrys Kanal; geschaltet wird dort, und nur ohne laufenden Stream).
+function meldeSpiel() {
+  try {
+    if (!cfg.scorepad || cfg.scorepad === 'aus' || !games.length) return;
+    const g = currentGame();
+    if (!g || !g.team) return;
+    const url = cfg.scorepad.replace(/status\.json.*$/, '') + 'spiel?d1=' + (istD1(g) ? 1 : 0) +
+      '&team=' + encodeURIComponent(g.team) + '&gegner=' + encodeURIComponent(g.gegner || '');
+    fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+  } catch (e) { console.error(e); }
+}
+setInterval(meldeSpiel, 5000);
+
 /* ---------- Videogeräte: HDMI-Grabber und USB-Kamera ---------- */
 let devices = [], current = 0, kamCurrent = -1;
 const GRABBER = /capture|hdmi|grabber|ms2109|ms2130|macrosilicon|cam link|usb3\.0 hd video|av to usb|345f:2109|usb vid/i;
