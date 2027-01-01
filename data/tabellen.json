@@ -1,11 +1,11 @@
 {
- "erzeugt": "2026-12-28T14:29:39.841275+01:00",
+ "erzeugt": "2027-01-01T13:59:47.323165+01:00",
  "ligen": [
   {
    "team": "1. Damen",
    "liga": "2. DBBL Nord",
    "ligaId": 55746,
-   "stand": "11. Spieltag",
+   "stand": "12. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -170,7 +170,7 @@
    "team": "2. Damen",
    "liga": "Regionalliga Damen (RLD)",
    "ligaId": 54586,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -335,7 +335,7 @@
    "team": "3. Damen",
    "liga": "Landesliga 3 Damen (LL3D)",
    "ligaId": 54594,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -500,7 +500,7 @@
    "team": "U18",
    "liga": "Jugendoberliga 2 U18 weiblich (JOL2U18W)",
    "ligaId": 54888,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -652,7 +652,7 @@
    "team": "U16",
    "liga": "2. Regionalliga U16 weiblich (2JRLU16W)",
    "ligaId": 54893,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -817,7 +817,7 @@
    "team": "U14 I",
    "liga": "2.Regionalliga U14 weiblich (2JRLU14W) ",
    "ligaId": 54903,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -982,7 +982,7 @@
    "team": "U14 II",
    "liga": "Jugendoberliga 3 U14 weiblich (JOL3U14W)",
    "ligaId": 54906,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1234,7 +1234,7 @@
    "team": "U14 o",
    "liga": "U14o KL Essen",
    "ligaId": 55709,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1412,7 +1412,7 @@
    "team": "U12 I",
    "liga": "Jugendoberliga 2 U12 weiblich (JOL2U12W)",
    "ligaId": 54924,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1551,7 +1551,7 @@
    "team": "U12 II",
    "liga": "Jugendoberliga 3 U12 weiblich (JOL3U12W)",
    "ligaId": 54925,
-   "stand": "10. Spieltag",
+   "stand": "11. Spieltag",
    "berechnet": false,
    "tabelle": [
     {
@@ -1690,7 +1690,7 @@
    "team": "U10",
    "liga": "Jugendoberliga 1 U10 weiblich (JOL1U10W)",
    "ligaId": 54928,
-   "stand": "5. Spieltag",
+   "stand": "6. Spieltag",
    "berechnet": true,
    "tabelle": [
     {
